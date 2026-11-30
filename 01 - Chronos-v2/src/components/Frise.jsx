@@ -156,7 +156,7 @@ const Frise = forwardRef(function Frise(
                   <button
                     type="button"
                     id={premier ? `point-${carte.id}` : `point-${carte.id}--${voie.id}`}
-                    className={ouverte ? 'point point--ouvert' : 'point'}
+                    className={`point${ouverte ? ' point--ouvert' : ''}${carte.invention ? ' point--invention' : ''}`}
                     aria-expanded={ouverte}
                     aria-controls={ouverte ? `carte-${carte.id}` : undefined}
                     onClick={() => onBasculer(carte.id)}
@@ -175,6 +175,8 @@ const Frise = forwardRef(function Frise(
                       <span className="point__tige" aria-hidden="true" style={{ height: rang * MESURES.rang }} />
                     )}
                     <span className="point__textes">
+                      {/* Visible seulement quand le bouton « Grandes inventions » est allumé (voir styles.css). */}
+                      {carte.invention && <span className="point__type">◆ Invention</span>}
                       <span className="point__titre">{carte.titre}</span>
                       <span className="point__date">{carte.dateCourte}</span>
                     </span>

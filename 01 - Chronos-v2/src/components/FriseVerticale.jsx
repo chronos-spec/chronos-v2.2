@@ -98,13 +98,14 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
                       <button
                         type="button"
                         id={`point-${carte.id}`}
-                        className={ouvert ? 'pointv pointv--ouvert' : 'pointv'}
+                        className={`pointv${ouvert ? ' pointv--ouvert' : ''}${carte.invention ? ' pointv--invention' : ''}`}
                         aria-expanded={ouvert}
                         aria-controls={ouvert ? `carte-${carte.id}` : undefined}
                         onClick={() => onBasculer(carte.id)}
                       >
                         <span className="pointv__disque" aria-hidden="true" />
                         <span className="pointv__textes">
+                          {carte.invention && <span className="point__type">◆ Invention</span>}
                           <span className="pointv__titre">{carte.titre}</span>
                           <span className="pointv__date">{carte.dateCourte}</span>
                           {couleurLieu && carte.lieux && (

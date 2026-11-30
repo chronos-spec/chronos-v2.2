@@ -41,6 +41,10 @@ export const WIKI_ESPECES = {
 // d'artiste et illustrations scientifiques de Wikimedia Commons (licences libres).
 // Si un article n'a pas d'image, la fiche affiche simplement « Pas encore d'image ».
 export const WIKI_EVENEMENTS = {
+  // Grandes inventions (étage Humains) : articles en anglais, mieux illustrés.
+  'inv-oldowayen': 'en:Oldowan', 'inv-mer': 'en:Flores', 'inv-emmanchement': 'en:Hafting',
+  'inv-bois': 'en:Kalambo Falls', 'inv-levallois': 'en:Levallois technique', 'inv-lances': 'en:Schöningen spears',
+  'inv-colle': 'en:Birch bark tar', 'inv-bruniquel': 'en:Bruniquel Cave',
   // Univers
   'big-bang': 'Big Bang', noyaux: 'Nucléosynthèse primordiale', lumiere: 'Fond diffus cosmologique',
   'periode-premiers-instants': 'Chronologie du Big Bang', etoiles: 'Étoile de population III', 'a-supernovae': 'Supernova',
