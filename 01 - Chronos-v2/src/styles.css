@@ -2915,3 +2915,24 @@ a { color: inherit; }
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: none; }
 }
+
+/* Texte d’accueil (référencement) : une ligne aérée, lisible */
+.accueil__intro { max-width: 34em; margin-left: auto; margin-right: auto; line-height: 1.5; color: var(--texte); }
+
+/* ---------- Pré-rendu (scripts/prerendu.mjs) ----------
+   Le texte de chaque page, présent dans le HTML pour Google et pour les visiteurs sans JavaScript.
+   Il est remplacé par le site interactif dès que le JavaScript démarre. Rien n'y est caché. */
+.prerendu {
+  max-width: 75ch;
+  margin: 0 auto;
+  padding: 24px;
+  color: var(--texte);
+  font-family: Inter, system-ui, sans-serif;
+  font-size: 18px;
+  line-height: 1.5;
+}
+.prerendu a { color: var(--texte); }
+.prerendu h1, .prerendu h2 { font-family: Fraunces, Georgia, serif; font-weight: 600; line-height: 1.2; }
+.prerendu__marque { font-family: Fraunces, Georgia, serif; font-size: 24px; }
+.prerendu__nav { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; list-style: none; }
+.prerendu__pied { margin-top: 48px; color: var(--texte-doux); }

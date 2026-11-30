@@ -25,6 +25,7 @@ import Historivision from './components/Historivision.jsx';
 import { demanderArbre } from './lib/arbreCible.js';
 import { signaler, noterVisite } from './lib/badges.js';
 import AnnonceBadge from './components/AnnonceBadge.jsx';
+import { TEXTE_ACCUEIL, SEO_ACCUEIL } from './data/seo.js';
 
 // Quel étage pour une époque donnée ? (quand on fait glisser le point de l'année cosmique)
 function etagePourAns(ans) {
@@ -54,7 +55,7 @@ export default function App() {
     setCarteOuverte(carteApresNavigation.current);
     carteApresNavigation.current = null;
     if (accueil) {
-      document.title = 'Odysseum';
+      document.title = SEO_ACCUEIL.titre;
       if (route.ancre) requestAnimationFrame(() => document.getElementById(route.ancre)?.scrollIntoView({ block: 'start' }));
     }
   }, [route.page, route.etage, route.periode, accueil, route.ancre]);
@@ -216,7 +217,9 @@ export default function App() {
         <main className={replie ? 'accueil-replie' : undefined}>
           <section className="accueil" data-section="accueil" aria-labelledby="titre-accueil">
             <p className="accueil__sur-titre">Une frise de toute l'histoire</p>
-            <h1 id="titre-accueil" className="accueil__titre">Odysseum</h1>
+            <h1 id="titre-accueil" className="accueil__titre">Odyssea Temporis</h1>
+            {/* Texte d'accueil (référencement) : visible par tous, même texte que la page pré-rendue. */}
+            <p className="accueil__texte accueil__intro">{TEXTE_ACCUEIL}</p>
             <p className="accueil__texte">
               Du Big Bang à aujourd'hui, en six étages.
               <br />
@@ -299,10 +302,10 @@ export default function App() {
       {/* Pied de page présent partout : mentions obligatoires. */}
       {(
         <footer className="pied">
-          <p>Odysseum · site personnel et gratuit · images : Wikipédia / Wikimedia Commons (licences libres)</p>
-          <a href="#/mentions-legales">Mentions légales, confidentialité et crédits</a>
-          {' · '}<a href="#/methodes">Comment on le sait ?</a>
-          {' · '}<a href="#/historivision">Historivision</a>
+          <p>Odyssea Temporis · site personnel et gratuit · images : Wikipédia / Wikimedia Commons (licences libres)</p>
+          <a href="/mentions-legales">Mentions légales, confidentialité et crédits</a>
+          {' · '}<a href="/methodes">Comment on le sait ?</a>
+          {' · '}<a href="/historivision">Historivision</a>
         </footer>
       )}
       {/* L'annonce « Badge débloqué ! » (visible sur toutes les pages) */}

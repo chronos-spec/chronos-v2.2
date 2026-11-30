@@ -37,16 +37,16 @@ export default function VueEnsemble({ focus }) {
   const titre = useRef(null);
 
   useEffect(() => {
-    document.title = etage ? `Vue d’ensemble · ${etage.nom} · Odysseum` : 'Vue d’ensemble · Odysseum';
+    document.title = etage ? `Vue d’ensemble · ${etage.nom} — Odyssea Temporis` : 'Vue d’ensemble — Odyssea Temporis';
     titre.current?.focus({ preventScroll: true });
     window.scrollTo(0, 0);
   }, [etage]);
 
   const dezoomer = () => {
-    if (etage) allerVers('#/ensemble');
+    if (etage) allerVers('/ensemble');
   };
   const zoomer = () => {
-    if (!etage) allerVers('#/ensemble/vie');
+    if (!etage) allerVers('/ensemble/vie');
     else allerVers(lienEtage(etage.id));
   };
 
@@ -70,7 +70,7 @@ export default function VueEnsemble({ focus }) {
     <div className="ensemble" data-etage={etage?.id || 'univers'}>
       <div className="ensemble__barre">
         <nav className="fil" aria-label="Niveau de zoom">
-          <a href="#/ensemble" aria-current={!etage ? 'page' : undefined}>Toute l’histoire</a>
+          <a href="/ensemble" aria-current={!etage ? 'page' : undefined}>Toute l’histoire</a>
           {etage && (
             <>
               <span aria-hidden="true"> › </span>
@@ -113,7 +113,7 @@ function Tout() {
         const periodes = periodesDe(e);
         return (
           <li key={e.id} className="ensemble__etage" data-etage={e.id}>
-            <a className="ensemble__etage-lien" href={`#/ensemble/${e.id}`} aria-label={`${e.nom}, ${plageAges(debut, fin) || ''}. Zoomer sur cet étage`}>
+            <a className="ensemble__etage-lien" href={`/ensemble/${e.id}`} aria-label={`${e.nom}, ${plageAges(debut, fin) || ''}. Zoomer sur cet étage`}>
               <span className="ensemble__etage-nom">{e.nom}</span>
               <span className="ensemble__etage-dates">{fin ? plageAges(debut, fin) : `depuis ${texteAge(debut)}`}</span>
               <span className="ensemble__etage-sous">{e.sousTitre}</span>

@@ -21,7 +21,7 @@ export const FAMILLES = {
   civilisations: { nom: 'Civilisations', trophee: 'Historien du monde', icone: '🏛️' },
   voyages: { nom: 'Voyages dans le temps', trophee: 'Maître du temps', icone: '⏳' },
   vivant: { nom: 'Arbre du vivant', trophee: 'Naturaliste', icone: '🌿' },
-  frise: { nom: 'La frise', trophee: 'Explorateur d’Odysseum', icone: '🧭' },
+  frise: { nom: 'La frise', trophee: 'Explorateur d’Odyssea Temporis', icone: '🧭' },
   quiz: { nom: 'Jeux', trophee: 'Esprit vif', icone: '🎓' },
   secrets: { nom: 'Secrets', trophee: 'Fin limier', icone: '🗝️' },
 };
@@ -251,7 +251,7 @@ export const BADGES = [
   {
     id: 'sec-fidele', nom: 'Fidèle', icone: '📅', famille: 'secrets',
     indice: 'Le temps passe… reviens le voir.',
-    consigne: 'Reviens sur Odysseum 3 jours différents.',
+    consigne: 'Reviens sur Odyssea Temporis 3 jours différents.',
     test: (e) => nb(e, 'jour') >= 3,
   },
   {

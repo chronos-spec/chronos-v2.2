@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { signaler } from '../lib/badges.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // Le récit : la vidéo « 13,8 milliards d'années en une minute », faite dans Blender.
 // Elle ne démarre jamais seule. Sous-titres affichés par défaut (fichier .vtt),
@@ -28,7 +29,7 @@ export default function Recit() {
   const titre = useRef(null);
 
   useEffect(() => {
-    document.title = 'Le récit · Odysseum';
+    document.title = avecNom(SEO_PAGES.recit.titre);
     window.scrollTo(0, 0);
     titre.current?.focus({ preventScroll: true });
   }, []);
@@ -65,8 +66,8 @@ export default function Recit() {
       </div>
 
       <div className="recit-video__actions">
-        <a className="bouton-principal" href="#univers">Explorer la frise</a>
-        <a className="verre bouton-secondaire recit-video__lien" href="#/ensemble">Voir la vue d’ensemble</a>
+        <a className="bouton-principal" href="/#univers">Explorer la frise</a>
+        <a className="verre bouton-secondaire recit-video__lien" href="/ensemble">Voir la vue d’ensemble</a>
       </div>
 
       <details className="recit-video__transcription" id="recit-transcription">

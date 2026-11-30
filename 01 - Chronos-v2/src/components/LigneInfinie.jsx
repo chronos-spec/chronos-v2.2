@@ -5,6 +5,7 @@ import { texteAge } from '../lib/ages.js';
 import { lienPeriode } from '../lib/route.js';
 import { demarrerMusique, pauseMusique, arreterMusique } from '../lib/musique.js';
 import { signaler } from '../lib/badges.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------------------------------------------------------------------------
 // « TOUT VOIR » : une seule ligne, du Big Bang (à gauche) à aujourd'hui (à droite).
@@ -75,7 +76,7 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
   const [centre, setCentre] = useState(0.5); // position du milieu de l'écran, de 0 à 1
 
   useEffect(() => {
-    document.title = 'Tout voir · Odysseum';
+    document.title = avecNom(SEO_PAGES.ensemble.titre);
     const mesurer = () => setLargeur(boite.current?.clientWidth || 1200);
     mesurer();
     window.addEventListener('resize', mesurer);
@@ -442,7 +443,7 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
           <h1 className="infinie__titre">Tout voir</h1>
           <p className="infinie__resume" aria-live="polite">{resume}</p>
         </div>
-        <a className="verre bouton-secondaire infinie__lien" href="#/ensemble/vie">La vie en tableau</a>
+        <a className="verre bouton-secondaire infinie__lien" href="/ensemble/vie">La vie en tableau</a>
       </div>
 
       <div className="infinie__recherche" role="search">

@@ -77,7 +77,7 @@ export const PREUVES = {
   'recit-religieux': {
     nom: 'Récit religieux',
     court: 'L’événement est raconté par un texte sacré. C’est un récit de foi, pas une preuve historique datée.',
-    long: 'La Bible et d’autres textes sacrés racontent des événements qui ont un sens profond pour les croyants. Les historiens les étudient comme des textes : quand et par qui ils ont été écrits. Mais pour certains récits (la Création, le Déluge, Abraham…), aucune trace extérieure ne permet de donner une date. Odysseum les présente avec l’étiquette « Selon la Bible », à côté des faits historiques datés.',
+    long: 'La Bible et d’autres textes sacrés racontent des événements qui ont un sens profond pour les croyants. Les historiens les étudient comme des textes : quand et par qui ils ont été écrits. Mais pour certains récits (la Création, le Déluge, Abraham…), aucune trace extérieure ne permet de donner une date. Odyssea Temporis les présente avec l’étiquette « Selon la Bible », à côté des faits historiques datés.',
   },
 };
 

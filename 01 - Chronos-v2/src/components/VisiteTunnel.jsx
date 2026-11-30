@@ -10,7 +10,7 @@ import { LIEUX } from '../data/histoireMonde.js';
 import { pendantCeTemps } from '../lib/pendantCeTemps.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import { texteAge } from '../lib/ages.js';
-import { lienPeriode } from '../lib/route.js';
+import { lienPeriode, allerVers } from '../lib/route.js';
 import { signaler } from '../lib/badges.js';
 import { demarrerMusique, arreterMusique } from '../lib/musique.js';
 import ImageWiki from './ImageWiki.jsx';
@@ -321,7 +321,7 @@ function Defi({ visite, onRejouer }) {
           <div className="tunnel__commandes">
             <button type="button" className="bouton-principal" onClick={() => { setIds(tirerDefi(visite)); setCorrige(false); setAnnonce(''); }}>Nouveau défi</button>
             <button type="button" className="verre bouton-secondaire" onClick={onRejouer}>Revoir la visite</button>
-            <a className="verre bouton-secondaire" href="#/visites">Toutes les visites</a>
+            <a className="verre bouton-secondaire" href="/visites">Toutes les visites</a>
           </div>
         </div>
       ) : (
@@ -355,7 +355,7 @@ export default function VisiteTunnel({ visite }) {
   const derniere = n === total - 1;
   const etage = fiche.etage || visite.etage;
 
-  useEffect(() => { document.title = `${visite.titre} · Visite guidée · Odysseum`; }, [visite.titre]);
+  useEffect(() => { document.title = `${visite.titre} · Visite guidée — Odyssea Temporis`; }, [visite.titre]);
   useEffect(() => { try { localStorage.setItem('odysseum-visite-doux', doux ? 'oui' : 'non'); } catch { /* */ } }, [doux]);
 
   // La couleur des étoiles suit l'étage (lue dans theme.css, jamais écrite ici).
@@ -426,14 +426,14 @@ export default function VisiteTunnel({ visite }) {
       if (e.target.closest?.('input, textarea, select, [contenteditable]') || defi) return;
       if (e.key === 'ArrowRight') aller(n + 1);
       if (e.key === 'ArrowLeft') aller(n - 1);
-      if (e.key === 'Escape' && !document.fullscreenElement) window.location.hash = '#/visites';
+      if (e.key === 'Escape' && !document.fullscreenElement) allerVers('/visites');
     };
     document.addEventListener('keydown', touche);
     return () => document.removeEventListener('keydown', touche);
   }, [aller, n, defi]);
 
   const rejouer = () => { setDefi(false); setPrecedent(null); setN(0); setLecture(!!voix); };
-  const lienExplorer = fiche.etage && fiche.categorie ? lienPeriode(fiche.etage, fiche.categorie) : '#/visites';
+  const lienExplorer = fiche.etage && fiche.categorie ? lienPeriode(fiche.etage, fiche.categorie) : '/visites';
   const fichePrec = precedent !== null ? PAR_ID[visite.etapes[precedent].fiche] : null;
 
   return (
@@ -442,7 +442,7 @@ export default function VisiteTunnel({ visite }) {
       <Etoiles elan={elan} couleur={couleur} calme={calme} />
 
       <header className="tunnel__entete">
-        <a className="tunnel__retour" href="#/visites">← Toutes les visites</a>
+        <a className="tunnel__retour" href="/visites">← Toutes les visites</a>
         <h1 id="titre-visite" className="tunnel__titre">{visite.titre}</h1>
         <div className="tunnel__reglages" role="group" aria-label="Réglages de la visite">
           <button type="button" className="tunnel__reglage" aria-pressed={son} onClick={basculerSon}>

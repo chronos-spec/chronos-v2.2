@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import { PREUVES, CERTITUDES, ORDRE_METHODES } from '../data/preuves.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------------------------------------------------------------------------
 // PAGE « COMMENT ON LE SAIT ? » (#/methodes)
@@ -9,7 +10,7 @@ import { PREUVES, CERTITUDES, ORDRE_METHODES } from '../data/preuves.js';
 export default function Methodes() {
   const titre = useRef(null);
   useEffect(() => {
-    document.title = 'Comment on le sait ? · Odysseum';
+    document.title = avecNom(SEO_PAGES.methodes.titre);
     window.scrollTo(0, 0);
     titre.current?.focus({ preventScroll: true });
   }, []);
@@ -47,7 +48,7 @@ export default function Methodes() {
         ))}
       </section>
 
-      <p className="legal__retour"><a href="#/">← Revenir à la frise</a></p>
+      <p className="legal__retour"><a href="/">← Revenir à la frise</a></p>
     </article>
   );
 }

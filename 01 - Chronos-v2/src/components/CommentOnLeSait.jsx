@@ -53,7 +53,7 @@ export default function CommentOnLeSait({ preuve, source, sourcesPlusHaut }) {
           <p className="carte__source">Sources : indiquées plus haut dans la carte.</p>
         ) : null}
 
-        <a className="preuve__lien" href="#/methodes">
+        <a className="preuve__lien" href="/methodes">
           Toutes les méthodes expliquées <span aria-hidden="true">→</span>
         </a>
       </div>
