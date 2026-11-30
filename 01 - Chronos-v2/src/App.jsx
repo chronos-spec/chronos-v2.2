@@ -296,8 +296,8 @@ export default function App() {
         </main>
       )}
 
-      {/* Pied de page présent partout (sauf sur le récit, plein écran) : mentions obligatoires. */}
-      {!(pageSpeciale && route.etage === 'recit') && (
+      {/* Pied de page présent partout : mentions obligatoires. */}
+      {(
         <footer className="pied">
           <p>Odysseum · site personnel et gratuit · images : Wikipédia / Wikimedia Commons (licences libres)</p>
           <a href="#/mentions-legales">Mentions légales, confidentialité et crédits</a>
