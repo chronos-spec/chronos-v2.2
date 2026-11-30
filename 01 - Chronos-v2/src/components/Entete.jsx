@@ -1,6 +1,7 @@
 import Recherche from './Recherche.jsx';
 import ZoomControles from './ZoomControles.jsx';
 import Jeu from './Jeu.jsx';
+import Decouvrir from './Decouvrir.jsx';
 import MenuMobile from './MenuMobile.jsx';
 import { lienEtage, cheminActuel } from '../lib/route.js';
 import { useZoomPage } from '../lib/zoomPage.js';
@@ -58,6 +59,8 @@ export default function Entete({ etages, etageActif, index: indexRecherche, onAl
       </nav>
 
       <MenuMobile etages={etages} etageActif={etageActif} />
+      {/* Visite automatique d'une minute (et sa bulle d'invitation à la première visite) */}
+      <Decouvrir />
       <Jeu />
 
       <ZoomControles

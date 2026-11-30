@@ -54,7 +54,8 @@ export default function MenuMobile({ etages, etageActif }) {
         onClick={() => setOuvert((o) => !o)}
       >
         <span className="menu-mobile__icone" aria-hidden="true"><span /><span /><span /></span>
-        Menu
+        {/* Sur les petits écrans, le mot reste lu par les lecteurs d'écran mais n'est plus affiché. */}
+        <span className="menu-mobile__mot">Menu</span>
       </button>
       {/* Le panneau est rendu directement dans <body> : l'en-tête (verre flouté) l'enfermerait sinon. */}
       {ouvert && createPortal(

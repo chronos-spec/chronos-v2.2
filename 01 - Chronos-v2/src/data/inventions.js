@@ -149,8 +149,8 @@ export const INVENTIONS = [
 //    quand le bouton est allumé, et reçoivent la mention « Qui l'a inventé ? ».
 export const INVENTIONS_EXISTANTES = {
   outils: {
-    auteurs: [{ espece: 'afarensis', lien: 'incertain' }],
-    note: 'Ces outils (Lomekwi, Kenya) sont plus anciens que le genre Homo. On pense à l’espèce de Lucy, ou à Kenyanthropus, un autre cousin qui ne figure pas dans l’arbre.',
+    auteurs: [{ espece: 'afarensis', lien: 'incertain' }, { espece: 'kenyanthropus', lien: 'incertain' }],
+    note: 'Ces outils (Lomekwi, Kenya) sont plus anciens que le genre Homo. On pense à l’espèce de Lucy, ou à Kenyanthropus, un autre cousin (bouton « Plus d’espèces » de l’arbre).',
   },
   'a-biface': {
     auteurs: [{ espece: 'erectus', lien: 'probable' }],

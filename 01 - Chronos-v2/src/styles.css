@@ -2936,3 +2936,94 @@ a { color: inherit; }
 .prerendu__marque { font-family: Fraunces, Georgia, serif; font-size: 24px; }
 .prerendu__nav { display: flex; flex-wrap: wrap; gap: 8px 16px; padding: 0; list-style: none; }
 .prerendu__pied { margin-top: 48px; color: var(--texte-doux); }
+
+/* « Plus d'espèces » : case à cocher de l'arbre des espèces humaines */
+.bouton-plus-especes {
+  display: inline-flex; align-items: center; gap: 10px; min-height: 44px; margin: 8px 0;
+  padding: 8px 16px; border: 1px solid rgba(var(--etage-rgb), 0.55); border-radius: 999px;
+  background: var(--verre); color: var(--texte); font: inherit; font-weight: 600; cursor: pointer;
+}
+.bouton-plus-especes:hover { border-color: var(--etage); }
+.bouton-plus-especes[aria-pressed='true'] { background: rgba(var(--etage-rgb), 0.18); border-color: var(--etage); }
+.bouton-plus-especes__case {
+  display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px;
+  border: 2px solid var(--etage); border-radius: 6px; font-size: 14px; color: var(--etage);
+}
+.bouton-plus-especes__nombre { font-weight: 500; color: var(--texte-doux); }
+/* Les espèces ajoutées : trait en tirets (on ne s'appuie pas sur la couleur seule) */
+.arbre__espece--plus .arbre__barre { stroke-dasharray: 8 5; stroke-linecap: butt; }
+
+/* L'en-tête ne déborde plus à droite : la barre des étages rétrécit (et défile de côté si besoin). */
+@media (min-width: 960px) {
+  .entete__nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
+  .entete__nav::-webkit-scrollbar { display: none; }
+}
+
+/* ---------- « Découvrir le site » (visite automatique d'une minute) ---------- */
+.decouvrir { position: relative; margin-left: auto; flex: none; }
+.decouvrir__bouton {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; padding: 0 16px; margin-right: 8px;
+  border-radius: 999px; border: 1px solid rgba(var(--etage-rgb), 0.7); background: rgba(var(--etage-rgb), 0.16);
+  color: var(--texte); font: 600 16px Inter, sans-serif; cursor: pointer; white-space: nowrap;
+}
+.decouvrir__bouton:hover, .decouvrir__bouton[aria-pressed='true'] { background: rgba(var(--etage-rgb), 0.3); }
+@media (max-width: 1400px) { .decouvrir__suite { display: none; } }
+/* Le bouton Jeu suit directement le bouton Découvrir */
+.decouvrir + .jeu__bouton, .decouvrir ~ .jeu__bouton { margin-left: 0; }
+
+/* La bulle d'invitation (première visite), avec sa flèche vers le bouton */
+.decouvrir__bulle {
+  position: absolute; top: calc(100% + 14px); right: 0; z-index: 60; width: min(320px, calc(100vw - 32px));
+  padding: 16px 18px; border-radius: 20px; color: var(--texte); font-size: 18px; line-height: 1.5;
+  border: 1px solid rgba(var(--etage-rgb), 0.6); box-shadow: 0 20px 60px var(--ombre-profonde);
+}
+.decouvrir__bulle p { margin: 0 0 12px; }
+.decouvrir__fleche {
+  position: absolute; top: -9px; right: 48px; width: 16px; height: 16px; transform: rotate(45deg);
+  background: var(--verre); border-left: 1px solid rgba(var(--etage-rgb), 0.6); border-top: 1px solid rgba(var(--etage-rgb), 0.6);
+}
+.decouvrir__actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.decouvrir__petit {
+  min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid rgba(var(--etage-rgb), 0.6);
+  background: rgba(var(--etage-rgb), 0.18); color: var(--texte); font: 600 16px Inter, sans-serif; cursor: pointer;
+}
+.decouvrir__petit:disabled { opacity: 0.45; cursor: default; }
+.decouvrir__petit--discret { background: transparent; border-color: var(--verre-bord); }
+
+/* La légende de la visite, en bas de l'écran */
+.decouvrir__legende {
+  position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%); z-index: 70;
+  width: min(640px, calc(100vw - 32px)); padding: 16px 20px; border-radius: 22px; color: var(--texte);
+  border: 1px solid rgba(var(--etage-rgb), 0.6); box-shadow: 0 20px 60px var(--ombre-profonde);
+}
+.decouvrir__etape { margin: 0; font: 14px 'JetBrains Mono', monospace; color: var(--texte-doux); }
+.decouvrir__texte { margin: 6px 0 10px; font-size: 18px; line-height: 1.5; }
+.decouvrir__progres { height: 4px; margin-bottom: 12px; border-radius: 2px; background: var(--verre-bord); overflow: hidden; }
+.decouvrir__barre { display: block; height: 100%; width: 100%; background: var(--etage); transform-origin: left; }
+.decouvrir__barre--pause { animation-play-state: paused !important; }
+@media (prefers-reduced-motion: no-preference) {
+  .decouvrir__barre { animation: decouvrir-barre linear both; }
+}
+@keyframes decouvrir-barre { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+/* L'élément montré par l'étape en cours */
+.decouvrir-cible { outline: 3px solid var(--etage) !important; outline-offset: 6px; border-radius: 12px; box-shadow: 0 0 30px rgba(var(--etage-rgb), 0.6); }
+@media (max-width: 699px) {
+  .decouvrir__bouton { padding: 0 12px; }
+  .decouvrir__legende { bottom: 12px; }
+}
+/* Téléphone : bouton « Découvrir » réduit à son icône, bulle sur toute la largeur */
+@media (max-width: 699px) {
+  .decouvrir__mot { display: none; }
+  .decouvrir__bouton { width: 44px; padding: 0; justify-content: center; margin-right: 6px; }
+  .decouvrir__bulle { position: fixed; top: 72px; left: 16px; right: 16px; width: auto; }
+  .decouvrir__fleche { display: none; }
+}
+
+/* Téléphone : le nom du site (plus long que l’ancien) tient sur deux lignes sans toucher le menu */
+@media (max-width: 699px) {
+  .entete__marque { font-size: 18px; line-height: 1.1; }
+}
+@media (max-width: 439px) {
+  .menu-mobile__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .menu-mobile__bouton { width: 44px; padding: 0; justify-content: center; }
+}

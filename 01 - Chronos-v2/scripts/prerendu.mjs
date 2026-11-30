@@ -13,7 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { ETAGES, PAR_ID, evenementsPage } from '../src/data/index.js';
 import { PERIODES } from '../src/data/periodes.js';
 import { BESTIAIRE, GROUPES_ANIMAUX } from '../src/data/bestiaire.js';
-import { ESPECES } from '../src/data/especes.js';
+import { ESPECES, ESPECES_PLUS } from '../src/data/especes.js';
 import { VISITES } from '../src/data/visites.js';
 import { PARCOURS } from '../src/data/parcours.js';
 import { texteAge, plageAges } from '../src/lib/ages.js';
@@ -125,7 +125,7 @@ ETAGES.forEach((etage) => {
   const seo = SEO_ETAGES[etage.id];
   const especes =
     etage.id === 'humains'
-      ? `<section><h2>L’arbre des espèces humaines</h2><ul>${ESPECES.map(
+      ? `<section><h2>L’arbre des espèces humaines</h2><ul>${[...ESPECES, ...ESPECES_PLUS].map(
           (s) => `<li><p><strong><em>${esc(s.nom)}</em></strong> (${esc(s.surnom)}) · ${esc(
             s.fin ? plageAges(s.debut, s.fin) : `depuis ${texteAge(s.debut)}`
           )} · ${esc(s.lieu)}</p><p>${esc(s.texte)}</p></li>`

@@ -16,12 +16,12 @@ const PUBLICATIONS = [...new Map(
 // ---------------------------------------------------------------------------
 
 const EDITEUR = {
-  nom: '[Prénom Nom de l’éditeur]', // personne physique qui publie le site
+  nom: 'Pierre Decroos', // personne physique qui publie le site
   contact: '[adresse e-mail de contact]', // une adresse dédiée au site est conseillée
   // Particulier non professionnel : la loi permet de ne pas publier son adresse ni son téléphone,
   // à condition que l'hébergeur (Vercel) dispose de ces informations (LCEN, art. 6, III, 2).
 };
-const MISE_A_JOUR = '20 novembre 2026';
+const MISE_A_JOUR = '30 novembre 2026';
 
 export default function MentionsLegales() {
   const titre = useRef(null);
@@ -101,7 +101,7 @@ export default function MentionsLegales() {
         <h2 id="legal-cookies">Cookies et stockage</h2>
         <p>
           Odyssea Temporis ne dépose aucun cookie. Il garde seulement, dans votre navigateur, quelques réglages que vous avez choisis
-          (le zoom de la page, l’affichage ou non de « l’année cosmique ») et vos réponses au jeu. Ces réglages ne quittent jamais votre
+          (le zoom de la page, l’affichage ou non de « l’année cosmique », le fait d’avoir déjà vu l’invitation « Découvrir le site ») et vos réponses au jeu. Ces réglages ne quittent jamais votre
           appareil et ne servent pas à vous suivre : ils ne demandent donc pas de consentement. Vous pouvez les effacer
           en vidant les données du site dans votre navigateur.
         </p>
