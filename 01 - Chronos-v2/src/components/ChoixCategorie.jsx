@@ -24,6 +24,8 @@ export default function ChoixCategorie({ etage, valeur, onChanger }) {
           value={valeur}
           onChange={(e) => onChanger(e.target.value)}
         >
+          {/* « Tout » : tous les thèmes réunis sur une seule ligne (étage Aujourd'hui). */}
+          {etage.choixTout && <option value="__tout">{etage.choixTout}</option>}
           {groupes.map((g) =>
             g.nom ? (
               <optgroup key={g.nom} label={g.nom}>{g.categories.map(option)}</optgroup>
@@ -36,7 +38,7 @@ export default function ChoixCategorie({ etage, valeur, onChanger }) {
           <path d="M4 6l4 4 4-4" />
         </svg>
       </div>
-      {actuelle.periode && <p className="choix__periode">{actuelle.periode}</p>}
+      {actuelle?.periode && <p className="choix__periode">{actuelle.periode}</p>}
     </div>
   );
 }

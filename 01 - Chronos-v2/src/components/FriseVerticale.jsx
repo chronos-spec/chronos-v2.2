@@ -51,7 +51,13 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
               id={`troncon-${etage.id}-${cat.id}`}
               style={{ '--ere': cat.ere ? ERES[cat.ere].couleur : undefined, '--periode': COULEUR_PERIODE[cat.id] }}
             >
-              {lienPeriode ? (
+              {cat.virtuelle ? (
+                // « Tout » n'a ni page ni fiche : son titre est un simple texte.
+                <p className="troncon__titre lignev__titre">
+                  <span className="troncon__nom">{cat.nom}</span>
+                  <span className="troncon__echelle">à l’échelle</span>
+                </p>
+              ) : lienPeriode ? (
                 <a id={`point-${idFiche}`} className="troncon__titre troncon__titre--lien lignev__titre" href={lienPeriode(cat.id)}>
                   {cat.groupe && !cat.ere && <span className="troncon__groupe">{cat.groupe}</span>}
                   <span className="troncon__nom">

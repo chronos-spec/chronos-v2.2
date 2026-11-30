@@ -88,6 +88,8 @@ export const ETAGES = [
     nom: "Aujourd'hui",
     sousTitre: "Depuis 1945, jusqu'à nous.",
     libelleChoix: 'Choisir un thème',
+    // « Tout » en tête du menu : tous les thèmes réunis sur une seule ligne.
+    choixTout: 'Tout (tous les thèmes)',
     loupe: { libelle: 'Si les années depuis 1900 tenaient en un an', depuisAns: 126 },
     categories: [
       { id: 'espace', theme: 'espace', nom: 'La conquête spatiale', periode: 'depuis 1957', evenements: ['spoutnik', 't-laika', 'gagarine', 't-terechkova', 'apollo', 't-voyager', 't-hubble', 'iss', 't-curiosity', 't-falcon', 'webb', 't-artemis'] },
