@@ -2955,8 +2955,6 @@ a { color: inherit; }
 
 /* L'en-tête ne déborde plus à droite : la barre des étages rétrécit (et défile de côté si besoin). */
 @media (min-width: 960px) {
-  .entete__nav { flex: 1 1 auto; min-width: 0; overflow-x: auto; scrollbar-width: none; }
-  .entete__nav::-webkit-scrollbar { display: none; }
 }
 
 /* ---------- « Découvrir le site » (visite automatique d'une minute) ---------- */
@@ -3027,3 +3025,18 @@ a { color: inherit; }
   .menu-mobile__mot { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   .menu-mobile__bouton { width: 44px; padding: 0; justify-content: center; }
 }
+
+/* ---------- Menu déroulant « Explorer » (en-tête, ordinateur) ---------- */
+.explorer { position: relative; display: flex; }
+.explorer__bouton { gap: 6px; background: none; font: inherit; cursor: pointer; }
+.explorer__chevron { font-size: 13px; transition: transform 200ms ease; }
+.explorer__bouton[aria-expanded='true'] .explorer__chevron { transform: rotate(180deg); }
+.explorer__liste {
+  position: absolute; top: calc(100% + 10px); left: 0; z-index: 60; min-width: 220px;
+  margin: 0; padding: 6px; list-style: none; display: flex; flex-direction: column; gap: 4px;
+  border-radius: 22px; background: var(--ciel-milieu); border: 1px solid var(--verre-bord);
+  backdrop-filter: blur(12px); box-shadow: 0 20px 60px var(--ombre-profonde);
+}
+.explorer__lien { justify-content: space-between; gap: 12px; }
+.explorer__liste .entete__essai { display: inline; }
+@media (prefers-reduced-motion: reduce) { .explorer__chevron { transition: none; } }
