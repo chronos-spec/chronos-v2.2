@@ -1,5 +1,105 @@
 # Journal de Chronos
 
+## 30 novembre 2026 (soir) — Les grandes inventions sur la page Humains
+
+**Ce qui a été fait** (demande de Pierre : les grandes inventions d'avant Homo sapiens, d'une autre couleur, à faire apparaître avec un bouton, et voir dans l'arbre humain quelle espèce les a faites)
+- **Bouton « Grandes inventions »** au-dessus de la frise de la page Humains (éteint au départ, `aria-pressed`, utilisable au clavier).
+- **8 nouvelles inventions** (`src/data/inventions.js`) : galets taillés (Oldowayen, ~2,6 Ma), traverser la mer (Florès, ≥1 Ma), pointes sur un manche (Kathu Pan, ~500 000 ans), première construction en bois (Kalambo, ~476 000 ans), méthode Levallois (~300 000 ans), lances de Schöningen (~200 000 ans), colle de brai de bouleau (~200 000 ans), cercles de Bruniquel (~176 000 ans). Elles n'apparaissent que sur la page Humains, bouton allumé.
+- **3 inventions déjà sur la frise** (plus vieux outils de Lomekwi, biface, feu) reçoivent leurs auteurs et passent en turquoise quand le bouton est allumé.
+- **Sur la frise** : losange turquoise et étiquette « ◆ Invention ». La carte a un bloc « Qui l'a inventé ? » (hypothèse la plus courante / possible, mais discuté), une note, l'étude de référence et un bouton « Voir dans l'arbre des espèces humaines ».
+- **Dans l'arbre des espèces humaines** : les losanges sont posés sous la barre de chaque espèce, à la date de l'invention (losange plein : auteur probable ; creux : discuté). Toucher un losange éclaire ses auteurs ; « Voir sur la frise » ramène à la carte. La fiche d'une espèce liste ses inventions.
+- Vérifié dans le navigateur : ordinateur, téléphone (ligne verticale), clavier, aucune erreur. Contraste du turquoise largement au-dessus du minimum AA.
+
+**Décisions prises**
+- **Une couleur réservée aux inventions : le turquoise** (`--invention` dans `theme.css`). C'est une exception à la règle « une seule couleur par étage », toujours accompagnée de la forme du losange (jamais la couleur seule).
+- **Dates corrigées en vérifiant les sources** : lances de Schöningen à ~200 000 ans (nouvelle datation, Science Advances, 2025 ; attribuées aux premiers Néandertaliens, encore discuté) ; passage de la mer vers Florès à au moins 1 million d'années (Wolo Sege).
+- Kenyanthropus, auteur possible des outils de Lomekwi, n'est pas dans l'arbre : il est cité dans la note.
+
+**Questions ouvertes**
+- Ajouter Kenyanthropus à l'arbre des espèces humaines ?
+- Ajouter d'autres inventions (aiguille à coudre, arc, propulseur, art) côté Homo sapiens ?
+
+## 30 novembre 2026 (suite) — Décollage de Saturn V et fin sur la Terre vue de la Lune
+
+**Ce qui a été fait** (demande de Pierre : une fusée qui part de la Terre avant la Lune, et rester plus longtemps sur la Terre vue de la Lune)
+- **Nouveau plan 10b, le décollage (4 s)** : la fusée Saturn V d'Apollo 11 quitte son pas de tir un matin, vue du sol. Elle est modélisée par le code (`plan10b_fusee.py`), à ses proportions réelles (110 m, trois étages, tour de sauvetage rouge), sans logo. Tour de lancement en poutres rouges, flamme, nuages de fumée qui partent des deux côtés. Le temps est accéléré pour que la fusée sorte de l'image en 4 s.
+- **Plan 11b allongé** (4 s → 5 s) : après avoir découvert le module lunaire, la caméra lève les yeux vers la Terre et s'en rapproche lentement pendant environ 1,5 s. La vidéo finit à nouveau sur la Terre vue de la Lune.
+- **Nouvel enchaînement** : Terre aujourd'hui → décollage → vers la Lune → sur la Lune, avec des fondus d'une demi-seconde.
+- **Sous-titres** : nouvelle phrase « Le 16 juillet 1969, la fusée Saturn V s'élance vers la Lune. », puis « Quatre jours plus tard, des humains marchent sur la Lune. Leurs traces y sont toujours. » (alunissage le 20 juillet 1969).
+- **Durée : 72,6 s.** Fichiers mis à jour dans `web/` (`recit.mp4`, `recit.webm` 12 Mo, `recit.fr.vtt`). Crédits complétés.
+
+**Décisions prises**
+- Saturn V faite par le code plutôt qu'un modèle téléchargé : pas de licence à gérer, proportions contrôlées.
+
+**Questions ouvertes**
+- Voix off par IA (ElevenLabs), calée sur les nouveaux sous-titres ; puis musique et intégration dans la page Récit.
+
+## 30 novembre 2026 — Vidéo plus fidèle : cartes NASA, Apollo 11, Voie lactée, dinosaures animés
+
+**Ce qui a été fait** (à la suite des remarques de Pierre : dinosaures immobiles, continents faux, galaxie et Système solaire peu réalistes)
+- **Vraies cartes de la NASA** (domaine public, crédits dans `modèles/CREDITS_modeles.md`) :
+  - **Terre** : Blue Marble Next Generation (continents réels) et Black Marble 2016 (lumières des villes la nuit). Au plan 10, la ville du début est placée sur **Paris** : on recule depuis Paris jusqu'à l'Europe illuminée, puis la Terre entière. De près, la carte satellite (trop floue) s'efface au profit des lumières de rues.
+  - **Lune** : CGI Moon Kit (couleurs LROC, relief LOLA) ; la face visible regarde la Terre.
+- **Plan 11b fidèle au site d'Apollo 11** (mer de la Tranquillité) : la Terre y est **haute dans le ciel (~66°)**, pas au ras de l'horizon. La caméra se pose avec le soleil bas (~11°) dans le dos, découvre le module éclairé, puis lève les yeux vers la Terre : la vidéo finit sur la Terre vue de la Lune.
+- **Plan 1b** : vraie forme de la **Voie lactée** (spirale barrée, deux grands bras, enroulement ~12°, nébuleuses roses, Soleil dans l'éperon d'Orion).
+- **Plan 2** : disque autour du jeune Soleil avec **anneaux et sillons nets**, comme sur les images du radiotélescope ALMA (HL Tauri).
+- **Plan 6** : **Tyrannosaure animé** (modèle CC BY de LasquetiSpice, squelette + animations ; il rugit), couleurs rendues plus sobres ; sauropodes dont le cou et la queue balancent.
+- Rendu final 1080p des plans modifiés et nouveau montage (68,5 s). `web/recit-poster.webp` devient une image de la Voie lactée.
+
+**Décisions prises**
+- **Exactitude avant l'effet** : position réelle de la Terre vue du site d'Apollo 11, vraies proportions Terre-Lune, vraies cartes.
+- Le module lunaire reste simplifié (étage de descente doré, 4 pieds, échelle) ; à remplacer par un modèle 3D de la NASA si on veut plus de détail.
+
+**Questions ouvertes**
+- Remplacer le module lunaire par un modèle NASA ? Rendre moins « jeu vidéo » certains modèles (conifères, fougères).
+- Voix off par IA (ElevenLabs conseillé), puis musique.
+
+## 29 novembre 2026 — La Lune et la version finale de la vidéo
+
+**Ce qui a été fait**
+- **Conquête de la Lune ajoutée** (elle figurait dans le premier prompt en 12 plans pour Kling, mais pas dans `video-recit.md`) :
+  - **Plan 11a, vers la Lune (4 s) :** suite directe du plan 10. La Terre rapetisse, puis l'horizon lunaire monte du bas de l'image avec la Terre au-dessus (comme la photo « Earthrise » d'Apollo 8). Terre et Lune à leurs vraies proportions (Lune = 27 % du rayon terrestre, à 60 rayons terrestres).
+  - **Plan 11b, sur la Lune (4 s) :** par un fondu, descente au ras du sol, base du module lunaire d'Apollo 11 (restée sur place), traces de pas, Terre au-dessus de l'horizon. Ciel noir sans étoiles, Terre de taille apparente réelle (~2°), pas de drapeau (celui d'Apollo 11 est tombé au décollage).
+- **Montage final** dans Blender (script `montage_recit.py`) : fondus d'une demi-seconde, enchaînement direct entre les plans 10 et 11a, passage blanc du plan 8 raccourci, couleurs non retraitées. **Durée : 68,5 s.**
+- **Fichiers pour le site** dans `Odysseum-récit/web/` : `recit.mp4` (1080p), `recit.webm` (720p, VP9, 11 Mo), `recit-poster.webp` (dernière image : le module et la Terre), `recit.fr.vtt` (sous-titres calés plan par plan).
+
+**Décisions prises**
+- **Deux plans pour la Lune plutôt qu'un** : impossible de garder à la fois les vraies proportions Terre-Lune et l'échelle du module lunaire dans une seule scène ; le fondu entre les deux est invisible (même cadrage).
+- **La Lune à la fin de la vidéo**, après la Terre vue de l'espace : le mouvement de caméra continue, et les traces d'Apollo 11 sont encore là aujourd'hui.
+- **Voix off** : phrases du plan 1b (galaxie) et de la Lune ajoutées ; « plus de huit milliards d'humains ».
+
+**Questions ouvertes**
+- Voix off (voix de Pierre ou ElevenLabs) et musique, à caler sur les sous-titres.
+- Générique (crédits des modèles 3D CC BY).
+- Intégrer la vidéo dans la page Récit du site (sans lecture automatique, sous-titres par défaut, transcription sous la vidéo).
+
+## 28 novembre 2026 — La vidéo du Récit fabriquée dans Blender
+
+**Ce qui a été fait**
+- **Les 11 plans de la vidéo** (Big Bang → aujourd'hui) sont construits par des scripts Python dans Blender, rangés dans le dossier `Odysseum-récit` du Mac. Chaque plan se reconstruit à l'identique en relançant son script.
+- **Plan 1b ajouté** (demande de Pierre) : avant le Soleil, la caméra plonge d'abord dans une galaxie, pour faire sentir l'échelle.
+- **Modèles 3D réalistes** pour les êtres vivants : Anomalocaris, Tiktaalik, Tyrannosaure, Alamosaurus, musaraigne (Sketchfab, licence CC BY 4.0, crédits dans `modèles/CREDITS_modeles.md`). Le trilobite, les éponges, les conifères et les humains sont modélisés par le code.
+- **Rendu sur le Mac de Pierre** : Blender est piloté à distance (extension Blender MCP). Un script `lanceur_recit.py` reconstruit un plan, l'enregistre en `.blend` (textures incluses) et le rend en aperçu (50 %) ou en version finale (1080p).
+- **Retouches** :
+  - **Plan 1 :** flash du Big Bang (cœur qui se refroidit du blanc au violet, onde lumineuse, éclats).
+  - **Plan 5 :** éponges du Cambrien en tubes et en branches.
+  - **Plan 7 :** vraie musaraigne qui marche sur le relief, fougères au premier plan.
+  - **Plan 9 :** maisons en terre enduite avec parapet, étage et poutres ; fin des lumières vertes.
+  - **Plan 10 :** plus de passage au noir entre la ville et la Terre vue de l'espace (banlieues lumineuses).
+- **Raccords vérifiés** (dernière image de chaque plan face à la première du suivant) : les enchaînements se tiennent.
+- **Rendu final 1080p lancé** (`rendu_final.sh`, environ 1 h 15, suivi dans `rendu_final/avancement.txt`).
+
+**Décisions prises**
+- **Tout procédural dans Blender** plutôt qu'une vidéo d'IA générative : chaque image est contrôlée et corrigeable, et les faits restent exacts.
+- **Modèles 3D réalistes sous licence CC BY** pour les animaux (choix de Pierre parmi plusieurs styles), toujours crédités au générique.
+- **Fondus d'une demi-seconde au montage** entre les plans.
+
+**Questions ouvertes**
+- La vidéo dure 67 s (plan 1b de 7 s) : garder, ou couper pour tenir 60 s ?
+- Voix off : la voix de Pierre ou ElevenLabs ? Dire dans le texte que le Big Bang n'est pas une explosion en un point, mais l'expansion de tout l'espace (le flash n'est qu'une image).
+- Musique, sous-titres `.vtt`, montage (MP4 + WebM, poster), générique.
+- Intégrer la vidéo dans la page Récit du site.
+
 ## 26 novembre 2026 (soir) — Le tunnel du temps (visites guidées)
 
 **Ce qui a été fait**
