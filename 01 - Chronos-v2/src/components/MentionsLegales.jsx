@@ -117,6 +117,13 @@ export default function MentionsLegales() {
             scientifiques, pas des photographies.
           </li>
           <li>
+            <strong>Vidéo du récit :</strong> réalisée avec Blender. Cartes de la Terre et de la Lune : NASA (Blue
+            Marble, Black Marble, CGI Moon Kit / LRO), domaine public. Modèles 3D de Sketchfab sous licence{' '}
+            <a href="https://creativecommons.org/licenses/by/4.0/deed.fr">CC BY 4.0</a>, modifiés (couleurs,
+            orientation, animation) : Anomalocaris par armageddom, Tiktaalik par RickStikkelorum, Alamosaurus par
+            budiastuti1271, musaraigne par Robert_the_whale, Tyrannosaure animé par LasquetiSpice. Voix off : ElevenLabs.
+          </li>
+          <li>
             <strong>Polices :</strong> Fraunces, Inter et JetBrains Mono, sous licence SIL Open Font License 1.1.
           </li>
           <li>

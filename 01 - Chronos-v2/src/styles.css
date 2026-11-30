@@ -1978,28 +1978,39 @@ a { color: inherit; }
 .ensemble__quand { font: 16px 'JetBrains Mono', monospace; color: var(--texte-doux); }
 .ensemble__retenir { font-size: 17px; line-height: 1.5; }
 
-/* ---------- Le récit ---------- */
-.recit { position: fixed; inset: 0; overflow: hidden; }
-.recit__toile { position: absolute; inset: 0; width: 100%; height: 100%; }
-.recit__accueil {
-  position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center;
+/* ---------- Le récit (vidéo) ---------- */
+.recit-video { max-width: 1120px; margin: 0 auto; padding: 104px 24px 56px; font-size: 18px; line-height: 1.6; }
+.recit-video__tete { max-width: 72ch; margin: 0 auto 24px; text-align: center; }
+.recit-video__sur-titre { margin: 0; font: 16px 'JetBrains Mono', monospace; color: var(--texte-doux); }
+.recit-video h1 { margin: 8px 0; font: 600 clamp(32px, 5vw, 48px)/1.15 Fraunces, serif; }
+.recit-video h1:focus { outline: none; }
+.recit-video__chapo { margin: 0; color: var(--texte-doux); }
+/* Le cadre arrondi qui « brille » doucement sur ses bords, comme une carte ouverte. */
+.recit-video__cadre {
+  border-radius: 24px; overflow: hidden; background: var(--ciel-haut);
+  border: 1px solid var(--verre-bord); box-shadow: 0 0 48px rgba(var(--etage-rgb), 0.3);
 }
-.recit__sur-titre { margin: 0; font: 16px 'JetBrains Mono', monospace; color: var(--texte-doux); }
-.recit__titre { margin: 0; font: 600 48px Fraunces, serif; }
-.recit__commencer { font-size: 20px; }
-.recit__compteur {
-  position: absolute; top: 88px; left: 50%; transform: translateX(-50%); margin: 0;
-  font: 600 26px 'JetBrains Mono', monospace; color: #ffe3a8; text-shadow: 0 0 20px rgba(0, 0, 0, 0.8);
+.recit-video__lecteur { display: block; width: 100%; aspect-ratio: 16 / 9; height: auto; background: var(--ciel-haut); }
+.recit-video__lecteur:focus-visible { outline: 3px solid var(--focus); outline-offset: -3px; }
+.recit-video__actions { display: flex; flex-wrap: wrap; gap: 16px; justify-content: center; margin: 32px 0; }
+.recit-video__lien { display: inline-flex; align-items: center; text-decoration: none; }
+.recit-video__transcription,
+.recit-video__notes { max-width: 72ch; margin: 0 auto 24px; }
+.recit-video__transcription { padding: 8px 24px; border-radius: 16px; background: var(--verre); border: 1px solid var(--verre-bord); }
+.recit-video__transcription summary {
+  min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600;
 }
-.recit__texte {
-  position: absolute; left: 50%; bottom: 120px; transform: translateX(-50%); margin: 0;
-  width: min(760px, calc(100% - 48px)); padding: 16px 24px; border-radius: 20px;
-  font-size: 22px; line-height: 1.5; text-align: center;
+.recit-video__transcription summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 8px; }
+.recit-video__transcription p { margin: 0 0 12px; }
+.recit-video__notes h2 { margin: 32px 0 8px; font: 600 24px Fraunces, serif; }
+.recit-video__notes ul { padding-left: 24px; }
+.recit-video__notes li { margin-bottom: 8px; }
+.recit-video__notes a { color: var(--texte); }
+@media (max-width: 700px) {
+  .recit-video { padding: 88px 0 40px; }
+  .recit-video__tete, .recit-video__transcription, .recit-video__notes { margin-left: 16px; margin-right: 16px; }
+  .recit-video__cadre { border-radius: 0; border-left: 0; border-right: 0; }
 }
-.recit__progression { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: rgba(255, 255, 255, 0.1); }
-.recit__progression span { display: block; height: 100%; background: #ffe3a8; }
-.recit__boutons { position: absolute; left: 50%; bottom: 40px; transform: translateX(-50%); display: flex; gap: 12px; }
-.recit__lien { display: inline-flex; align-items: center; text-decoration: none; }
 
 /* Histoire sur une seule ligne : le point prend la couleur de son lieu. */
 .ligne__item[style*='--lieu'] .point__disque { background: color-mix(in srgb, var(--lieu) 55%, transparent); }

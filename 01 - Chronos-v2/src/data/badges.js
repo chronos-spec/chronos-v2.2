@@ -8,7 +8,7 @@
 //   indice  : la devinette, montrée tant que le badge n'est pas gagné
 //   consigne: la réponse exacte, montrée après « Révéler »
 //   test    : la condition, à partir de ce qui a été vu
-// Signaux utilisés : recit-civ (civilisation écoutée jusqu'au bout), civ-filtre, recit (récit animé fini),
+// Signaux utilisés : recit-civ (civilisation écoutée jusqu'au bout), civ-filtre, recit (vidéo du récit vue jusqu’au bout),
 // voyage (voyage « Tout voir » fini, ex. 'rapide-x4'), zoom-fin, periode, espece, espece-eteinte,
 // groupe, comparer, carte, carte-etage, spirale, recherche, page, quiz, jour,
 // ordre (« Remets dans l'ordre », ex. 'expert-7-7'), defi (date du défi du jour joué), visite-defi (mini-défi d'une visite guidée, ex. 'sapiens-reussi').
@@ -76,7 +76,7 @@ export const BADGES = [
   {
     id: 'voy-recit', nom: 'Témoin du Big Bang', icone: '💥', famille: 'voyages',
     indice: 'Une minute pour tout raconter. L’as-tu vue jusqu’au bout ?',
-    consigne: 'Page Récit : regarde le récit animé jusqu’à la fin.',
+    consigne: 'Page Récit : regarde la vidéo jusqu’à la fin.',
     test: (e) => nb(e, 'recit') >= 1,
   },
   {
