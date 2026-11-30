@@ -65,6 +65,9 @@ const mesurer = (texte, police) => {
 
 const mouvementReduit = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+// Recherche sans accents ni majuscules : « ere » trouve « Ère », « cretace » trouve « Crétacé ».
+const sansAccents = (t) => (t || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
 export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer }) {
   const boite = useRef(null);
   const [largeur, setLargeur] = useState(1200);
@@ -100,13 +103,20 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
     const z0 = zoom;
     const c0 = centre;
     const t0 = performance.now();
-    const duree = 400;
+    // Zoom progressif : plus le saut est grand (×10, ×1 000, ×1 million…), plus le vol dure,
+    // de 0,6 s à 2,4 s, pour que l'œil suive le plongeon dans le temps.
+    const ordres = Math.abs(Math.log10(z1 / z0));
+    const duree = Math.min(2400, 600 + 260 * ordres);
+    const doux = (k) => (k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2); // départ et arrivée en douceur
     const pas = (t) => {
       const k = Math.min(1, (t - t0) / duree);
-      const e = k < 0.5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2; // départ et arrivée en douceur
+      const e = doux(k);
       const z = Math.exp(Math.log(z0) + (Math.log(z1) - Math.log(z0)) * e);
+      // On glisse vers la cible pendant qu'on voit encore large, puis on plonge.
+      // (En dézoomant, c'est l'inverse : on recule d'abord, puis on glisse.)
+      const ec = z1 >= z0 ? doux(Math.min(1, k * 1.8)) : doux(Math.max(0, (k - 0.45) / 0.55));
       setZoom(z);
-      setCentre(borner(c0 + (c1 - c0) * e, z));
+      setCentre(borner(c0 + (c1 - c0) * ec, z));
       if (k < 1) anim.current = requestAnimationFrame(pas);
     };
     anim.current = requestAnimationFrame(pas);
@@ -119,6 +129,32 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
     const x2 = xMonde(b.fin);
     allerVers(1 / ((x2 - x1) * 1.08), (x1 + x2) / 2);
   };
+
+  // L'événement « visé » (par la recherche ou par un clic) : toujours affiché, et mis en valeur.
+  const [cible, setCible] = useState(null);
+
+  // Zoomer progressivement sur un événement : on montre environ un quart de son âge autour de lui
+  // (66 millions d'années → une fenêtre d'environ 16 millions d'années), au moins 60 ans.
+  // Sur ordinateur, la fiche s'ouvre à droite : l'événement se place alors au tiers gauche.
+  // depuisFrise : l'événement était déjà visible → on ne dézoome jamais, on se rapproche seulement.
+  const allerAEvenement = (e, ouvrir = true, depuisFrise = false) => {
+    arreterVoyage();
+    const fenetre = Math.min(2e9, Math.max(60, e.ans * 0.25));
+    const z = bornerZoom(Math.max(AGE_UNIVERS / fenetre, depuisFrise ? zoom : 1));
+    const place = ouvrir && largeur >= 700 ? 0.33 : 0.5;
+    setCible(e.id);
+    allerVers(z, e.xm - (place - 0.5) / z);
+    clearTimeout(attenteFiche.current);
+    if (!ouvrir || carteOuverte === e.id) return;
+    // Sur téléphone, la fiche couvre la frise : on l'ouvre une fois le zoom terminé, pour qu'on le voie.
+    if (largeur < 700 && !mouvementReduit()) {
+      const duree = Math.min(2400, 600 + 260 * Math.abs(Math.log10(z / zoom)));
+      boite.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      attenteFiche.current = setTimeout(() => onBasculer(e.id), duree + 300);
+    } else onBasculer(e.id);
+  };
+  const attenteFiche = useRef(0);
+  useEffect(() => () => clearTimeout(attenteFiche.current), []);
 
   const gauche = centre - 0.5 / zoom;
   const versEcran = (xm) => (xm - gauche) * zoom * largeur;
@@ -257,8 +293,10 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
     }
     const rangees = Array.from({ length: RANGEES_MAX }, () => []);
     const res = [];
-    for (const e of visibles) {
-      if (e.rang > niveau) continue;
+    const vise = visibles.find((e) => e.id === cible);
+    const ordre = vise ? [vise, ...visibles.filter((e) => e !== vise)] : visibles;
+    for (const e of ordre) {
+      if (e.rang > niveau && e !== vise) continue;
       const x = versEcran(e.xm);
       // Largeur réelle de l'étiquette (le titre ou la date, le plus long) : aucune ne doit en chevaucher une autre.
       const l = Math.min(262, Math.max(mesurer(e.titre, '600 15px Inter'), mesurer(e.dateCourte || '', '12px "JetBrains Mono"')) + 34);
@@ -271,7 +309,7 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
     }
     return res;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [evenements, zoom, centre, largeur]);
+  }, [evenements, zoom, centre, largeur, cible]);
 
   // Les graduations : un pas « rond » adapté à ce que l'on voit (environ 5 à l'écran).
   const deAns = ansDe(Math.max(0, gauche));
@@ -338,11 +376,53 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
     return res;
   }, []);
   const [periode, setPeriode] = useState(0);
+
+  // ---------- La RECHERCHE : tous les événements, animaux et périodes de la frise ----------
+  const [requete, setRequete] = useState('');
+  const [actif, setActif] = useState(0); // le résultat surligné (flèches du clavier)
+  const [listeOuverte, setListeOuverte] = useState(false);
+  const champ = useRef(null);
+  const resultats = useMemo(() => {
+    const q = sansAccents(requete.trim());
+    if (q.length < 2) return [];
+    const mots = q.split(/\s+/);
+    const trouve = (texte) => mots.every((m) => texte.includes(m));
+    const res = [];
+    periodes.forEach((p, i) => {
+      if (p.id === 'tout') return;
+      const nom = sansAccents(p.nom);
+      if (trouve(nom)) res.push({ cle: `p-${p.id}`, sorte: 'Période', titre: p.nom, date: `${texteAge(p.debut)} → ${p.fin ? texteAge(p.fin) : 'aujourd’hui'}`, etage: p.etage, score: nom.startsWith(q) ? 0 : 1, periode: i });
+    });
+    evenements.forEach((e) => {
+      const titre = sansAccents(e.titre);
+      const dansTitre = trouve(titre);
+      if (!dansTitre && !trouve(sansAccents(`${e.titre} ${e.resume || ''} ${e.groupeNom || ''}`))) return;
+      res.push({ cle: e.id, sorte: e.type === 'animal' ? 'Animal' : 'Événement', titre: e.titre, date: e.dateCourte, etage: e.etage, score: titre.startsWith(q) ? 0 : dansTitre ? 1 : 3, evt: e });
+    });
+    return res.sort((a, b) => a.score - b.score).slice(0, 8);
+  }, [requete, periodes, evenements]);
+  useEffect(() => setActif(0), [requete]);
+
+  const choisir = (r) => {
+    if (!r) return;
+    setListeOuverte(false);
+    setRequete(r.titre);
+    if (r.evt) allerAEvenement(r.evt);
+    else allerAPeriode(r.periode);
+  };
+  const toucheRecherche = (ev) => {
+    if (ev.key === 'ArrowDown') { ev.preventDefault(); setListeOuverte(true); setActif((a) => Math.min(resultats.length - 1, a + 1)); }
+    else if (ev.key === 'ArrowUp') { ev.preventDefault(); setActif((a) => Math.max(0, a - 1)); }
+    else if (ev.key === 'Enter') { ev.preventDefault(); choisir(resultats[actif]); }
+    else if (ev.key === 'Escape') { if (listeOuverte) setListeOuverte(false); else setRequete(''); }
+  };
+  const montrerListe = listeOuverte && requete.trim().length >= 2;
   const allerAPeriode = (i) => {
     setPeriode(i);
     signaler('periode', periodes[i].id); // badge « Arpenteur »
     const p = periodes[i];
     arreterVoyage();
+    setCible(null);
     if (p.id === 'tout') { allerVers(1, 0.5); return; }
     allerAEtage({ debut: p.debut, fin: p.fin });
   };
@@ -363,6 +443,54 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
           <p className="infinie__resume" aria-live="polite">{resume}</p>
         </div>
         <a className="verre bouton-secondaire infinie__lien" href="#/ensemble/vie">La vie en tableau</a>
+      </div>
+
+      <div className="infinie__recherche" role="search">
+        <label htmlFor="infinie-recherche" className="infinie__recherche-label">Chercher sur la frise</label>
+        <div className="infinie__recherche-boite">
+          <span className="infinie__recherche-loupe" aria-hidden="true">⌕</span>
+          <input
+            ref={champ}
+            id="infinie-recherche"
+            type="search"
+            className="infinie__recherche-champ"
+            placeholder="Un événement, un animal, une période… (ex. : dinosaures, Lune, Rome)"
+            autoComplete="off"
+            role="combobox"
+            aria-autocomplete="list"
+            aria-expanded={montrerListe}
+            aria-controls="infinie-resultats"
+            aria-activedescendant={montrerListe && resultats[actif] ? `infinie-res-${resultats[actif].cle}` : undefined}
+            value={requete}
+            onChange={(ev) => { setRequete(ev.target.value); setListeOuverte(true); }}
+            onFocus={() => setListeOuverte(true)}
+            onBlur={() => setTimeout(() => setListeOuverte(false), 150)}
+            onKeyDown={toucheRecherche}
+          />
+        </div>
+        {montrerListe && (
+          <ul id="infinie-resultats" className="infinie__resultats verre" role="listbox" aria-label="Résultats">
+            {resultats.length === 0 && <li className="infinie__aucun" role="option" aria-disabled="true" aria-selected="false">Rien trouvé. Essayez un autre mot.</li>}
+            {resultats.map((r, i) => (
+              <li
+                key={r.cle}
+                id={`infinie-res-${r.cle}`}
+                role="option"
+                aria-selected={i === actif}
+                data-etage={r.etage}
+                className={`infinie__resultat${i === actif ? ' infinie__resultat--actif' : ''}`}
+                onMouseDown={(ev) => { ev.preventDefault(); choisir(r); }}
+                onMouseEnter={() => setActif(i)}
+              >
+                <span className="infinie__resultat-titre">{r.titre}</span>
+                <span className="infinie__resultat-info">{r.sorte} · {r.date}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        <p className="sr-only" aria-live="polite">
+          {montrerListe ? (resultats.length ? `${resultats.length} résultat${resultats.length > 1 ? 's' : ''}. Flèches pour choisir, Entrée pour y aller.` : 'Aucun résultat.') : ''}
+        </p>
       </div>
 
       <div className="infinie__voyage" role="group" aria-label="Voyage le long de la frise">
@@ -465,7 +593,7 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
                       <button
                         type="button"
                         className={`bande-voyage__carte${actif ? ' bande-voyage__carte--actif' : ''}`}
-                        onClick={() => { arreterVoyage(); onBasculer(e.id); }}
+                        onClick={() => { setVoyage((x) => ({ ...x, actif: false, t: 0 })); setEvtVoyage(null); arreterMusique(); allerAEvenement(e); }}
                         tabIndex={actif ? 0 : -1}
                       >
                         <span className="bande-voyage__date">{e.dateCourte}</span>
@@ -512,11 +640,23 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
               const w = x2 - x1;
               if (w < 140 || x2 < 0 || x1 > largeur) return null; // une période n'apparaît que si son nom tient
               const g = Math.max(0, x1);
+              const l = Math.min(largeur, x2) - g;
+              const iPeriode = periodes.findIndex((p) => p.id === `${et.id}-${c.id}`);
               return (
-                // Un clic sur une période ouvre sa page, dans l'étage correspondant.
-                <a key={`${et.id}-${c.id}`} href={lienPeriode(et.id, c.id)} className="infinie__periode" data-etage={et.id} style={{ left: g, width: Math.min(largeur, x2) - g }} title={`Ouvrir la page : ${c.nom}`}>
-                  <span>{c.nom}</span>
-                </a>
+                // Un clic sur une période zoome progressivement dessus ; le petit lien ↗ ouvre sa page.
+                <div key={`${et.id}-${c.id}`} className="infinie__periode" data-etage={et.id} style={{ left: g, width: l }}>
+                  <button
+                    type="button"
+                    className="infinie__periode-btn"
+                    onClick={() => (iPeriode >= 0 ? allerAPeriode(iPeriode) : allerAEtage({ debut: Math.min(c.debut, b.debut), fin: Math.max(c.fin ?? 0, b.fin) }))}
+                    aria-label={`Zoomer sur : ${c.nom}`}
+                  >
+                    <span>{c.nom}</span>
+                  </button>
+                  {l >= 200 && (
+                    <a className="infinie__periode-page" href={lienPeriode(et.id, c.id)} aria-label={`Ouvrir la page : ${c.nom}`} title={`Ouvrir la page : ${c.nom}`}>↗</a>
+                  )}
+                </div>
               );
             })
         )}
@@ -537,7 +677,11 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
         <ol className="infinie__evts" aria-label="Événements visibles">
           {places.map(({ e, x, r }) => (
             <li key={e.id} className="infinie__evt" data-etage={e.etage} style={{ left: x, bottom: `calc(var(--axe) + ${24 + r * H_RANGEE}px)`, '--h': `${24 + r * H_RANGEE}px` }}>
-              <button type="button" className={`infinie__btn${carteOuverte === e.id ? ' infinie__btn--ouvert' : ''}${evtVoyage?.id === e.id ? ' infinie__btn--voyage' : ''}`} onClick={() => onBasculer(e.id)}>
+              <button
+                type="button"
+                className={`infinie__btn${carteOuverte === e.id ? ' infinie__btn--ouvert' : ''}${evtVoyage?.id === e.id ? ' infinie__btn--voyage' : ''}${cible === e.id ? ' infinie__btn--cible' : ''}`}
+                onClick={() => (carteOuverte === e.id ? onFermer() : allerAEvenement(e, true, true))}
+              >
                 <span className="infinie__nom">{e.titre}</span>
                 <span className="infinie__date">{e.dateCourte}</span>
               </button>
@@ -590,7 +734,8 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
           <output className="infinie__periode-nom" data-etage={periodes[periode].etage}>{periodes[periode].nom}</output>
         </label>
         <p className="infinie__aide">
-          Faites glisser la ligne, ou zoomez à la molette. Touchez un événement pour ouvrir sa fiche.
+          Faites glisser la ligne, ou zoomez à la molette. Touchez un événement pour zoomer dessus et ouvrir sa fiche,
+          ou une période pour zoomer sur elle (↗ ouvre sa page). La recherche trouve tous les événements.
           L’échelle est réelle : la même distance représente toujours la même durée. Les boutons du haut
           vous emmènent directement à un étage.
         </p>

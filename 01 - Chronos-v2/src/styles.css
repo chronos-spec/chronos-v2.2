@@ -2131,8 +2131,51 @@ a { color: inherit; }
   .infinie, .ensemble { padding-top: 104px; }
   .legal { padding-top: 120px; }
 }
-a.infinie__periode { color: var(--texte); text-decoration: none; cursor: pointer; }
-a.infinie__periode:hover, a.infinie__periode:focus-visible { background: rgba(var(--etage-rgb), 0.35); outline: 2px solid rgb(var(--etage-rgb)); }
+/* Une période : le bouton zoome dessus, le petit ↗ ouvre sa page. */
+.infinie__periode { display: flex; }
+.infinie__periode-btn {
+  flex: 1; min-width: 0; height: 100%; padding: 0; border: 0; background: none; color: var(--texte);
+  font: inherit; text-align: left; cursor: zoom-in;
+}
+.infinie__periode:hover, .infinie__periode:focus-within { background: rgba(var(--etage-rgb), 0.35); }
+.infinie__periode-btn:focus-visible, .infinie__periode-page:focus-visible { outline: 2px solid var(--focus); outline-offset: -2px; border-radius: 10px; }
+.infinie__periode-page {
+  flex: none; display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 100%;
+  color: var(--texte); text-decoration: none; font-size: 18px; border-left: 1px solid rgba(var(--etage-rgb), 0.45);
+}
+.infinie__periode-page:hover { background: rgba(var(--etage-rgb), 0.35); }
+
+/* L'événement visé (recherche ou clic) : il rayonne doucement. */
+.infinie__btn--cible { border-color: rgb(var(--etage-rgb)); background: rgba(var(--etage-rgb), 0.3); box-shadow: 0 0 0 2px rgba(var(--etage-rgb), 0.35), 0 0 24px rgba(var(--etage-rgb), 0.6); }
+@media (prefers-reduced-motion: no-preference) {
+  .infinie__btn--cible { animation: cible-rayonne 1600ms ease-in-out 2; }
+}
+@keyframes cible-rayonne { 50% { box-shadow: 0 0 0 6px rgba(var(--etage-rgb), 0.25), 0 0 36px rgba(var(--etage-rgb), 0.8); } }
+
+/* La recherche de « Tout voir » */
+.infinie__recherche { position: relative; max-width: 640px; z-index: 20; }
+.infinie__recherche-label { display: block; margin-bottom: 8px; font-weight: 600; font-size: 18px; }
+.infinie__recherche-boite { position: relative; }
+.infinie__recherche-loupe { position: absolute; left: 16px; top: 50%; transform: translateY(-50%); font-size: 22px; color: var(--texte-doux); pointer-events: none; }
+.infinie__recherche-champ {
+  width: 100%; min-height: 52px; padding: 0 16px 0 48px; border-radius: 999px;
+  border: 1px solid var(--verre-bord); background: var(--verre); color: var(--texte); font: 18px Inter, sans-serif;
+}
+.infinie__recherche-champ::placeholder { color: var(--texte-doux); }
+.infinie__recherche-champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.infinie__resultats {
+  position: absolute; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none;
+  border-radius: 20px; max-height: 60vh; overflow-y: auto; box-shadow: 0 16px 40px var(--ombre-profonde);
+}
+.infinie__resultat {
+  display: flex; flex-direction: column; gap: 2px; min-height: 44px; padding: 8px 16px; border-radius: 12px; cursor: pointer;
+  border-left: 4px solid rgb(var(--etage-rgb, 255, 255, 255));
+}
+.infinie__resultat + .infinie__resultat { margin-top: 4px; }
+.infinie__resultat--actif { background: rgba(var(--etage-rgb, 255, 255, 255), 0.25); outline: 2px solid rgba(var(--etage-rgb, 255, 255, 255), 0.7); }
+.infinie__resultat-titre { font-weight: 600; font-size: 18px; }
+.infinie__resultat-info { font: 14px 'JetBrains Mono', monospace; color: var(--texte-doux); }
+.infinie__aucun { padding: 8px 16px; color: var(--texte-doux); }
 
 /* ---------- Le jeu « Explorateur du temps » (panneau en haut à droite) ---------- */
 .jeu__bouton {
