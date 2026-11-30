@@ -1,5 +1,24 @@
 # Journal de Chronos
 
+## 30 novembre 2026 (nuit) — Le site devient Odyssea Temporis, lisible par Google
+
+**Ce qui a été fait** (plan : `03_Contenus/referencement.md`)
+- **Adresses sans « # »** : `/vie/jurassique` au lieu de `#/vie/jurassique`. Les anciens liens en `#/…` sont convertis automatiquement à l'ouverture ; les ancres de l'accueil (`/#vie`) et les touches Retour / Avancer marchent. Règle de réécriture dans `vercel.json`.
+- **Pages pré-rendues** : au build, `scripts/prerendu.mjs` écrit 62 pages HTML toutes prêtes (accueil, 6 étages, 39 périodes, visites et parcours du mode Classe, pages Méthodes, Historivision, Ma vie, Récit…). Chacune contient son vrai texte (h1, « En bref », animaux, liste des événements, espèces humaines). React remplace ce contenu au démarrage : le visuel ne change pas.
+- **Titres et descriptions** uniques par page, adresse canonique, balises de partage (Open Graph) avec une image `og-image.jpg` (Voie lactée + nom du site). Tout est rangé dans `src/data/seo.js`, qui sert aussi au titre de l'onglet.
+- `robots.txt` et `sitemap.xml` (généré au build).
+- **Texte d'accueil visible** sous le titre du site.
+- **Renommage** : Odysseum → Odyssea Temporis partout où le visiteur le voit (onglet, en-tête, pied de page, fil d'Ariane, mode Classe, mentions légales, badges, quiz, partages). Les clés internes (`chronos-…`) ne changent pas, pour garder les badges et réglages des visiteurs.
+
+**Décisions prises**
+- **Pré-rendu « léger »** (option B) : un script qui lit les mêmes données que le site, plutôt qu'un rendu React côté serveur (trop risqué) ou des captures par navigateur (trop lourd).
+- Les fiches d'événements et d'espèces auront leur propre adresse **dans un second temps**.
+- La signature « Une odyssée du temps » figure dans les pages pré-rendues et l'image de partage, pas à l'écran.
+
+**Questions ouvertes**
+- Brancher le domaine `odyssea-temporis.com` sur Vercel (et `odysseatemporis.com` en redirection), puis inscrire le site dans Google Search Console avec le sitemap.
+- Adresses propres pour les fiches d'événements et d'espèces.
+
 ## 30 novembre 2026 (soir) — Les grandes inventions sur la page Humains
 
 **Ce qui a été fait** (demande de Pierre : les grandes inventions d'avant Homo sapiens, d'une autre couleur, à faire apparaître avec un bouton, et voir dans l'arbre humain quelle espèce les a faites)
