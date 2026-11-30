@@ -8,11 +8,11 @@ import PendantCeTemps from './PendantCeTemps.jsx';
 import CommentOnLeSait from './CommentOnLeSait.jsx';
 import { preuveDe } from '../data/preuves.js';
 import Vue3D from './Vue3D.jsx';
-import { ESPECES } from '../data/especes.js';
+import { ESPECES, ESPECES_PLUS } from '../data/especes.js';
 import { demanderInvention } from '../lib/inventionCible.js';
-import { lienEtage } from '../lib/route.js';
+import { lienEtage, allerVers } from '../lib/route.js';
 
-const NOM_ESPECE = Object.fromEntries(ESPECES.map((e) => [e.id, e.nom]));
+const NOM_ESPECE = Object.fromEntries([...ESPECES, ...ESPECES_PLUS].map((e) => [e.id, e.nom]));
 
 const ETIQUETTES = { bible: 'Selon la Bible', histoire: 'Fait historique' };
 
@@ -148,7 +148,7 @@ function QuiLaInvente({ carte }) {
   const voirDansLArbre = () => {
     demanderInvention(carte.id);
     // Depuis l'accueil, on va sur la page Humains (elle lira la demande en s'ouvrant).
-    if (!document.getElementById('arbre-humain')) window.location.hash = lienEtage('humains');
+    if (!document.getElementById('arbre-humain')) allerVers(lienEtage('humains'));
   };
   return (
     <div className="carte__invention">

@@ -110,5 +110,5 @@ export function corriger(ids) {
 // Le texte à partager, façon Wordle.
 export function texteAPartager(date, resultat, adresse) {
   const bons = resultat.filter(Boolean).length;
-  return `Odysseum · Défi du jour ${date}\nRemets dans l’ordre : ${bons}/${resultat.length}\n${resultat.map((b) => (b ? '✅' : '❌')).join('')}\n${adresse}`;
+  return `Odyssea Temporis · Défi du jour ${date}\nRemets dans l’ordre : ${bons}/${resultat.length}\n${resultat.map((b) => (b ? '✅' : '❌')).join('')}\n${adresse}`;
 }

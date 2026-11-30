@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { lienEtage } from '../lib/route.js';
+import { lienEtage, surChangementDePage } from '../lib/route.js';
 
 // ---------------------------------------------------------------------------
 // MENU TÉLÉPHONE (écrans de moins de 960 px, où la barre des étages n'a pas la place).
@@ -9,16 +9,16 @@ import { lienEtage } from '../lib/route.js';
 // Clavier : Échap ferme et rend le focus au bouton. Un lien choisi ferme le menu.
 // ---------------------------------------------------------------------------
 const OUTILS = [
-  { lien: '#/ensemble', nom: 'Tout voir', detail: 'Toute l’histoire sur une seule ligne' },
-  { lien: '#/ensemble/vie', nom: 'Vue d’ensemble', detail: 'Un étage d’un coup d’œil' },
-  { lien: '#/recit', nom: 'Récit', detail: 'L’histoire du monde en une minute' },
-  { lien: '#/carte', nom: 'Planisphère', detail: 'Les continents à travers le temps (bêta)' },
-  { lien: '#/ma-vie', nom: 'Ta vie sur la frise', detail: 'Ta vie dans l’année cosmique' },
-  { lien: '#/visites', nom: 'Visites guidées', detail: 'Se laisser raconter l’histoire' },
-  { lien: '#/classe', nom: 'Mode Classe', detail: 'Parcours et fiches pour les enseignants' },
-  { lien: '#/methodes', nom: 'Comment on le sait ?', detail: 'Les méthodes de datation' },
-  { lien: '#/historivision', nom: 'Historivision', detail: 'Les monuments en 3D (bientôt)' },
-  { lien: '#/spirale', nom: 'Spirale', detail: 'Le temps enroulé (essai)' },
+  { lien: '/ensemble', nom: 'Tout voir', detail: 'Toute l’histoire sur une seule ligne' },
+  { lien: '/ensemble/vie', nom: 'Vue d’ensemble', detail: 'Un étage d’un coup d’œil' },
+  { lien: '/recit', nom: 'Récit', detail: 'L’histoire du monde en une minute' },
+  { lien: '/carte', nom: 'Planisphère', detail: 'Les continents à travers le temps (bêta)' },
+  { lien: '/ma-vie', nom: 'Ta vie sur la frise', detail: 'Ta vie dans l’année cosmique' },
+  { lien: '/visites', nom: 'Visites guidées', detail: 'Se laisser raconter l’histoire' },
+  { lien: '/classe', nom: 'Mode Classe', detail: 'Parcours et fiches pour les enseignants' },
+  { lien: '/methodes', nom: 'Comment on le sait ?', detail: 'Les méthodes de datation' },
+  { lien: '/historivision', nom: 'Historivision', detail: 'Les monuments en 3D (bientôt)' },
+  { lien: '/spirale', nom: 'Spirale', detail: 'Le temps enroulé (essai)' },
 ];
 
 export default function MenuMobile({ etages, etageActif }) {
@@ -34,11 +34,11 @@ export default function MenuMobile({ etages, etageActif }) {
     };
     const fermer = () => setOuvert(false);
     document.addEventListener('keydown', touche);
-    window.addEventListener('hashchange', fermer);
+    const arreter = surChangementDePage(fermer);
     document.body.style.overflow = 'hidden'; // la page ne défile pas derrière le menu
     return () => {
       document.removeEventListener('keydown', touche);
-      window.removeEventListener('hashchange', fermer);
+      arreter();
       document.body.style.overflow = '';
     };
   }, [ouvert]);
@@ -54,7 +54,8 @@ export default function MenuMobile({ etages, etageActif }) {
         onClick={() => setOuvert((o) => !o)}
       >
         <span className="menu-mobile__icone" aria-hidden="true"><span /><span /><span /></span>
-        Menu
+        {/* Sur les petits écrans, le mot reste lu par les lecteurs d'écran mais n'est plus affiché. */}
+        <span className="menu-mobile__mot">Menu</span>
       </button>
       {/* Le panneau est rendu directement dans <body> : l'en-tête (verre flouté) l'enfermerait sinon. */}
       {ouvert && createPortal(

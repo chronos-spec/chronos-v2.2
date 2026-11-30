@@ -3,6 +3,7 @@ import { geoArea, geoEqualEarth, geoGraticule10, geoPath } from 'd3-geo';
 import { feature } from 'topojson-client';
 import terresActuelles from 'world-atlas/land-110m.json';
 import { EPOQUES, urlCotes } from '../data/epoquesCarte.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------------------------------------------------------------------------
 // PLANISPHÈRE (bêta) : la Terre à différentes époques.
@@ -67,7 +68,7 @@ export default function Planisphere() {
   const epoque = EPOQUES[i];
 
   useEffect(() => {
-    document.title = 'Planisphère · Odysseum';
+    document.title = avecNom(SEO_PAGES.carte.titre);
   }, []);
 
   useEffect(() => {

@@ -43,6 +43,30 @@ export const ESPECES = [
     texte: 'Notre espèce apparaît en Afrique, puis peuple toute la Terre. Elle a croisé Néandertal et les Dénisoviens, et elle est aujourd’hui la seule espèce humaine.' },
 ];
 
+// « Plus d'espèces » : des espèces supplémentaires, montrées seulement quand on coche le bouton
+// de l'arbre (plus: true). Plusieurs sont discutées par les spécialistes (dit dans le texte).
+// Sources : Smithsonian, Human Origins ; Muséum national d'Histoire naturelle. Dates arrondies.
+export const ESPECES_PLUS = [
+  { id: 'kadabba', plus: true, nom: 'Ardipithecus kadabba', surnom: 'l’aîné d’Ardi', debut: 5.8e6, fin: 5.2e6, parent: 'orrorin', lien: 'incertain', lieu: 'Éthiopie',
+    texte: 'Connu par quelques dents et os. Il précède Ardipithecus ramidus (Ardi), qui est peut-être son descendant.' },
+  { id: 'kenyanthropus', plus: true, nom: 'Kenyanthropus platyops', surnom: 'l’homme du Kenya au visage plat', debut: 3.5e6, fin: 3.2e6, parent: 'anamensis', lien: 'incertain', lieu: 'Kenya',
+    texte: 'Contemporain de Lucy, avec un visage plus plat. Certains y voient une variante des australopithèques. Il est l’un des auteurs possibles des plus vieux outils en pierre.' },
+  { id: 'bahrelghazali', plus: true, nom: 'Australopithecus bahrelghazali', surnom: 'Abel', debut: 3.6e6, fin: 3.0e6, parent: 'anamensis', lien: 'incertain', lieu: 'Tchad',
+    texte: 'Un australopithèque trouvé au Tchad, loin de l’Afrique de l’Est : la preuve que ces ancêtres vivaient sur une grande partie du continent. Souvent rattaché à l’espèce de Lucy.' },
+  { id: 'garhi', plus: true, nom: 'Australopithecus garhi', surnom: 'la surprise', debut: 2.6e6, fin: 2.4e6, parent: 'afarensis', lien: 'incertain', lieu: 'Éthiopie',
+    texte: 'Retrouvé près d’os d’animaux découpés : il utilisait peut-être déjà des outils. On ne sait pas s’il est l’ancêtre du genre Homo.' },
+  { id: 'aethiopicus', plus: true, nom: 'Paranthropus aethiopicus', surnom: 'le crâne noir', debut: 2.7e6, fin: 2.3e6, parent: 'paranthropus', lien: 'probable', lieu: 'Éthiopie, Kenya',
+    texte: 'Le plus ancien des paranthropes, avec une grande crête sur le crâne pour attacher de puissants muscles de mâchoire.' },
+  { id: 'boisei', plus: true, nom: 'Paranthropus boisei', surnom: 'casse-noisette', debut: 2.3e6, fin: 1.2e6, parent: 'paranthropus', lien: 'probable', lieu: 'Afrique de l’Est',
+    texte: 'D’énormes molaires, mais l’usure de ses dents montre qu’il mangeait surtout des herbes et des plantes, pas des noix.' },
+  { id: 'robustus', plus: true, nom: 'Paranthropus robustus', surnom: 'le robuste du Sud', debut: 1.8e6, fin: 1.2e6, parent: 'paranthropus', lien: 'probable', lieu: 'Afrique du Sud',
+    texte: 'Le paranthrope d’Afrique du Sud. Il a vécu en même temps que les premiers Homo, dans les mêmes paysages.' },
+  { id: 'ergaster', plus: true, nom: 'Homo ergaster', surnom: 'l’homme artisan', debut: 1.9e6, fin: 1.4e6, parent: 'habilis', lien: 'incertain', lieu: 'Afrique',
+    texte: 'Le nom donné aux Homo erectus d’Afrique, comme le « garçon de Turkana ». Beaucoup de spécialistes les rangent simplement dans Homo erectus : c’est débattu.' },
+  { id: 'georgicus', plus: true, nom: 'Homo georgicus', surnom: 'l’homme de Dmanissi', debut: 1.85e6, fin: 1.75e6, parent: 'ergaster', lien: 'incertain', lieu: 'Géorgie',
+    texte: 'Les premiers humains connus hors d’Afrique, à Dmanissi. Ce nom est débattu : on les range souvent dans Homo erectus.' },
+];
+
 // Les rencontres entre espèces (on le sait grâce à l'ADN).
 export const METISSAGES = [
   ['sapiens', 'neandertal'],

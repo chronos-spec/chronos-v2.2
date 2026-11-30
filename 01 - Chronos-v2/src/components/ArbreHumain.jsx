@@ -1,5 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { ESPECES, METISSAGES } from '../data/especes.js';
+import { ESPECES as ESPECES_BASE, ESPECES_PLUS, METISSAGES } from '../data/especes.js';
+
+// Toutes les espèces connues de l'arbre (de base + « Plus d'espèces »).
+const TOUTES = [...ESPECES_BASE, ...ESPECES_PLUS];
 import { texteAge } from '../lib/ages.js';
 import { toutesLesInventions } from '../data/inventions.js';
 import { CERTITUDES } from '../data/preuves.js';
@@ -47,6 +50,9 @@ export default function ArbreHumain({
   onVoirSurLaFrise = () => {},
 }) {
   const RANG = inventionsVisibles ? RANG_INVENTIONS : RANG_SIMPLE;
+  // Bouton « Plus d'espèces » : ajoute les espèces discutées ou moins connues (en pointillés).
+  const [plusEspeces, setPlusEspeces] = useState(false);
+  const ESPECES = useMemo(() => (plusEspeces ? TOUTES : ESPECES_BASE), [plusEspeces]);
   // L'arbre prend toute la largeur disponible (au moins 640 px : sinon on le fait glisser).
   const cadre = useRef(null);
   const [LARGEUR, setLargeur] = useState(940);
@@ -72,10 +78,15 @@ export default function ArbreHumain({
     };
     visiter(null);
     return Object.fromEntries(ordre.map((e, i) => [e.id, i]));
-  }, []);
+  }, [ESPECES]);
 
-  const parEspece = useMemo(() => Object.fromEntries(ESPECES.map((e) => [e.id, e])), []);
-  const especes = useMemo(() => [...ESPECES].sort((a, b) => rangs[a.id] - rangs[b.id]), [rangs]);
+  // Toutes les espèces (même cachées), pour retrouver un nom.
+  const parEspece = useMemo(() => Object.fromEntries(TOUTES.map((e) => [e.id, e])), []);
+  const especes = useMemo(() => [...ESPECES].sort((a, b) => rangs[a.id] - rangs[b.id]), [ESPECES, rangs]);
+  // Une espèce « en plus » demandée alors qu'elle est cachée : on coche le bouton.
+  useEffect(() => {
+    if (choisie && rangs[choisie] === undefined && parEspece[choisie]?.plus) setPlusEspeces(true);
+  }, [choisie, rangs, parEspece]);
   const hauteur = HAUT_AXE + especes.length * RANG + 12;
   const y = (id) => HAUT_AXE + rangs[id] * RANG + 30;
   const actuelle = choisie ? parEspece[choisie] : null;
@@ -92,7 +103,7 @@ export default function ArbreHumain({
     const parLigne = {};
     inventions.forEach((inv) =>
       inv.auteurs.forEach((a) => {
-        if (!parEspece[a.espece]) return;
+        if (rangs[a.espece] === undefined) return; // espèce cachée (« Plus d'espèces » décoché)
         const x0 = xDe(a.ans ?? inv.ans);
         (parLigne[a.espece] ||= []).push({ inv, auteur: a, x0, x: x0 });
       })
@@ -109,16 +120,27 @@ export default function ArbreHumain({
       tous.push(...liste);
     });
     return tous;
-  }, [inventions, inventionsVisibles, xDe, LARGEUR, parEspece]);
+  }, [inventions, inventionsVisibles, xDe, LARGEUR, rangs]);
   const inventionsDeLEspece = actuelle ? inventions.filter((inv) => inv.auteurs.some((a) => a.espece === actuelle.id)) : [];
 
   return (
     <section className="arbre" aria-labelledby="titre-arbre" id="arbre-humain">
       <div className="arbre__tete">
         <h3 id="titre-arbre" className="arbre__titre">L’arbre des espèces humaines</h3>
+        <button
+          type="button"
+          className="bouton-plus-especes"
+          aria-pressed={plusEspeces}
+          onClick={() => setPlusEspeces((v) => !v)}
+        >
+          <span className="bouton-plus-especes__case" aria-hidden="true">{plusEspeces ? '✓' : ''}</span>
+          Plus d’espèces
+          <span className="bouton-plus-especes__nombre">(+{ESPECES_PLUS.length})</span>
+        </button>
         <p className="arbre__aide">
           Touchez une espèce pour la découvrir. Trait plein : parenté probable. Pointillés : parenté incertaine.
           L’échelle se resserre vers le présent.
+          {plusEspeces && ' Les espèces ajoutées par « Plus d’espèces » ont un trait en tirets.'}
           {inventionsVisibles && (
             <>
               {' '}
@@ -164,7 +186,7 @@ export default function ArbreHumain({
               return (
                 <g
                   key={`b-${e.id}`}
-                  className={`arbre__espece${choisie === e.id ? ' arbre__espece--choisie' : ''}${auteursChoisis.has(e.id) ? ' arbre__espece--auteur' : ''}`}
+                  className={`arbre__espece${choisie === e.id ? ' arbre__espece--choisie' : ''}${auteursChoisis.has(e.id) ? ' arbre__espece--auteur' : ''}${e.plus ? ' arbre__espece--plus' : ''}`}
                 >
                   <line x1={x1} x2={vivante ? x2 + 20 : x2} y1={y(e.id)} y2={y(e.id)} className="arbre__barre" />
                   {vivante ? (

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://odyssea-temporis.com/sitemap.xml

@@ -4,6 +4,7 @@ import { WIKI_EVENEMENTS } from '../data/wiki.js';
 import ImageWiki from './ImageWiki.jsx';
 import VisiteTunnel from './VisiteTunnel.jsx';
 import '../visites.css';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // Les visites guidées : environ 3 minutes, étape par étape, dans le « tunnel du temps » (VisiteTunnel.jsx).
 //   #/visites          → la liste des visites
@@ -14,7 +15,7 @@ import '../visites.css';
 
 // ---------- La liste des visites ----------
 function ListeVisites() {
-  useEffect(() => { document.title = 'Visites guidées · Odysseum'; }, []);
+  useEffect(() => { document.title = avecNom(SEO_PAGES.visites.titre); }, []);
   return (
     <section className="visites" aria-labelledby="titre-visites">
       <h1 id="titre-visites" className="visites__titre">Visites guidées</h1>
@@ -33,7 +34,7 @@ function ListeVisites() {
             <h2 className="visites__nom">{v.titre}</h2>
             <p>{v.accroche}</p>
             <p className="visites__duree">{v.etapes.length} étapes · ~3 min · mini-défi à la fin{v.carte ? ' · carte du monde' : ''}</p>
-            <a className="bouton-principal" href={`#/visites/${v.id}`}>
+            <a className="bouton-principal" href={`/visites/${v.id}`}>
               Commencer<span className="sr-only"> la visite « {v.titre} »</span>
             </a>
           </li>
@@ -49,7 +50,7 @@ export default function Visites({ idVisite }) {
     return (
       <section className="visites">
         <h1 className="visites__titre">Visite introuvable</h1>
-        <a className="bouton-principal" href="#/visites">Voir toutes les visites</a>
+        <a className="bouton-principal" href="/visites">Voir toutes les visites</a>
       </section>
     );
   }

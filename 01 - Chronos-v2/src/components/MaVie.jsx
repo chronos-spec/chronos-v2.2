@@ -6,6 +6,8 @@ import {
   avantNaissance, depuisNaissance, comparaisons,
 } from '../lib/maVie.js';
 import './MaVie.css';
+import { allerVers } from '../lib/route.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------------------------------------------------------------------------
 // TA VIE SUR LA FRISE (#/ma-vie, ou #/ma-vie/1997, ou #/ma-vie/1997-12-13)
@@ -25,7 +27,7 @@ export default function MaVie({ naissance: texte }) {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    document.title = 'Ta vie sur la frise · Odysseum';
+    document.title = avecNom(SEO_PAGES['ma-vie'].titre);
     window.scrollTo(0, 0);
     titre.current?.focus({ preventScroll: true });
   }, [texte]);
@@ -40,7 +42,7 @@ export default function MaVie({ naissance: texte }) {
     }
     setErreur('');
     setMessage('');
-    window.location.hash = `/ma-vie/${texteNaissance(n)}`;
+    allerVers(`/ma-vie/${texteNaissance(n)}`);
   }
 
   async function partager() {
@@ -48,7 +50,7 @@ export default function MaVie({ naissance: texte }) {
     const phrase = `Dans l'année cosmique, j'existe depuis ${texteSecondes(secondesCosmiques(ageEnAnnees(naissance, aujourdhui)))}. Et toi ?`;
     try {
       if (navigator.share) {
-        await navigator.share({ title: 'Ma vie sur la frise · Odysseum', text: phrase, url: lien });
+        await navigator.share({ title: 'Ma vie sur la frise — Odyssea Temporis', text: phrase, url: lien });
         return;
       }
     } catch (err) {

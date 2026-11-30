@@ -25,6 +25,7 @@ import { WIKI_ANIMAUX, WIKI_ESPECES } from '../data/wiki.js';
 import { lienEtage, lienPeriode } from '../lib/route.js';
 import { texteAge, plageAges } from '../lib/ages.js';
 import { signaler } from '../lib/badges.js';
+import { SEO_ACCUEIL, avecNom, titreOngletEtage, seoPeriode } from '../data/seo.js';
 
 // L'étage tel qu'il apparaît sur sa page : l'Histoire y reçoit ses événements « monde »
 // et des bornes communes, pour que toutes les lignes de lieux soient à la même échelle.
@@ -75,16 +76,17 @@ function useLieux(cible, parId) {
   return { lieux, setLieux, voies, filtre, civ, setCiv, cibleCiv };
 }
 
+// titre : le titre complet de l'onglet (le même que celui de la page pré-rendue).
 function useTitreDocument(titre) {
   // Avant tout le reste : on remonte en haut de la nouvelle page.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
   }, [titre]);
   useEffect(() => {
-    document.title = `${titre} · Odysseum`;
+    document.title = titre;
     requestAnimationFrame(() => document.querySelector('main h1')?.focus({ preventScroll: true }));
     return () => {
-      document.title = 'Odysseum';
+      document.title = SEO_ACCUEIL.titre;
     };
   }, [titre]);
 }
@@ -146,7 +148,7 @@ export function PageEtage({ idEtage, communs }) {
   );
 
   const [especeChoisie, setEspeceChoisieBrut] = useState(null);
-  useTitreDocument(etageBase ? etageBase.nom : 'Page introuvable');
+  useTitreDocument((etageBase && titreOngletEtage(etageBase.id)) || avecNom('Page introuvable'));
 
   // ---- Les grandes inventions (étage Humains) ----
   // Le bouton les montre sur la frise (losanges turquoise) et dans l'arbre des espèces humaines.
@@ -216,7 +218,7 @@ export function PageEtage({ idEtage, communs }) {
 
   return (
     <div className={humains && inventionsVisibles ? 'page page--inventions' : 'page'} data-etage={etage.id}>
-      <Fil elements={[{ nom: 'Odysseum', lien: `#${etage.id}` }, { nom: etage.nom }]} />
+      <Fil elements={[{ nom: 'Odyssea Temporis', lien: `/#${etage.id}` }, { nom: etage.nom }]} />
       <Etage
         mode="page"
         arbreSousFrise={etage.id !== 'vie'}
@@ -326,7 +328,7 @@ function NavigationEtages({ index }) {
   return (
     <nav className="page__navigation" aria-label="Autres étages">
       {avant ? <a href={lienEtage(avant.id)} data-etage={avant.id}><span aria-hidden="true">← </span>{avant.nom}</a> : <span />}
-      <a href="#titre-accueil">Retour à l’accueil</a>
+      <a href="/#titre-accueil">Retour à l’accueil</a>
       {apres ? <a href={lienEtage(apres.id)} data-etage={apres.id}>{apres.nom}<span aria-hidden="true"> →</span></a> : <span />}
     </nav>
   );
@@ -339,7 +341,7 @@ export function PagePeriode({ idEtage, idPeriode, communs }) {
   const cat = etage?.categories.find((c) => c.id === idPeriode);
   const etagePeriode = useMemo(() => (etage && cat ? { ...etage, categories: [cat] } : null), [etage, cat]);
   const { lieux, setLieux, voies, filtre, civ, setCiv, cibleCiv } = useLieux(communs.cible, communs.parId);
-  useTitreDocument(cat ? cat.nom : 'Page introuvable');
+  useTitreDocument(cat ? avecNom(seoPeriode(etage, cat, PERIODES[cat.id]).titre) : avecNom('Page introuvable'));
   if (!etagePeriode) return <Introuvable />;
 
   const fiche = PERIODES[cat.id];
@@ -357,7 +359,7 @@ export function PagePeriode({ idEtage, idPeriode, communs }) {
 
   return (
     <div className="page" data-etage={etage.id}>
-      <Fil elements={[{ nom: 'Odysseum', lien: `#${etage.id}` }, { nom: etage.nom, lien: lienEtage(etage.id) }, { nom: cat.nom }]} />
+      <Fil elements={[{ nom: 'Odyssea Temporis', lien: `/#${etage.id}` }, { nom: etage.nom, lien: lienEtage(etage.id) }, { nom: cat.nom }]} />
       {ere && (
         <p className="page__ere" style={{ '--ere': ere.couleur }}>
           {ere.nom} <span className="ere__detail">· {ere.detail}</span>
@@ -473,7 +475,7 @@ function Introuvable() {
   return (
     <div className="page">
       <h1 className="etage__titre" tabIndex={-1}>Page introuvable</h1>
-      <p><a href="#titre-accueil">Revenir à l’accueil</a></p>
+      <p><a href="/#titre-accueil">Revenir à l’accueil</a></p>
     </div>
   );
 }

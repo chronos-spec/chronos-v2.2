@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { MONUMENTS_3D } from '../data/monuments3d.js';
 import { PAR_ID } from '../data/index.js';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------------------------------------------------------------------------
 // PAGE HISTORIVISION (#/historivision)
@@ -11,7 +12,7 @@ import { PAR_ID } from '../data/index.js';
 export default function Historivision() {
   const titre = useRef(null);
   useEffect(() => {
-    document.title = 'Historivision · Odysseum';
+    document.title = avecNom(SEO_PAGES.historivision.titre);
     window.scrollTo(0, 0);
     titre.current?.focus({ preventScroll: true });
   }, []);
@@ -51,7 +52,7 @@ export default function Historivision() {
         savent les historiens et les archéologues, et certains détails restent débattus.
       </p>
 
-      <p className="legal__retour"><a href="#">Revenir à la frise</a></p>
+      <p className="legal__retour"><a href="/">Revenir à la frise</a></p>
     </article>
   );
 }

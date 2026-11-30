@@ -8,6 +8,7 @@ import { ETAGES } from '../data/etages.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import ImageWiki from './ImageWiki.jsx';
 import '../classe.css';
+import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // ---------- Le « Mode Classe » ----------
 // #/classe            → la liste des parcours
@@ -38,7 +39,7 @@ export default function ModeClasse({ idParcours }) {
   // Titre de l'onglet + retour en haut à chaque changement de page.
   useLayoutEffect(() => {
     window.scrollTo(0, 0);
-    document.title = `${parcours ? parcours.titre : 'Mode Classe'} · Odysseum`;
+    document.title = parcours ? avecNom(parcours.titre) : avecNom(SEO_PAGES.classe.titre);
   }, [parcours]);
 
   // On retient le choix « tableau numérique » pour la prochaine fois.
@@ -85,10 +86,10 @@ export default function ModeClasse({ idParcours }) {
     <div className={`page classe${tableau ? ' classe--tableau' : ''}`} data-etage={parcours?.etage || 'humains'}>
       <nav className="fil" aria-label="Fil d’Ariane">
         <ol>
-          <li><a href="#titre-accueil">Odysseum</a></li>
+          <li><a href="/#titre-accueil">Odyssea Temporis</a></li>
           {parcours ? (
             <>
-              <li><a href="#/classe">Mode Classe</a></li>
+              <li><a href="/classe">Mode Classe</a></li>
               <li><span aria-current="page">{parcours.titre}</span></li>
             </>
           ) : (
@@ -99,7 +100,7 @@ export default function ModeClasse({ idParcours }) {
       {idParcours && !parcours ? (
         <section className="classe__entete">
           <h1 className="classe__titre">Parcours introuvable</h1>
-          <p><a className="classe__lien" href="#/classe">Voir tous les parcours</a></p>
+          <p><a className="classe__lien" href="/classe">Voir tous les parcours</a></p>
         </section>
       ) : parcours ? (
         <Parcours parcours={parcours} tableau={tableau} outils={outils} />
@@ -118,7 +119,7 @@ function Liste({ outils }) {
         <p className="classe__sur-titre">Pour les enseignants</p>
         <h1 className="classe__titre">Mode Classe</h1>
         <p className="classe__texte">
-          Des parcours prêts à l’emploi, rangés dans l’ordre, pour projeter Odysseum en classe.
+          Des parcours prêts à l’emploi, rangés dans l’ordre, pour projeter Odyssea Temporis en classe.
           Chaque parcours a sa fiche d’activité à imprimer, avec un corrigé à part.
           Pas de compte, rien à installer.
         </p>
@@ -136,7 +137,7 @@ function Liste({ outils }) {
             )}
             <p className="classe__niveau">{p.niveau}</p>
             <h2 className="classe__titre2">
-              <a href={`#/classe/${p.id}`}>{p.titre}</a>
+              <a href={`/classe/${p.id}`}>{p.titre}</a>
             </h2>
             <p className="classe__texte">{p.intro}</p>
             <p className="classe__detail">
@@ -231,7 +232,7 @@ function Parcours({ parcours, tableau, outils }) {
       )}
 
       <p className="classe__navigation">
-        <a className="classe__lien" href="#/classe">← Tous les parcours</a>
+        <a className="classe__lien" href="/classe">← Tous les parcours</a>
       </p>
 
       {impression && createPortal(<Feuille parcours={parcours} sorte={impression} />, document.body)}
@@ -326,7 +327,7 @@ function Feuille({ parcours, sorte }) {
   return (
     <div className="feuille">
       <header className="feuille__tete">
-        <p className="feuille__niveau">{parcours.niveau} · Odysseum</p>
+        <p className="feuille__niveau">{parcours.niveau} — Odyssea Temporis</p>
         <h1 className="feuille__titre">
           {parcours.titre}
           {corrige && ' — Corrigé'}
@@ -337,7 +338,7 @@ function Feuille({ parcours, sorte }) {
         <p className="feuille__consigne">
           {corrige
             ? 'Réponses attendues. Toutes se trouvent sur les fiches du parcours.'
-            : 'Réponds aux questions en t’aidant du site Odysseum. Chaque question indique la fiche où chercher.'}
+            : 'Réponds aux questions en t’aidant du site Odyssea Temporis. Chaque question indique la fiche où chercher.'}
         </p>
         <p className="feuille__adresse">Le parcours : {adresse}</p>
       </header>
