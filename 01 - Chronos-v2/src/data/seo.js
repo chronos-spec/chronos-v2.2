@@ -34,15 +34,15 @@ export const SEO_ETAGES = {
   },
   terre: {
     titre: 'Frise chronologique de la Terre',
-    description: 'La naissance du Soleil, de la Terre et de la Lune, puis 4,6 milliards d’années d’histoire de la Terre : ères géologiques, continents et grandes dates.',
+    description: 'La formation de la Terre, du Soleil et de la Lune, puis 4,6 milliards d’années d’histoire : ères géologiques, continents et grandes dates.',
   },
   vie: {
     titre: 'Frise chronologique de la vie',
-    description: 'Des premiers microbes aux grands singes : la frise de l’évolution du vivant, période par période, avec les animaux de chaque époque et l’arbre du vivant.',
+    description: 'Des premiers microbes aux grands singes : l’évolution des espèces période par période, les animaux de chaque époque et l’arbre de la vie.',
   },
   humains: {
     titre: 'Frise chronologique de la Préhistoire',
-    description: 'De Toumaï aux premiers villages : la Préhistoire sur une frise, l’arbre des espèces humaines et les grandes inventions avant Homo sapiens.',
+    description: 'De Toumaï aux premiers villages : la Préhistoire sur une frise, l’arbre généalogique des humains et les grandes inventions avant Homo sapiens.',
   },
   histoire: {
     titre: 'Frise chronologique de l’Histoire',
