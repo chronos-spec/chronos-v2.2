@@ -1,5 +1,22 @@
 # Journal de Chronos
 
+## 30 novembre 2026 (fin de soirée) — Prêt à publier : visite guidée, plus d'espèces, mentions légales
+
+**Ce qui a été fait**
+- **« Découvrir le site »** : bouton dans l'en-tête ; à la première visite, une bulle avec une flèche invite à cliquer. Visite automatique en 8 étapes (≈ 1 min), légende en bas, Précédent / Pause / Suivant / Quitter (Échap), sans mouvement si l'appareil le demande.
+- **« Plus d'espèces »** dans l'arbre des humains : 9 espèces en plus, en tirets (Ardipithecus kadabba, Kenyanthropus platyops, A. bahrelghazali, A. garhi, Paranthropus aethiopicus, boisei, robustus, Homo ergaster, Homo georgicus), les noms discutés signalés. Sans les grands singes (choix de Pierre).
+- **Mots-clés ajoutés** : formation de la Terre, arbre de la vie, arbre généalogique des humains.
+- **En-tête** : ne déborde plus à droite ; sur téléphone, Menu et Découvrir deviennent des icônes.
+- **Mentions légales complétées** : éditeur Pierre Decroos, contact contact@odyssea-temporis.com, mise à jour du 30/11/2026. Mention « à vérifier sur eduscol » retirée du mode Classe.
+- Vérifié : build, 62 titres et descriptions uniques, pages lisibles sans JavaScript, anciennes adresses, ordinateur et téléphone, clavier, aucune erreur console. Branche `seo-odyssea`, demande de fusion n° 5.
+
+**Décisions prises**
+- **Parrainage payant** (espèce, événement) : remis à plus tard.
+
+**Questions ouvertes**
+- Créer la boîte contact@odyssea-temporis.com (avec le domaine).
+- Parrainage payant : compte Stripe, SIRET dans les mentions légales, conditions générales de vente, validation des noms de parrains.
+
 ## 30 novembre 2026 (nuit) — Le site devient Odyssea Temporis, lisible par Google
 
 **Ce qui a été fait** (plan : `03_Contenus/referencement.md`)

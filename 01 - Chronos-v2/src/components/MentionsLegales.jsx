@@ -17,7 +17,7 @@ const PUBLICATIONS = [...new Map(
 
 const EDITEUR = {
   nom: 'Pierre Decroos', // personne physique qui publie le site
-  contact: '[adresse e-mail de contact]', // une adresse dédiée au site est conseillée
+  contact: 'contact@odyssea-temporis.com', // une adresse dédiée au site est conseillée
   // Particulier non professionnel : la loi permet de ne pas publier son adresse ni son téléphone,
   // à condition que l'hébergeur (Vercel) dispose de ces informations (LCEN, art. 6, III, 2).
 };
@@ -53,7 +53,7 @@ export default function MentionsLegales() {
           Odyssea Temporis est un site personnel, non commercial et gratuit, publié par {EDITEUR.nom}, à titre de particulier.
         </p>
         <p>Directeur de la publication : {EDITEUR.nom}.</p>
-        <p>Contact : {EDITEUR.contact}</p>
+        <p>Contact : <a href={`mailto:${EDITEUR.contact}`}>{EDITEUR.contact}</a></p>
       </section>
 
       <section aria-labelledby="legal-hebergeur">
