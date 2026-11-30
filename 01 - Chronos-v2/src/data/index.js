@@ -8,6 +8,7 @@ import { BESTIAIRE, GROUPES_ANIMAUX } from './bestiaire.js';
 import { texteAge, plageAges } from '../lib/ages.js';
 import { MONDE, LIEUX_DE, categorieDe } from './histoireMonde.js';
 import { WIKI_ANIMAUX } from './wiki.js';
+import { INVENTIONS, INVENTIONS_EXISTANTES } from './inventions.js';
 
 // Rassemble les fiches complètes (cartes.js), les événements légers (evenements.js)
 // et ceux repris de l'ancienne version (archives.js), et indique pour chacun son étage et sa catégorie.
@@ -75,6 +76,21 @@ ETAGES.forEach((etage) => {
 MONDE.forEach((e) => {
   PAR_ID[e.id] = { ...e, etage: 'histoire', categorie: categorieDe(e.annee), principal: false, surAccueil: false };
 });
+
+// Les grandes inventions (étage Humains) : seulement sur la page de l'étage, avec le bouton « Grandes inventions ».
+INVENTIONS.forEach((inv) => {
+  PAR_ID[inv.id] = { ...inv, type: 'invention', invention: true, etage: 'humains', principal: false, surAccueil: false };
+});
+// Les inventions déjà présentes sur la frise reçoivent leurs auteurs.
+Object.entries(INVENTIONS_EXISTANTES).forEach(([id, inv]) => {
+  if (!PAR_ID[id]) throw new Error(`Invention introuvable : ${id}`);
+  PAR_ID[id] = { ...PAR_ID[id], ...inv, invention: true };
+});
+
+// Les inventions d'une catégorie de l'étage Humains (ajoutées à sa ligne sur la page de l'étage).
+export function inventionsPage(cat) {
+  return [...cat.evenements, ...INVENTIONS.filter((inv) => inv.categorie === cat.id).map((inv) => inv.id)];
+}
 
 // Les événements d'une catégorie sur la page de l'étage (accueil + événements « monde » de l'Histoire).
 export function evenementsPage(cat) {

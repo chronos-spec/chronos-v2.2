@@ -2738,3 +2738,180 @@ a { color: inherit; }
 /* Page Historivision */
 .historivision__accroche { font-size: 22px; color: var(--texte); }
 .historivision__liste a { min-height: 44px; display: inline-flex; align-items: center; }
+
+/* ---------- Grandes inventions (étage Humains) ----------
+   Le bouton « Grandes inventions » ajoute la classe .page--inventions à la page.
+   Une invention = un LOSANGE turquoise (la forme compte autant que la couleur). */
+
+/* Le bouton (interrupteur) */
+.bouton-inventions {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid rgba(var(--invention-rgb), 0.55);
+  border-radius: 999px;
+  background: var(--verre);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: background 200ms ease, border-color 200ms ease;
+}
+.bouton-inventions:hover { border-color: var(--invention); }
+.bouton-inventions[aria-pressed='true'] {
+  background: rgba(var(--invention-rgb), 0.18);
+  border-color: var(--invention);
+  box-shadow: 0 0 18px rgba(var(--invention-rgb), 0.35);
+}
+.bouton-inventions__etat {
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--texte-doux);
+  background: var(--fond-etiquette);
+}
+.bouton-inventions[aria-pressed='true'] .bouton-inventions__etat { color: var(--invention); }
+.bouton-inventions__losange {
+  display: inline-block;
+  flex: none;
+  width: 11px;
+  height: 11px;
+  margin: 0 3px;
+  transform: rotate(45deg);
+  border-radius: 2px;
+  background: var(--invention);
+  box-shadow: 0 0 8px rgba(var(--invention-rgb), 0.7);
+  vertical-align: 1px;
+}
+
+/* Sur la frise : on prête la couleur des inventions au point (halo, ondes, tige, date ouverte suivent). */
+.point__type { display: none; }
+.page--inventions .point--invention,
+.page--inventions .pointv--invention {
+  --etage: var(--invention);
+  --etage-rgb: var(--invention-rgb);
+}
+.page--inventions .point--invention .point__type,
+.page--inventions .pointv--invention .point__type {
+  display: block;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--invention);
+}
+.page--inventions .point--invention .point__disque,
+.page--inventions .pointv--invention .pointv__disque {
+  border-radius: 3px;
+  transform: rotate(45deg);
+}
+.page--inventions .point--invention:hover .point__disque { transform: rotate(45deg) scale(1.2); }
+.page--inventions .point--invention .point__textes { border: 1px solid rgba(var(--invention-rgb), 0.35); }
+
+/* La carte d'une invention prend le turquoise (version foncée sur le fond clair). */
+.page--inventions .carte--invention {
+  --etage: var(--invention);
+  --etage-rgb: var(--invention-rgb);
+  --etage-fonce: var(--invention-fonce);
+  --etage-pale: var(--invention-pale);
+}
+.carte__invention { display: flex; flex-direction: column; gap: 8px; }
+.carte__auteurs { margin: 0; padding-left: 22px; }
+.carte__auteurs em { font-family: Fraunces, Georgia, serif; font-weight: 600; }
+.carte__bouton-invention {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid var(--etage-fonce);
+  border-radius: 12px;
+  background: var(--carte-bouton);
+  color: var(--carte-texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.carte__bouton-invention:hover { background: var(--etage-pale); }
+.carte__bouton-invention .bouton-inventions__losange { background: var(--etage-fonce); box-shadow: none; }
+
+/* Dans l'arbre des espèces humaines */
+.arbre__aide-invention { white-space: nowrap; color: var(--invention); font-weight: 600; }
+.arbre__tige-invention { fill: none; stroke: rgba(var(--invention-rgb), 0.75); stroke-width: 1.5; }
+.arbre__tige-invention--incertain { stroke-dasharray: 3 3; }
+.arbre__tige-invention--attenuee { opacity: 0.25; }
+.arbre__espece--auteur .arbre__barre { stroke: var(--invention); filter: drop-shadow(0 0 6px rgba(var(--invention-rgb), 0.9)); }
+.espece--auteur { border-color: var(--invention); background: rgba(var(--invention-rgb), 0.18); }
+
+.arbre__inventions { list-style: none; margin: 0; padding: 0; }
+.arbre__inventions li { position: absolute; }
+.losange {
+  width: 44px;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  transition: opacity 200ms ease;
+}
+.losange__forme {
+  width: 14px;
+  height: 14px;
+  border-radius: 3px;
+  transform: rotate(45deg);
+  background: var(--invention);
+  box-shadow: 0 0 8px rgba(var(--invention-rgb), 0.6);
+  transition: transform 200ms ease, box-shadow 200ms ease;
+}
+/* Auteur discuté : losange creux (on ne s'appuie pas sur la couleur seule) */
+.losange--incertain .losange__forme { background: var(--ciel-milieu); border: 2px solid var(--invention); }
+.losange:hover .losange__forme { transform: rotate(45deg) scale(1.25); }
+.losange--actif .losange__forme {
+  transform: rotate(45deg) scale(1.35);
+  box-shadow: 0 0 0 4px rgba(var(--invention-rgb), 0.3), 0 0 18px 4px rgba(var(--invention-rgb), 0.8);
+}
+.losange--attenue { opacity: 0.35; }
+.losange--attenue:hover,
+.losange--attenue:focus-visible { opacity: 1; }
+
+.arbre__fiche-titre--invention strong { font-style: normal; }
+.arbre__fiche-dates--invention { color: var(--invention); }
+.arbre__lien-bouton--invention { color: var(--invention); font-style: normal; }
+.arbre__fiche-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; margin-top: 10px !important; }
+.arbre__bouton-frise {
+  min-height: 44px;
+  padding: 8px 16px;
+  border: 1px solid var(--invention);
+  border-radius: 12px;
+  background: rgba(var(--invention-rgb), 0.14);
+  color: var(--texte);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.arbre__bouton-frise:hover { background: rgba(var(--invention-rgb), 0.26); }
+
+/* Apparition douce des inventions (coupée si l'appareil demande moins de mouvement) */
+@media (prefers-reduced-motion: no-preference) {
+  .page--inventions .point--invention .point__repere,
+  .page--inventions .point--invention .point__textes,
+  .arbre__inventions li {
+    animation: invention-apparait 360ms ease both;
+    animation-delay: calc(var(--i, 0) * 30ms);
+  }
+}
+@keyframes invention-apparait {
+  from { opacity: 0; transform: translateY(6px); }
+  to { opacity: 1; transform: none; }
+}

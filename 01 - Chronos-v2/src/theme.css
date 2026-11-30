@@ -42,6 +42,12 @@
   /* Extinction : l'ambre est réservé aux espèces et groupes disparus */
   --eteint: #F59E0B;
 
+  /* Grandes inventions (étage Humains) : turquoise, toujours avec le losange ◆ (jamais la seule couleur) */
+  --invention: #5EEAD4;            /* sur le ciel sombre */
+  --invention-rgb: 94, 234, 212;
+  --invention-fonce: #0F766E;      /* texte sur les cartes claires */
+  --invention-pale: #D5F5EF;       /* fond clair */
+
   /* Jeu « Remets dans l'ordre » : bien placé / mal placé (toujours accompagnés de ✅ ❌ et d'un texte) */
   --jeu-accent: #FFE3A8;
   --jeu-accent-encre: #241A05;

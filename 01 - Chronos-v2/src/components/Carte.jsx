@@ -8,6 +8,11 @@ import PendantCeTemps from './PendantCeTemps.jsx';
 import CommentOnLeSait from './CommentOnLeSait.jsx';
 import { preuveDe } from '../data/preuves.js';
 import Vue3D from './Vue3D.jsx';
+import { ESPECES } from '../data/especes.js';
+import { demanderInvention } from '../lib/inventionCible.js';
+import { lienEtage } from '../lib/route.js';
+
+const NOM_ESPECE = Object.fromEntries(ESPECES.map((e) => [e.id, e.nom]));
 
 const ETIQUETTES = { bible: 'Selon la Bible', histoire: 'Fait historique' };
 
@@ -24,11 +29,11 @@ export default function Carte({ carte, etage, onFermer }) {
   }, []);
 
   return (
-    <section id={`carte-${carte.id}`} className="carte" aria-labelledby={`titre-carte-${carte.id}`}>
+    <section id={`carte-${carte.id}`} className={carte.invention ? 'carte carte--invention' : 'carte'} aria-labelledby={`titre-carte-${carte.id}`}>
       <span className="carte__poignee" aria-hidden="true" />
       <div className="carte__haut">
         <div>
-          <p className="carte__etage">{periode ? `${etage.nom} · Période` : carte.type === 'animal' ? `${etage.nom} · Bestiaire` : etage.nom}</p>
+          <p className="carte__etage">{periode ? `${etage.nom} · Période` : carte.type === 'animal' ? `${etage.nom} · Bestiaire` : carte.invention ? `${etage.nom} · ◆ Invention` : etage.nom}</p>
           <h3 id={`titre-carte-${carte.id}`} className="carte__titre" tabIndex={-1} ref={titreRef}>
             {carte.titre}
           </h3>
@@ -101,6 +106,8 @@ export default function Carte({ carte, etage, onFermer }) {
         </>
       )}
 
+      {carte.invention && <QuiLaInvente carte={carte} />}
+
       <PendantCeTemps carte={carte} />
       {/* Monuments : bouton « Voir en 3D » (seulement si un modèle 3D existe) */}
       <Vue3D idCarte={carte.id} titre={carte.titre} />
@@ -134,4 +141,45 @@ export default function Carte({ carte, etage, onFermer }) {
 function sansDates(texte) {
   const t = texte.replace(/^(De|Depuis) [^:]{1,60} : /, '');
   return t.charAt(0).toUpperCase() + t.slice(1);
+}
+
+// « Qui l'a inventé ? » : les espèces à qui on attribue l'invention, et un lien vers l'arbre humain.
+function QuiLaInvente({ carte }) {
+  const voirDansLArbre = () => {
+    demanderInvention(carte.id);
+    // Depuis l'accueil, on va sur la page Humains (elle lira la demande en s'ouvrant).
+    if (!document.getElementById('arbre-humain')) window.location.hash = lienEtage('humains');
+  };
+  return (
+    <div className="carte__invention">
+      <p className="carte__sous-titre">Qui l’a inventé ?</p>
+      <ul className="carte__auteurs">
+        {carte.auteurs.map((a) => (
+          <li key={a.espece}>
+            <em>{NOM_ESPECE[a.espece]}</em>
+            {' · '}
+            {a.lien === 'probable' ? 'hypothèse la plus courante' : 'possible, mais discuté'}
+          </li>
+        ))}
+      </ul>
+      {carte.note && <p className="carte__texte carte__note">{carte.note}</p>}
+      {carte.sources && (
+        <p className="carte__source">
+          Sources :{' '}
+          {carte.sources.map((k, i) => (
+            <span key={k}>
+              {i > 0 && ' ; '}
+              <a href={SOURCES[k].url} target="_blank" rel="noreferrer">
+                {SOURCES[k].nom}<span className="sr-only"> (s’ouvre dans un nouvel onglet)</span>
+              </a>
+            </span>
+          ))}
+          {carte.ref && <> ; étude : {carte.ref}</>}.
+        </p>
+      )}
+      <button type="button" className="carte__bouton-invention" onClick={voirDansLArbre}>
+        <span className="bouton-inventions__losange" aria-hidden="true" /> Voir dans l’arbre des espèces humaines
+      </button>
+    </div>
+  );
 }

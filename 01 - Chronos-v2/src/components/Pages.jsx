@@ -9,7 +9,12 @@ import ArbreParente from './ArbreParente.jsx';
 import { prendreDemandeArbre } from '../lib/arbreCible.js';
 import ArbreHumain from './ArbreHumain.jsx';
 import ImageWiki from './ImageWiki.jsx';
-import { ETAGES, evenementsPage, idAnimal } from '../data/index.js';
+import { ETAGES, evenementsPage, inventionsPage, idAnimal } from '../data/index.js';
+import { NOUVELLES_INVENTIONS } from '../data/inventions.js';
+import { prendreDemandeInvention } from '../lib/inventionCible.js';
+
+const mouvementReduit = () =>
+  typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 import { LIEUX, BORNES_HISTOIRE } from '../data/histoireMonde.js';
 import { PERIODES } from '../data/periodes.js';
 import { ERES } from '../data/eres.js';
@@ -23,7 +28,11 @@ import { signaler } from '../lib/badges.js';
 
 // L'étage tel qu'il apparaît sur sa page : l'Histoire y reçoit ses événements « monde »
 // et des bornes communes, pour que toutes les lignes de lieux soient à la même échelle.
-function versionPage(etage) {
+function versionPage(etage, avecInventions = false) {
+  // Sur sa page, l'étage Humains reçoit les grandes inventions (cachées tant que le bouton est éteint).
+  if (etage.id === 'humains' && avecInventions) {
+    return { ...etage, categories: etage.categories.map((c) => ({ ...c, evenements: inventionsPage(c) })) };
+  }
   if (etage.id !== 'histoire') return etage;
   return {
     ...etage,
@@ -95,7 +104,7 @@ function Fil({ elements }) {
 // ---------- La page d'un étage ----------
 export function PageEtage({ idEtage, communs }) {
   const etageBase = ETAGES.find((e) => e.id === idEtage);
-  const etage = useMemo(() => etageBase && versionPage(etageBase), [etageBase]);
+  const etage = useMemo(() => etageBase && versionPage(etageBase, true), [etageBase]);
   const { lieux, setLieux, voies, filtre, civ, setCiv, cibleCiv } = useLieux(communs.cible, communs.parId);
   // L'arbre du vivant (étage Vie) : l'espèce choisie vient de la frise (animal ouvert) ou de l'arbre.
   const [choixArbre, setChoixArbre] = useState(null);
@@ -136,8 +145,61 @@ export function PageEtage({ idEtage, communs }) {
     [groupeVise, choixArbre]
   );
 
-  const [especeChoisie, setEspeceChoisie] = useState(null);
+  const [especeChoisie, setEspeceChoisieBrut] = useState(null);
   useTitreDocument(etageBase ? etageBase.nom : 'Page introuvable');
+
+  // ---- Les grandes inventions (étage Humains) ----
+  // Le bouton les montre sur la frise (losanges turquoise) et dans l'arbre des espèces humaines.
+  const [inventionsVisibles, setInventionsVisibles] = useState(false);
+  // L'invention choisie dans l'arbre (ses auteurs s'éclairent). Une espèce OU une invention à la fois.
+  const [inventionArbre, setInventionArbreBrut] = useState(null);
+  const setEspeceChoisie = (id) => {
+    setEspeceChoisieBrut(id);
+    if (id) setInventionArbreBrut(null);
+  };
+  const setInventionArbre = (id) => {
+    setInventionArbreBrut(id);
+    if (id) setEspeceChoisieBrut(null);
+  };
+  // Bouton éteint : les nouvelles inventions sont retirées de la ligne.
+  const filtreInventions = useMemo(
+    () => (inventionsVisibles ? null : (e) => !NOUVELLES_INVENTIONS.has(e.id)),
+    [inventionsVisibles]
+  );
+  // « Voir sur la frise » (depuis l'arbre) : on ouvre la carte et la ligne glisse jusqu'au losange.
+  const [cibleInvention, setCibleInvention] = useState(null);
+  const voirSurLaFrise = (id) => {
+    setInventionsVisibles(true);
+    if (communs.carteOuverte !== id) communs.basculer(id);
+    setCibleInvention({ type: 'carte', id, etage: 'humains', n: Date.now() });
+    setTimeout(
+      () => document.getElementById(`point-${id}`)?.scrollIntoView({ block: 'center', inline: 'nearest', behavior: mouvementReduit() ? 'auto' : 'smooth' }),
+      60
+    );
+  };
+  // « Voir dans l'arbre » (depuis une carte) : on allume les inventions et on descend jusqu'à l'arbre.
+  useEffect(() => {
+    if (idEtage !== 'humains') return undefined;
+    const traiter = (d) => {
+      if (!d) return;
+      setInventionsVisibles(true);
+      setInventionArbre(d.id);
+      setTimeout(
+        () => document.getElementById('arbre-humain')?.scrollIntoView({ block: 'start', behavior: mouvementReduit() ? 'auto' : 'smooth' }),
+        60
+      );
+    };
+    traiter(prendreDemandeInvention());
+    const ecouter = () => traiter(prendreDemandeInvention());
+    window.addEventListener('chronos-invention', ecouter);
+    return () => window.removeEventListener('chronos-invention', ecouter);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [idEtage]);
+  // Une invention cachée est demandée (recherche, carte ouverte) : on allume le bouton.
+  useEffect(() => {
+    const id = communs.cible?.type === 'carte' ? communs.cible.id : communs.carteOuverte;
+    if (idEtage === 'humains' && id && NOUVELLES_INVENTIONS.has(id)) setInventionsVisibles(true);
+  }, [communs.cible, communs.carteOuverte, idEtage]);
 
   // La recherche peut demander une espèce humaine.
   useEffect(() => {
@@ -150,9 +212,10 @@ export function PageEtage({ idEtage, communs }) {
   if (!etage) return <Introuvable />;
   const i = ETAGES.indexOf(etageBase);
   const histoire = etage.id === 'histoire';
+  const humains = etage.id === 'humains';
 
   return (
-    <div className="page" data-etage={etage.id}>
+    <div className={humains && inventionsVisibles ? 'page page--inventions' : 'page'} data-etage={etage.id}>
       <Fil elements={[{ nom: 'Odysseum', lien: `#${etage.id}` }, { nom: etage.nom }]} />
       <Etage
         mode="page"
@@ -162,6 +225,25 @@ export function PageEtage({ idEtage, communs }) {
             {!civ && <ChoixLieux choisis={lieux} onChanger={setLieux} />}
             <ChoixCivilisation choisie={civ} onChanger={setCiv} />
           </div>
+        ) : humains ? (
+          <button
+            type="button"
+            className="bouton-inventions"
+            aria-pressed={inventionsVisibles}
+            onClick={() => {
+              const nouvel = !inventionsVisibles;
+              setInventionsVisibles(nouvel);
+              if (!nouvel) {
+                setInventionArbre(null);
+                // Une invention cachée était ouverte : on referme sa carte.
+                if (communs.carteOuverte && NOUVELLES_INVENTIONS.has(communs.carteOuverte)) communs.fermer();
+              }
+            }}
+          >
+            <span className="bouton-inventions__losange" aria-hidden="true" />
+            Grandes inventions
+            <span className="bouton-inventions__etat" aria-hidden="true">{inventionsVisibles ? 'affichées' : 'cachées'}</span>
+          </button>
         ) : null}
         etage={etage}
         numero={i + 1}
@@ -172,9 +254,9 @@ export function PageEtage({ idEtage, communs }) {
         onFermer={communs.fermer}
         onRefermer={communs.refermer}
         onRepere={communs.noterRepere}
-        cible={cibleCiv || communs.cible}
+        cible={cibleInvention || cibleCiv || communs.cible}
         voies={null}
-        filtre={histoire ? filtre : null}
+        filtre={histoire ? filtre : humains ? filtreInventions : null}
         lienPeriode={(idCat) => lienPeriode(etage.id, idCat)}
       />
 
@@ -221,7 +303,15 @@ export function PageEtage({ idEtage, communs }) {
               }),
             }))}
           />
-          <ArbreHumain choisie={especeChoisie} onChoisir={setEspeceChoisie} />
+          <ArbreHumain
+            choisie={especeChoisie}
+            onChoisir={setEspeceChoisie}
+            parId={communs.parId}
+            inventionsVisibles={inventionsVisibles}
+            inventionChoisie={inventionArbre}
+            onChoisirInvention={setInventionArbre}
+            onVoirSurLaFrise={voirSurLaFrise}
+          />
         </div>
       )}
 
