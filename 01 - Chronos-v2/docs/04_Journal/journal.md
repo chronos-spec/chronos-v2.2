@@ -1,5 +1,12 @@
 # Journal de Chronos
 
+## 30 novembre 2026 (tard) — Visite guidée plus complète, « Tout » dans Aujourd'hui, menu Explorer
+
+**Ce qui a été fait**
+- **Menu déroulant « Explorer »** dans l'en-tête (Tout voir → Spirale) : la barre ne garde que les 6 étages.
+- **« Découvrir le site »** passe de 8 à 18 étapes (≈ 2 min) : cartes, année cosmique, zoom et menu des périodes, arbre de la vie, page de période, Grandes inventions, Plus d'espèces, lieux et civilisations de l'Histoire, thèmes d'Aujourd'hui, Tout voir, Récit, Ma vie, Visites et Classe, menu Explorer, recherche, jeu. Fonctionne aussi sur téléphone.
+- **Aujourd'hui** : « Tout (tous les thèmes) » en tête du menu, pour voir les 54 événements sur une seule ligne.
+
 ## 30 novembre 2026 (fin de soirée) — Prêt à publier : visite guidée, plus d'espèces, mentions légales
 
 **Ce qui a été fait**

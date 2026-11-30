@@ -2,14 +2,14 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { allerVers } from '../lib/route.js';
 
-// « Découvrir le site » : une visite automatique d'environ une minute.
+// « Découvrir le site » : une visite automatique d'environ deux minutes.
 // Le site se montre tout seul, étape par étape, avec une légende qui explique chaque geste.
 // - Bouton dans l'en-tête ; à la première visite, une bulle avec une flèche invite à cliquer.
 // - Pause / Reprendre, Précédent / Suivant, Quitter (ou Échap) à tout moment.
 // - Si l'appareil demande moins d'animations, on passe d'une étape à l'autre sans défilement animé.
 
 const CLE_VU = 'odyssea-decouvrir-vu'; // la bulle d'invitation ne s'affiche qu'une fois
-const DUREE = 7500; // durée d'une étape (ms) : 8 étapes ≈ 1 minute
+const DUREE = 6500; // durée d'une étape (ms) : 18 étapes ≈ 2 minutes
 
 const doux = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const defiler = (el, bloc = 'start') => el?.scrollIntoView({ behavior: doux() ? 'smooth' : 'auto', block: bloc });
@@ -20,6 +20,14 @@ function quand(selecteur, action, essais = 20) {
   else if (essais > 0) setTimeout(() => quand(selecteur, action, essais - 1), 150);
 }
 
+// Aller sur une page puis, une fois qu'elle est affichée, montrer un élément.
+const page = (chemin, selecteur, bloc = 'start') => () => {
+  allerVers(chemin);
+  if (selecteur) setTimeout(() => quand(selecteur, (el) => defiler(el, bloc)), 500);
+};
+// Cliquer sur un bouton s'il n'est pas déjà « appuyé » (ex. afficher les inventions).
+const appuyer = (selecteur) => quand(selecteur, (el) => { if (el.getAttribute('aria-pressed') !== 'true') el.click(); });
+
 // Les étapes : un texte, une action, et l'élément à mettre en lumière.
 const ETAPES = [
   {
@@ -28,38 +36,88 @@ const ETAPES = [
     cible: '#titre-accueil',
   },
   {
-    texte: 'Faites défiler la page : chaque étage est une grande époque. Ici, l’Univers.',
+    texte: 'Faites défiler la page : chaque étage est une grande époque. Ici, l’Univers. Faites glisser la ligne de côté pour avancer dans le temps.',
     action: () => quand('#univers', (el) => defiler(el)),
     cible: '#univers',
   },
   {
-    texte: 'Touchez un point de la frise : sa carte s’ouvre, avec une image, une date et une explication.',
-    action: () => quand('#univers .point', (el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }),
-    cible: '#univers .point',
+    texte: 'Touchez un point de la frise : sa carte s’ouvre, avec une image, une date, une explication et « Comment on le sait ? ».',
+    action: () => quand('#univers .point, #univers .pointv', (el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }),
+    cible: '#univers .point, #univers .pointv',
   },
   {
-    texte: 'Chaque étage a sa propre page, avec une frise plus détaillée que l’on peut zoomer. Voici la Vie.',
-    action: () => allerVers('/vie'),
-    cible: 'main h1',
+    texte: 'À droite, l’année cosmique : si toute l’histoire de l’univers tenait en un an, où en serions-nous ? Faites glisser son point pour voyager.',
+    action: () => {},
+    cible: '.cosmique',
+  },
+  {
+    texte: 'Chaque étage a sa page, avec une frise détaillée à zoomer (boutons − et +) et un menu pour sauter d’une période à l’autre.',
+    action: page('/vie'),
+    cible: '.etage__outils',
+  },
+  {
+    texte: 'Plus bas, l’arbre de la vie : zoomez des grands groupes jusqu’à chaque espèce, comme dans une carte.',
+    action: () => quand('.az', (el) => defiler(el)),
+    cible: '.az',
   },
   {
     texte: 'Chaque période a aussi sa page : « En bref », les animaux de l’époque et toutes les dates. Ici, le Jurassique.',
-    action: () => { allerVers('/vie/jurassique'); setTimeout(() => quand('#titre-bestiaire', (el) => defiler(el)), 600); },
+    action: page('/vie/jurassique', '#titre-bestiaire'),
     cible: '#titre-bestiaire',
   },
   {
-    texte: 'L’arbre généalogique des humains : qui descend de qui, de Toumaï à nous.',
-    action: () => { allerVers('/humains'); setTimeout(() => quand('#arbre-humain', (el) => defiler(el)), 600); },
-    cible: '#arbre-humain',
+    texte: 'Étage Humains : le bouton « Grandes inventions » fait apparaître le feu, le biface ou la première colle… en losanges turquoise.',
+    action: () => { allerVers('/humains'); setTimeout(() => appuyer('.bouton-inventions'), 500); },
+    cible: '.bouton-inventions',
+  },
+  {
+    texte: 'L’arbre généalogique des humains : qui descend de qui, et qui a inventé quoi. Cochez « Plus d’espèces » pour voir les cousins moins connus.',
+    action: () => quand('#arbre-humain', (el) => { defiler(el); appuyer('.bouton-plus-especes'); }),
+    cible: '.bouton-plus-especes',
+  },
+  {
+    texte: 'Étage Histoire : choisissez les lieux du monde à afficher, ou suivez une civilisation, de l’Égypte aux Incas.',
+    action: page('/histoire'),
+    cible: '.histoire__outils',
+  },
+  {
+    texte: 'Étage Aujourd’hui : un thème à la fois (espace, numérique, santé…), ou « Tout » pour tout voir sur une seule ligne.',
+    action: page('/aujourdhui'),
+    cible: '.etage__outils',
+  },
+  {
+    texte: '« Tout voir » : toute l’histoire à la vraie échelle, sur une seule ligne. Zoomez pour voir les événements apparaître.',
+    action: page('/ensemble'),
+    cible: '.infinie__titre',
+  },
+  {
+    texte: 'Le récit : 13,8 milliards d’années racontées en une minute de vidéo, avec sous-titres.',
+    action: page('/recit'),
+    cible: '.recit-video',
+  },
+  {
+    texte: 'Ma vie : donnez votre année de naissance et découvrez où se place votre vie dans l’année cosmique.',
+    action: page('/ma-vie'),
+    cible: '.ma-vie__formulaire',
+  },
+  {
+    texte: 'Les visites guidées racontent l’histoire en 3 minutes, et le mode Classe propose des parcours prêts à projeter.',
+    action: page('/visites'),
+    cible: '.visites__titre',
+  },
+  {
+    texte: 'Toutes ces pages sont dans le menu « Explorer », en haut. Le planisphère montre aussi les continents à travers le temps.',
+    action: () => { allerVers('/'); window.scrollTo({ top: 0, behavior: 'auto' }); },
+    cible: '.explorer__bouton, .menu-mobile__bouton',
   },
   {
     texte: 'La loupe, en haut à gauche, retrouve n’importe quel événement, période ou espèce.',
-    action: () => window.scrollTo({ top: 0, behavior: doux() ? 'smooth' : 'auto' }),
+    action: () => {},
     cible: '.loupe-recherche',
   },
   {
-    texte: 'À vous de jouer ! Le bouton Jeu cache des quiz et des badges partout sur le site. Bon voyage dans le temps.',
-    action: () => { allerVers('/'); window.scrollTo({ top: 0, behavior: 'auto' }); },
+    texte: 'À vous de jouer ! Le bouton Jeu cache des quiz et des dizaines de badges cachés partout sur le site. Bon voyage dans le temps.',
+    action: () => {},
     cible: '.jeu__bouton',
   },
 ];
@@ -142,7 +200,7 @@ export default function Decouvrir() {
         ref={bouton}
         className="decouvrir__bouton"
         aria-pressed={enCours}
-        aria-label={enCours ? 'Arrêter la visite du site' : 'Découvrir le site en une minute'}
+        aria-label={enCours ? 'Arrêter la visite du site' : 'Découvrir le site en deux minutes'}
         onClick={enCours ? quitter : commencer}
       >
         <span className="decouvrir__icone" aria-hidden="true">{enCours ? '■' : '▶'}</span>
@@ -153,7 +211,7 @@ export default function Decouvrir() {
         <div className="decouvrir__bulle verre" role="note">
           <span className="decouvrir__fleche" aria-hidden="true" />
           <p>
-            <strong>Première visite ?</strong> Découvrez le site en 1 minute : il se montre tout seul.
+            <strong>Première visite ?</strong> Découvrez le site en 2 minutes : il se montre tout seul.
           </p>
           <div className="decouvrir__actions">
             <button type="button" className="decouvrir__petit" onClick={commencer}>C’est parti</button>

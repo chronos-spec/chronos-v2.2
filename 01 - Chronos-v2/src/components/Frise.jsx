@@ -87,7 +87,7 @@ const Frise = forwardRef(function Frise(
               <span className="troncon__nom">
                 {COULEUR_PERIODE[t.categorie.id] && <span className="troncon__pastille" aria-hidden="true" />}
                 {t.categorie.nom}
-                <span className="troncon__info" aria-hidden="true">{lien ? '→' : 'i'}</span>
+                {!t.categorie.virtuelle && <span className="troncon__info" aria-hidden="true">{lien ? '→' : 'i'}</span>}
               </span>
               <span className="troncon__echelle">
                 {t.sansEchelle ? 'récit, sans échelle de temps' : t.categorie.periode || 'à l’échelle'}
@@ -119,7 +119,10 @@ const Frise = forwardRef(function Frise(
                   <path d="M10 28 L18 4 M22 28 L30 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
               )}
-              {lien ? (
+              {t.categorie.virtuelle ? (
+                // « Tout » n'a ni page ni fiche : son titre est un simple texte.
+                <p className="troncon__titre">{contenuTitre}</p>
+              ) : lien ? (
                 <a id={`point-${idFiche}`} className="troncon__titre troncon__titre--lien" href={lien}>
                   {contenuTitre}
                   <span className="sr-only"> : ouvrir la page de la période</span>

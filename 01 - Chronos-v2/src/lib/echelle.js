@@ -17,6 +17,17 @@ export const MESURES = {
 };
 
 // Les thèmes d'un étage, dans l'ordre (une catégorie sans thème appartient au thème « principal »).
+// Le « thème » spécial qui réunit tous les thèmes d'un étage sur une seule ligne (menu « Tout »).
+export const TOUT = '__tout';
+
+// La catégorie « Tout » : une seule période qui contient les événements de toutes les autres.
+// Elle n'a pas de page ni de fiche (virtuelle : true).
+export function categorieTout(etage) {
+  const vus = new Set();
+  const evenements = etage.categories.flatMap((c) => c.evenements).filter((id) => !vus.has(id) && vus.add(id));
+  return { id: TOUT, nom: etage.choixTout || 'Tout', virtuelle: true, evenements };
+}
+
 export function themesDe(etage) {
   const themes = [];
   etage.categories.forEach((c) => {
@@ -35,7 +46,7 @@ export function construireLigne(etage, parId, theme = 'principal', options = {})
   const garder = (e) => (zoom >= 1 || e.principal) && (!options.filtre || options.filtre(e));
   const espace = m.etiquette + 12; // place d'une étiquette sur un même rang
   let x = 0;
-  const categories = etage.categories.filter((c) => (c.theme || 'principal') === theme);
+  const categories = theme === TOUT ? [categorieTout(etage)] : etage.categories.filter((c) => (c.theme || 'principal') === theme);
   const troncons = categories.map((cat, i) => {
     if (i > 0) x += m.saut;
     const evenements = cat.evenements.map((id) => parId[id]).filter(garder);

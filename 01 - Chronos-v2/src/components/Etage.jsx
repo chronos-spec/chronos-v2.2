@@ -9,7 +9,7 @@ import ChoixCategorie from './ChoixCategorie.jsx';
 import ZoomControles from './ZoomControles.jsx';
 import { lienEtage } from '../lib/route.js';
 import { GROUPES_VIVANT, RANGS_VIVANT } from '../data/vivant.js';
-import { construireLigne, lirePosition, themesDe, xPourAns } from '../lib/echelle.js';
+import { construireLigne, lirePosition, themesDe, xPourAns, TOUT } from '../lib/echelle.js';
 
 // Zoom des frises (pages d'étage et de période) : en dessous de 1, vue d'ensemble (événements principaux).
 const ZOOMS = [0.5, 1, 2, 4];
@@ -120,7 +120,7 @@ export default function Etage({
     if (cible.type === 'espece') return; // géré par la page de l'étage (arbre humain)
     if (cible.type === 'carte') {
       const fiche = parId[cible.id];
-      if (fiche && themeDe(fiche.categorie) !== theme) {
+      if (fiche && theme !== TOUT && themeDe(fiche.categorie) !== theme) {
         changerTheme(themeDe(fiche.categorie), () => viser(cible));
         return;
       }
@@ -215,6 +215,12 @@ export default function Etage({
       if (!t || !el) return;
       el.scrollTo({ left: Math.max(0, t.x - 24), behavior: instantane || mouvementReduit() ? 'auto' : 'smooth' });
     };
+    // « Tout » : la ligne réunit tous les thèmes, et on revient à son début.
+    if (idCategorie === TOUT) {
+      if (theme !== TOUT) changerTheme(TOUT, () => glisserVers(true));
+      else glisserVers(false);
+      return;
+    }
     const nouveau = themeDe(idCategorie);
     if (nouveau !== theme) changerTheme(nouveau, () => glisserVers(true));
     else glisserVers(false);
