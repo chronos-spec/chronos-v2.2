@@ -165,8 +165,7 @@ export default function Etage({
     if (c.type === 'carte') {
       const fiche = parId[c.id];
       const el = document.getElementById(`point-${c.id}`);
-      // Téléphone : on aligne toute la scène de l'événement en haut de l'écran.
-      if (el) defilerVers(el.closest('.lignev__item') || el, 'start');
+      if (el) defilerVers(el);
       else defilerVers(document.getElementById(`troncon-${etage.id}-${fiche?.categorie}`), 'start');
     } else if (c.ans !== undefined) {
       defilerVers(trancheDe(c.ans), 'start', c.instant);

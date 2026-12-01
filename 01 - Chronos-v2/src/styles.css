@@ -1110,10 +1110,10 @@ a { color: inherit; }
 /* ---------- Téléphone : la ligne verticale ---------- */
 
 @media (max-width: 699px) {
-  /* Récit immersif : la page s'aimante doucement sur chaque événement (« proximity » : jamais bloquant). */
-  html { scroll-snap-type: y proximity; }
+  /* Les étages sont longs : pas d'aimantation, on défile librement avec le pouce. */
+  html { scroll-snap-type: none; }
   .etage, .accueil { scroll-snap-align: none; }
-  .etage { padding-left: 14px; padding-right: 14px; gap: 20px; }
+  .etage { padding-left: 14px; gap: 20px; }
   .etage__principal { gap: 18px; }
 }
 
@@ -1222,145 +1222,44 @@ a { color: inherit; }
 .pointv__titre { font-weight: 600; line-height: 1.3; }
 .pointv__date { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--texte-doux); }
 
-/* ---------- Téléphone : les événements en scènes plein écran ---------- */
-/* Hauteur occupée en haut par l'en-tête et le repère de période (collant). */
-.lignev { --haut-barres: 150px; }
-.lignev__points--scenes {
-  display: flex;
-  flex-direction: column;
-  gap: 16px;
-  margin-top: 16px;
+/* ---------- Téléphone : cartes pliées qui se déplient à l'arrêt ---------- */
+.lignev__points--plis .lignev__item + .lignev__item { margin-top: 28px; }
+.pli { position: relative; }
+.pli--deplie { z-index: 5; }
+.pli--deplie .pointv { background: rgba(var(--etage-rgb), 0.14); border-color: rgba(var(--etage-rgb), 0.45); }
+.pli--deplie .pointv__disque {
+  background: var(--etoile);
+  box-shadow: 0 0 0 4px rgba(var(--etage-rgb), 0.35), 0 0 16px 4px rgba(var(--etage-rgb), 0.7);
 }
-.lignev__points--scenes::before { display: none; }
-
-.scene {
-  position: relative;
-  isolation: isolate;
-  height: calc(100svh - var(--haut-barres) - 16px);
-  min-height: 420px;
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-end;
-  overflow: hidden;
-  border-radius: 24px;
-  scroll-snap-align: start;
-  scroll-margin-top: var(--haut-barres);
-  background: var(--etage-pale);
-  color: var(--carte-texte);
-}
-
-/* Le fond : l'image déborde en haut et en bas pour pouvoir glisser (effet de profondeur). */
-.scene__fond {
+/* Le volet : posé par-dessus les cartes suivantes, il se déplie depuis le haut comme une carte pliée. */
+.pli__volet {
   position: absolute;
-  inset: 0;
-  z-index: -1;
-  overflow: hidden;
-  /* Sans image : un dégradé de la couleur de l'étage. */
-  background: linear-gradient(165deg, rgba(var(--etage-rgb), 0.55), var(--etage-pale) 70%);
-}
-.scene__image {
-  position: absolute;
-  left: 0;
+  top: calc(100% + 8px);
+  left: 44px;
   right: 0;
-  top: -26%;
-  height: 152%;
-  will-change: transform;
-}
-.scene__img {
-  width: 100%;
-  height: 100%;
-  display: block;
-  object-fit: cover;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.scene__img--chargee { opacity: 1; }
-/* Le voile : le bas de l'image se fond dans le crème des cartes, pour un texte toujours lisible. */
-.scene__fond::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--carte) 35%, transparent) 0%,
-    transparent 16%,
-    transparent 34%,
-    color-mix(in srgb, var(--carte) 88%, transparent) 56%,
-    var(--carte) 74%
-  );
-}
-
-.scene__texte {
-  padding: 0 24px 24px;
-  max-width: 62ch;
-}
-.scene__type {
-  margin: 0 0 8px;
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--invention-fonce);
-}
-.scene__titre {
-  margin: 0 0 8px;
-  font-family: Fraunces, Georgia, serif;
-  font-size: clamp(30px, 8.4vw, 40px);
-  font-weight: 700;
-  line-height: 1.08;
-  text-wrap: balance;
+  overflow: hidden;
+  border-radius: 18px;
+  background: var(--carte);
   color: var(--carte-texte);
-}
-.scene__date {
-  margin: 0 0 12px;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 18px;
-  color: var(--etage-fonce);
-}
-.scene--invention .scene__date { color: var(--invention-fonce); }
-.scene__resume {
-  margin: 0 0 16px;
-  font-size: 18px;
-  line-height: 1.5;
-  color: var(--carte-texte-doux);
-}
-.scene__lieux { display: flex; flex-wrap: wrap; gap: 4px; margin: 0 0 16px; }
-.scene__bouton {
-  min-height: 48px;
-  padding: 0 24px;
-  border: 0;
-  border-radius: 24px;
-  background: var(--carte-texte);
-  color: var(--carte);
-  font: 600 16px Inter, system-ui, sans-serif;
+  box-shadow: 0 16px 40px var(--ombre-profonde);
   cursor: pointer;
-  touch-action: manipulation;
-  -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 6px 18px var(--ombre-profonde);
+  opacity: 0;
+  pointer-events: none;
+  transform-origin: top center;
+  transform: perspective(900px) rotateX(-88deg);
+  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
 }
-.scene__bouton:active { transform: scale(0.97); }
-.scene--ouverte .scene__bouton { background: var(--etage-fonce); }
-.scene__bouton:focus-visible { outline: 3px solid var(--etage-fonce); outline-offset: 3px; }
-.scene__credit {
-  position: absolute;
-  top: 12px;
-  right: 12px;
-  padding: 4px 12px;
-  border-radius: 12px;
-  background: color-mix(in srgb, var(--carte-texte) 72%, transparent);
-  color: var(--carte);
-  font-size: 13px;
-  text-decoration: none;
+.pli--deplie .pli__volet { opacity: 1; pointer-events: auto; transform: none; }
+.pli__image {
+  aspect-ratio: 16 / 9;
+  background: linear-gradient(160deg, rgba(var(--etage-rgb), 0.5), var(--etage-pale));
 }
-
-/* Le texte de chaque scène apparaît en douceur quand elle arrive à l'écran. */
-@media (prefers-reduced-motion: no-preference) {
-  .scene__texte {
-    opacity: 0;
-    transform: translateY(24px);
-    transition: opacity 0.4s ease 0.05s, transform 0.4s cubic-bezier(0.2, 0.7, 0.2, 1) 0.05s;
-  }
-  .scene--vue .scene__texte { opacity: 1; transform: none; }
+.pli__img { width: 100%; height: 100%; display: block; object-fit: cover; opacity: 0; transition: opacity 0.3s ease; }
+.pli__img--chargee { opacity: 1; }
+.pli__resume { margin: 0; padding: 16px 16px 8px; font-size: 18px; line-height: 1.5; color: var(--carte-texte-doux); }
+.pli__suite { display: block; padding: 0 16px 16px; font-weight: 600; color: var(--etage-fonce); }
+@media (prefers-reduced-motion: reduce) {
+  .pli__volet { transform: none; transition: opacity 0.2s ease; }
 }
 
 .vivants { margin: 10px 8px 0; }
