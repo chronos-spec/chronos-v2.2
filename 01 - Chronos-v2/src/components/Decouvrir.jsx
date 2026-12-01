@@ -42,8 +42,8 @@ const ETAPES = [
   },
   {
     texte: 'Touchez un point de la frise : sa carte s’ouvre, avec une image, une date, une explication et « Comment on le sait ? ».',
-    action: () => quand('#univers .point, #univers .pointv', (el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }),
-    cible: '#univers .point, #univers .pointv',
+    action: () => quand('#univers .point, #univers .scene__bouton', (el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }),
+    cible: '#univers .point, #univers .scene__bouton',
   },
   {
     texte: 'À droite, l’année cosmique : si toute l’histoire de l’univers tenait en un an, où en serions-nous ? Faites glisser son point pour voyager.',

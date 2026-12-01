@@ -165,7 +165,8 @@ export default function Etage({
     if (c.type === 'carte') {
       const fiche = parId[c.id];
       const el = document.getElementById(`point-${c.id}`);
-      if (el) defilerVers(el);
+      // Téléphone : on aligne toute la scène de l'événement en haut de l'écran.
+      if (el) defilerVers(el.closest('.lignev__item') || el, 'start');
       else defilerVers(document.getElementById(`troncon-${etage.id}-${fiche?.categorie}`), 'start');
     } else if (c.ans !== undefined) {
       defilerVers(trancheDe(c.ans), 'start', c.instant);
@@ -311,7 +312,6 @@ export default function Etage({
             <RepereVertical etage={etage} position={etat.position} />
             <FriseVerticale
               key={theme}
-              zoom={page ? zoom : 1}
               voies={voies}
               lienPeriode={lienPeriode}
               classe={sortie ? 'ligne--sortie' : 'ligne--entree'}
