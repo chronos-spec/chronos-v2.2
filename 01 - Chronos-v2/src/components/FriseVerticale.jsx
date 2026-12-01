@@ -1,28 +1,22 @@
-import { useEffect, useRef, useState } from 'react';
 import { idPeriode } from '../data/index.js';
 import { ERES, COULEUR_PERIODE } from '../data/eres.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
-import { TEXTES } from '../data/textes.js';
-import { imageDe } from '../lib/images.js';
 import { Bestiaire } from './Frise.jsx';
 
-// La ligne du temps du téléphone : la frise descend en fond, chaque événement est une petite
-// carte « pliée » accrochée à la ligne. Quand on arrête de faire défiler, la carte la plus
-// proche du haut de l'écran se déplie (image, résumé) ; elle se replie dès qu'on repart.
-// Le volet déplié passe par-dessus les cartes suivantes : rien ne bouge sous le doigt.
+// La ligne du temps du téléphone : le temps descend de haut en bas, on avance avec le pouce.
+// Mêmes périodes, mêmes événements que la ligne horizontale ; un événement par ligne.
+// Dans une période à l'échelle, l'espace entre deux événements suit (en partie) le temps écoulé.
 
-const TAILLE_IMAGE = 800; // taille demandée à Wikipédia pour l'image du volet (px)
-const ATTENTE_ARRET = 180; // délai sans défilement avant de déplier (ms)
+const HAUTEUR_PAR_EVENEMENT = 110; // hauteur « idéale » d'une période, par événement (px)
+const ECART_MIN = 6;
+const ECART_MAX = 200;
 
-export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer, groupes, classe, voies = null, lienPeriode = null }) {
+export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer, groupes, classe, zoom = 1, voies = null, lienPeriode = null }) {
   const couleurLieu = voies ? Object.fromEntries(voies.map((v) => [v.id, v])) : null;
-  const racine = useRef(null);
-  const deplie = useDepli(racine, [ligne, voies]);
   let ereAvant = null;
   let n = 0;
 
   return (
-    <div ref={racine} className={`lignev ${classe || ''}`}>
+    <div className={`lignev ${classe || ''}`}>
       {ligne.troncons.map((t, i) => {
         const cat = t.categorie;
         const nouvelleEre = cat.ere && cat.ere !== ereAvant ? ERES[cat.ere] : null;
@@ -30,8 +24,11 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
         const idFiche = idPeriode(cat.id);
         const ouverte = carteOuverte === idFiche;
 
-        // Les événements de la période, du plus ancien au plus récent.
+        // Espaces entre les événements (à l'échelle dans la période, mais bornés).
         const points = t.points.filter((p) => !voies || voies.some((v) => v.filtre(p.carte))).sort((a, b) => (t.sansEchelle ? a.x - b.x : b.carte.ans - a.carte.ans));
+        const hauteur = Math.max(360, points.length * HAUTEUR_PAR_EVENEMENT) * zoom;
+        const pxParAn = t.sansEchelle ? 0 : hauteur / ((t.debutAns - t.finAns) || 1);
+        let precedent = t.debutAns;
 
         return (
           <div key={cat.id} className="lignev__bloc">
@@ -94,18 +91,41 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
               {groupes && <Vivants groupes={groupes} debut={t.debutAns} fin={t.finAns} />}
               <Bestiaire categorie={cat} carteOuverte={carteOuverte} onBasculer={onBasculer} />
 
-              <ol className="lignev__points lignev__points--plis" aria-label={`Événements : ${cat.nom}`}>
-                {points.map(({ carte }) => (
-                  <Pli
-                    key={carte.id}
-                    carte={carte}
-                    deplie={carte.id === deplie}
-                    ouvert={carte.id === carteOuverte}
-                    onBasculer={onBasculer}
-                    couleurLieu={couleurLieu}
-                    rang={Math.min(n++, 14)}
-                  />
-                ))}
+              <ol className="lignev__points" aria-label={`Événements : ${cat.nom}`}>
+                {points.map(({ carte }) => {
+                  let ecart = ECART_MIN;
+                  if (!t.sansEchelle) {
+                    ecart = Math.min(ECART_MAX * zoom, Math.max(ECART_MIN, (precedent - carte.ans) * pxParAn));
+                    precedent = carte.ans;
+                  }
+                  const ouvert = carte.id === carteOuverte;
+                  return (
+                    <li key={carte.id} className="lignev__item" style={{ marginTop: ecart, '--i': Math.min(n++, 14) }} data-ans={carte.ans ?? ''}>
+                      <button
+                        type="button"
+                        id={`point-${carte.id}`}
+                        className={`pointv${ouvert ? ' pointv--ouvert' : ''}${carte.invention ? ' pointv--invention' : ''}`}
+                        aria-expanded={ouvert}
+                        aria-controls={ouvert ? `carte-${carte.id}` : undefined}
+                        onClick={() => onBasculer(carte.id)}
+                      >
+                        <span className="pointv__disque" aria-hidden="true" />
+                        <span className="pointv__textes">
+                          {carte.invention && <span className="point__type">◆ Invention</span>}
+                          <span className="pointv__titre">{carte.titre}</span>
+                          <span className="pointv__date">{carte.dateCourte}</span>
+                          {couleurLieu && carte.lieux && (
+                            <span className="pointv__lieux">
+                              {carte.lieux.filter((l) => couleurLieu[l]).map((l) => (
+                                <span key={l} className="lieu-pastille" style={{ '--lieu': couleurLieu[l].couleur }}>{couleurLieu[l].court}</span>
+                              ))}
+                            </span>
+                          )}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
               </ol>
             </div>
           </div>
@@ -113,118 +133,6 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
       })}
     </div>
   );
-}
-
-// Un événement : une étiquette pliée (titre, date) et un volet qui se déplie (image, résumé).
-function Pli({ carte, deplie, ouvert, onBasculer, couleurLieu, rang }) {
-  const image = useImage(deplie ? WIKI_EVENEMENTS[carte.id] : null);
-  const [chargee, setChargee] = useState(false);
-  const resume = resumeDe(carte);
-  return (
-    <li
-      className={`lignev__item pli${deplie ? ' pli--deplie' : ''}`}
-      style={{ '--i': rang }}
-      data-ans={carte.ans ?? ''}
-      data-id={carte.id}
-    >
-      <button
-        type="button"
-        id={`point-${carte.id}`}
-        className={`pointv${ouvert ? ' pointv--ouvert' : ''}${carte.invention ? ' pointv--invention' : ''}`}
-        aria-expanded={ouvert}
-        aria-controls={ouvert ? `carte-${carte.id}` : undefined}
-        onClick={() => onBasculer(carte.id)}
-      >
-        <span className="pointv__disque" aria-hidden="true" />
-        <span className="pointv__textes">
-          {carte.invention && <span className="point__type">◆ Invention</span>}
-          <span className="pointv__titre">{carte.titre}</span>
-          <span className="pointv__date">{carte.dateCourte}</span>
-          {couleurLieu && carte.lieux && (
-            <span className="pointv__lieux">
-              {carte.lieux.filter((l) => couleurLieu[l]).map((l) => (
-                <span key={l} className="lieu-pastille" style={{ '--lieu': couleurLieu[l].couleur }}>{couleurLieu[l].court}</span>
-              ))}
-            </span>
-          )}
-        </span>
-      </button>
-
-      {/* Le volet : un aperçu visuel ; le même contenu complet est dans la carte (bouton ci-dessus). */}
-      <div className="pli__volet" aria-hidden="true" onClick={() => onBasculer(carte.id)}>
-        <div className="pli__image">
-          {image && (
-            <img src={image.src} alt="" decoding="async"
-              className={chargee ? 'pli__img pli__img--chargee' : 'pli__img'} onLoad={() => setChargee(true)} />
-          )}
-        </div>
-        {resume && <p className="pli__resume">{resume}</p>}
-        <span className="pli__suite">Lire la suite →</span>
-      </div>
-    </li>
-  );
-}
-
-// Deux lignes pour donner envie : le résumé s'il existe, sinon la première phrase du texte.
-function resumeDe(carte) {
-  if (carte.resume) return carte.resume;
-  const texte = carte.texte || TEXTES[carte.id]?.[0];
-  if (!texte) return null;
-  const fin = texte.search(/[.!?](\s|$)/);
-  const phrase = fin > 0 ? texte.slice(0, fin + 1) : texte;
-  return phrase.length > 160 ? `${phrase.slice(0, 157).replace(/\s+\S*$/, '')}…` : phrase;
-}
-
-// L'image n'est demandée qu'au premier dépliage, puis gardée.
-function useImage(titre) {
-  const [image, setImage] = useState(null);
-  const demande = useRef(false);
-  useEffect(() => {
-    if (!titre || demande.current) return undefined;
-    demande.current = true;
-    let actif = true;
-    imageDe(titre, TAILLE_IMAGE).then((r) => actif && setImage(r));
-    return () => { actif = false; };
-  }, [titre]);
-  return image;
-}
-
-// Quelle carte déplier : celle dont l'étiquette est la plus proche du tiers haut de l'écran,
-// une fois le défilement arrêté. Dès qu'on défile, tout se replie.
-function useDepli(racine, dependances) {
-  const [deplie, setDeplie] = useState(null);
-  useEffect(() => {
-    const el = racine.current;
-    if (!el) return undefined;
-    let minuterie = 0;
-    const choisir = () => {
-      const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) { setDeplie(null); return; }
-      const cible = window.innerHeight * 0.3;
-      let meilleur = null;
-      let distance = Infinity;
-      el.querySelectorAll('.pli').forEach((li) => {
-        const d = Math.abs(li.getBoundingClientRect().top - cible);
-        if (d < distance) { distance = d; meilleur = li.dataset.id; }
-      });
-      setDeplie(distance < window.innerHeight * 0.35 ? meilleur : null);
-    };
-    const defile = () => {
-      setDeplie(null);
-      clearTimeout(minuterie);
-      minuterie = setTimeout(choisir, ATTENTE_ARRET);
-    };
-    minuterie = setTimeout(choisir, 400);
-    window.addEventListener('scroll', defile, { passive: true });
-    window.addEventListener('resize', defile);
-    return () => {
-      clearTimeout(minuterie);
-      window.removeEventListener('scroll', defile);
-      window.removeEventListener('resize', defile);
-    };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, dependances);
-  return deplie;
 }
 
 // Étage Vie : ce qui change pendant la période (groupes qui apparaissent ou disparaissent),

@@ -1222,45 +1222,63 @@ a { color: inherit; }
 .pointv__titre { font-weight: 600; line-height: 1.3; }
 .pointv__date { font-family: 'JetBrains Mono', monospace; font-size: 15px; color: var(--texte-doux); }
 
-/* ---------- Téléphone : cartes pliées qui se déplient à l'arrêt ---------- */
-.lignev__points--plis .lignev__item + .lignev__item { margin-top: 28px; }
-.pli { position: relative; }
-.pli--deplie { z-index: 5; }
-.pli--deplie .pointv { background: rgba(var(--etage-rgb), 0.14); border-color: rgba(var(--etage-rgb), 0.45); }
-.pli--deplie .pointv__disque {
-  background: var(--etoile);
-  box-shadow: 0 0 0 4px rgba(var(--etage-rgb), 0.35), 0 0 16px 4px rgba(var(--etage-rgb), 0.7);
+/* ---------- Téléphone : le chemin (carte en papier, zoom à l'arrêt) ---------- */
+.chemin { position: relative; }
+.chemin__acces { position: absolute; inset: 0; margin: 0; padding: 0; list-style: none; }
+.chemin__acces li { position: absolute; left: 0; }
+/* Boutons invisibles, sauf au clavier (focus) : ils mènent à l'étape et ouvrent sa carte. */
+.chemin__bouton {
+  position: absolute; left: 14px; width: max-content; max-width: 80vw; z-index: 4;
+  opacity: 0; pointer-events: none;
+  background: var(--carte); color: var(--carte-texte); border-color: var(--etage-fonce);
 }
-/* Le volet : posé par-dessus les cartes suivantes, il se déplie depuis le haut comme une carte pliée. */
-.pli__volet {
-  position: absolute;
-  top: calc(100% + 8px);
-  left: 44px;
-  right: 0;
+.chemin__bouton:focus-visible { opacity: 1; pointer-events: auto; top: 80px; }
+.chemin__scene {
+  position: sticky;
+  top: 64px;
+  height: calc(100svh - 64px);
   overflow: hidden;
-  border-radius: 18px;
+  border-radius: 24px 24px 0 0;
   background: var(--carte);
-  color: var(--carte-texte);
-  box-shadow: 0 16px 40px var(--ombre-profonde);
-  cursor: pointer;
-  opacity: 0;
-  pointer-events: none;
-  transform-origin: top center;
-  transform: perspective(900px) rotateX(-88deg);
-  transition: transform 0.45s cubic-bezier(0.2, 0.8, 0.2, 1), opacity 0.2s ease;
 }
-.pli--deplie .pli__volet { opacity: 1; pointer-events: auto; transform: none; }
-.pli__image {
-  aspect-ratio: 16 / 9;
-  background: linear-gradient(160deg, rgba(var(--etage-rgb), 0.5), var(--etage-pale));
+.chemin__carte { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.chemin__papier { fill: var(--carte); }
+.chemin__zone { fill: var(--etage-pale); opacity: 0.6; }
+.chemin__zone--b { fill: var(--carte-bouton); opacity: 0.7; }
+.chemin__nom-zone { font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 84px; fill: var(--etage-fonce); opacity: 0.22; }
+.chemin__route { fill: none; stroke: var(--carte-haut); stroke-width: 34; stroke-linecap: round; }
+.chemin__pointilles { fill: none; stroke: var(--etage-fonce); stroke-width: 5; stroke-dasharray: 2 16; stroke-linecap: round; opacity: 0.6; }
+.chemin__etape circle { fill: var(--carte-haut); stroke: var(--etage-fonce); stroke-width: 5; }
+.chemin__etape--active circle { fill: var(--etage-fonce); }
+.chemin__etape--active .chemin__num { fill: var(--carte-haut); }
+.chemin__num { font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 28px; fill: var(--etage-fonce); }
+.chemin__titre { font-family: Inter, system-ui, sans-serif; font-weight: 600; font-size: 34px; fill: var(--carte-texte); }
+
+.chemin__fiche {
+  position: absolute; left: 12px; right: 12px; bottom: 16px; z-index: 2;
+  max-height: 70%; overflow-y: auto;
+  padding: 16px 20px; border-radius: 24px;
+  background: var(--carte-haut); color: var(--carte-texte);
+  border: 1px solid var(--poignee);
+  box-shadow: 0 18px 40px var(--ombre-profonde);
 }
-.pli__img { width: 100%; height: 100%; display: block; object-fit: cover; opacity: 0; transition: opacity 0.3s ease; }
-.pli__img--chargee { opacity: 1; }
-.pli__resume { margin: 0; padding: 16px 16px 8px; font-size: 18px; line-height: 1.5; color: var(--carte-texte-doux); }
-.pli__suite { display: block; padding: 0 16px 16px; font-weight: 600; color: var(--etage-fonce); }
-@media (prefers-reduced-motion: reduce) {
-  .pli__volet { transform: none; transition: opacity 0.2s ease; }
+.chemin__image { margin: -16px -20px 12px; aspect-ratio: 16 / 9; background: var(--etage-pale); overflow: hidden; border-radius: 24px 24px 0 0; }
+.chemin__image img { width: 100%; height: 100%; object-fit: cover; display: block; opacity: 0; transition: opacity 0.3s ease; }
+.chemin__image img.chemin__img--chargee { opacity: 1; }
+.chemin__etiquette { margin: 0 0 4px; font-size: 14px; font-weight: 600; color: var(--etage-fonce); }
+.chemin__etiquette a { color: inherit; }
+.chemin__fiche-titre { margin: 0 0 4px; font-family: Fraunces, Georgia, serif; font-size: 28px; line-height: 1.1; text-wrap: balance; }
+.chemin__date { margin: 0 0 8px; font-family: 'JetBrains Mono', monospace; font-size: 17px; color: var(--etage-fonce); }
+.chemin__resume { margin: 0 0 12px; font-size: 18px; line-height: 1.5; color: var(--carte-texte-doux); }
+.chemin__suite {
+  min-height: 46px; padding: 0 20px; border: 0; border-radius: 23px;
+  background: var(--carte-texte); color: var(--carte); font: 600 16px Inter, system-ui, sans-serif; cursor: pointer;
 }
+.chemin__suite:focus-visible { outline: 3px solid var(--etage-fonce); outline-offset: 3px; }
+@media (prefers-reduced-motion: no-preference) {
+  .chemin__fiche { animation: chemin-monte 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) 0.3s backwards; }
+}
+@keyframes chemin-monte { from { opacity: 0; transform: translateY(24px) scale(0.98); } }
 
 .vivants { margin: 10px 8px 0; }
 .vivants__titre {
