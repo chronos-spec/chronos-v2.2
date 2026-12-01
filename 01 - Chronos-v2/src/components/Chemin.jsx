@@ -3,7 +3,8 @@ import { WIKI_EVENEMENTS } from '../data/wiki.js';
 import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 
-// Le chemin du téléphone : une grande carte en papier, avec un chemin qui serpente vers le bas.
+// Le chemin du téléphone : c'est le fond de la page elle-même (fixe, derrière tous les textes).
+// Une grande carte en papier, avec un chemin qui serpente vers le bas.
 // Pendant le défilement, on voit le chemin de loin (dézoomé) ; quand on s'arrête, la vue
 // s'approche de l'étape la plus proche et sa carte monte du bas de l'écran.
 // Technique : la scène est « collante » (sticky) dans un grand bloc ; la hauteur du bloc
@@ -93,7 +94,8 @@ export default function Chemin({ etage, ligne, voies = null, carteOuverte, onBas
     };
     const sArreter = () => {
       const r = el.getBoundingClientRect();
-      if (r.bottom < 0 || r.top > window.innerHeight) return;
+      // On ne s'approche qu'une fois entré sur le chemin (pas pendant l'introduction de l'étage).
+      if (r.bottom < window.innerHeight * 0.5 || r.top > 0) return;
       const i = Math.round(avancement());
       const p = pointDe(i);
       but = { x: p.x + (p.x > LARG / 2 ? -150 : 150), y: p.y + PRES * 0.45, w: PRES }; // le nom de l'étape reste à l'écran
@@ -102,6 +104,9 @@ export default function Chemin({ etage, ligne, voies = null, carteOuverte, onBas
       signaler(i);
     };
     const viser = () => {
+      // Seul le chemin de l'étage à l'écran est affiché en fond de page.
+      const r = el.getBoundingClientRect();
+      el.classList.toggle('chemin--actif', r.top < window.innerHeight * 0.6 && r.bottom > window.innerHeight * 0.4);
       const f = avancement();
       const p = pointDe(f);
       but = { x: p.x, y: p.y + 120, w: LOIN };
