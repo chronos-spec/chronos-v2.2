@@ -311,7 +311,6 @@ export default function Etage({
             <RepereVertical etage={etage} position={etat.position} />
             <FriseVerticale
               key={theme}
-              zoom={page ? zoom : 1}
               voies={voies}
               lienPeriode={lienPeriode}
               classe={sortie ? 'ligne--sortie' : 'ligne--entree'}

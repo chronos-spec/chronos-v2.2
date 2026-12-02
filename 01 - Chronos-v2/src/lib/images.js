@@ -1,20 +1,21 @@
 // Les images des espèces, prises sur Wikipédia (Wikimedia Commons, licences libres).
 // On regroupe les demandes (jusqu'à 50 titres par appel) et on garde les réponses en mémoire.
 
-const cache = new Map(); // titre -> Promise<{ src, page } | null>
-const enAttente = new Map(); // langue -> Map(titre -> resolve)
+const cache = new Map(); // « titre|taille » -> Promise<{ src, page } | null>
+const enAttente = new Map(); // « langue|taille » -> Map(titre -> resolve)
 let minuterie = 0;
 
 function envoyer() {
   minuterie = 0;
-  enAttente.forEach((demandes, langue) => {
-    enAttente.delete(langue);
+  enAttente.forEach((demandes, cle) => {
+    enAttente.delete(cle);
+    const [langue, taille] = cle.split('|');
     const titres = [...demandes.keys()];
     for (let i = 0; i < titres.length; i += 50) {
       const lot = titres.slice(i, i + 50);
       const url =
         `https://${langue}.wikipedia.org/w/api.php?action=query&format=json&origin=*` +
-        `&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=480&redirects=1&titles=` +
+        `&prop=pageimages|info&inprop=url&piprop=thumbnail&pithumbsize=${taille}&redirects=1&titles=` +
         encodeURIComponent(lot.join('|'));
       fetch(url)
         .then((r) => r.json())
@@ -38,18 +39,21 @@ function envoyer() {
 }
 
 // titre : « Trilobita » (Wikipédia en français) ou « en:Birkenia » (en anglais).
-export function imageDe(titre) {
+// taille : le plus grand côté de l'image, en pixels (480 pour les cartes, plus pour les fonds plein écran).
+export function imageDe(titre, taille = 480) {
   if (!titre) return Promise.resolve(null);
-  if (!cache.has(titre)) {
+  const cleCache = `${titre}|${taille}`;
+  if (!cache.has(cleCache)) {
     const [langue, nom] = titre.startsWith('en:') ? ['en', titre.slice(3)] : ['fr', titre];
+    const cle = `${langue}|${taille}`;
     cache.set(
-      titre,
+      cleCache,
       new Promise((resoudre) => {
-        if (!enAttente.has(langue)) enAttente.set(langue, new Map());
-        enAttente.get(langue).set(nom, resoudre);
+        if (!enAttente.has(cle)) enAttente.set(cle, new Map());
+        enAttente.get(cle).set(nom, resoudre);
         if (!minuterie) minuterie = setTimeout(envoyer, 30);
       })
     );
   }
-  return cache.get(titre);
+  return cache.get(cleCache);
 }
