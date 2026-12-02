@@ -3128,21 +3128,20 @@ a { color: inherit; }
 .explorer__liste .entete__essai { display: inline; }
 @media (prefers-reduced-motion: reduce) { .explorer__chevron { transition: none; } }
 
-/* ---------- Téléphone : fond clair par étage et dézoom en défilant vite ---------- */
+/* ---------- Tout le site : fond clair par étage ; téléphone : dézoom en défilant vite ---------- */
+.ciel { display: none; }
+/* Le fond : papier teinté de la couleur de l'étage à l'écran (halo + dégradé). */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background:
+    radial-gradient(120% 60% at 90% 0%, rgba(var(--etage-rgb), 0.28), transparent 60%),
+    radial-gradient(90% 50% at 0% 100%, rgba(var(--etage-rgb), 0.18), transparent 70%),
+    linear-gradient(180deg, var(--ciel-haut), var(--etage-pale));
+}
 @media (max-width: 699px) {
-  .ciel { display: none; }
-  /* Le fond : papier teinté de la couleur de l'étage à l'écran, avec un halo et une grande lettrine. */
-  body::before {
-    content: '';
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background:
-      radial-gradient(120% 60% at 90% 0%, rgba(var(--etage-rgb), 0.28), transparent 60%),
-      radial-gradient(90% 50% at 0% 100%, rgba(var(--etage-rgb), 0.18), transparent 70%),
-      linear-gradient(180deg, var(--ciel-haut), var(--etage-pale));
-    transition: opacity 0.6s ease;
-  }
   #contenu { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #contenu.contenu--dezoom { transform: scale(0.25); }
 }

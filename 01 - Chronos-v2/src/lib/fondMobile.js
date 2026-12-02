@@ -31,14 +31,15 @@ export function brancherFondMobile() {
     image = 0;
     // On cherche le contenu à chaque fois : il peut apparaître après le démarrage.
     const contenu = document.getElementById('contenu');
-    if (!mobile.matches) {
-      delete document.body.dataset.etage;
-      contenu?.classList.remove('contenu--dezoom');
-      return;
-    }
+    // Le fond prend la couleur de l'étage à l'écran (téléphone et ordinateur).
     const id = etageCourant();
     if (id) document.body.dataset.etage = id;
     else delete document.body.dataset.etage;
+    // Le dézoom : téléphone seulement.
+    if (!mobile.matches) {
+      contenu?.classList.remove('contenu--dezoom');
+      return;
+    }
 
     const y = hauteurDefilee();
     const maintenant = performance.now();
