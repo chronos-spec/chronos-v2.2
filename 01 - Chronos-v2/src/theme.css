@@ -132,24 +132,3 @@
 :root {
   --vue3d-fond: #E9E4D8;
 }
-
-/* Téléphone : la page elle-même est le chemin, une carte en papier clair (façon carnet de voyage).
-   Les couleurs « du ciel » deviennent celles du papier ; les textes passent en encre foncée. */
-@media (max-width: 699px) {
-  :root {
-    --ciel-haut: #FFFDF7;
-    --ciel-milieu: #FFFDF7;
-    --ciel-bas: #F6EFDF;
-    --verre: rgba(255, 253, 247, 0.86);
-    --entete-fond: rgba(255, 253, 247, 0.9);
-    --fond-etiquette: rgba(255, 253, 247, 0.92);
-    --verre-bord: rgba(43, 36, 32, 0.12);
-    --ombre-profonde: rgba(60, 40, 20, 0.18);
-    --texte: #2B2420;
-    --texte-doux: #5E5248;
-    --focus: #2B2420;
-    --etoile: #FFFDF7;
-  }
-  /* Sur le papier, chaque étage prend sa couleur foncée (contraste AA). */
-  [data-etage], :root { --etage: var(--etage-fonce); }
-}
