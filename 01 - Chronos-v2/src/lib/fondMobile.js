@@ -1,0 +1,63 @@
+// Téléphone : deux effets de défilement, branchés une seule fois au démarrage.
+// 1. Le fond de la page prend la couleur de l'étage à l'écran (body[data-fond]).
+// 2. Pendant un défilement rapide, la page se dézoome légèrement (75 %) pour voir
+//    plus loin et repérer l'étape voulue ; elle revient à 100 % dès qu'on ralentit.
+
+const ECHELLE_DEZOOM = 0.75;
+const VITESSE_DEZOOM = 18; // px par image au-delà desquels on dézoome
+const ATTENTE_RETOUR = 220; // ms sans défilement rapide avant de revenir à 100 %
+
+export function brancherFondMobile() {
+  const mobile = window.matchMedia('(max-width: 699px)');
+  const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
+  const contenu = document.getElementById('contenu');
+  let precedent = window.scrollY;
+  let image = 0;
+  let minuterie = 0;
+  let dezoome = false;
+
+  const etageCourant = () => {
+    const milieu = window.innerHeight * 0.4;
+    for (const s of document.querySelectorAll('section.etage[data-etage]')) {
+      const r = s.getBoundingClientRect();
+      if (r.top <= milieu && r.bottom > milieu) return s.dataset.etage;
+    }
+    return null;
+  };
+
+  const tour = () => {
+    image = 0;
+    if (!mobile.matches) {
+      delete document.body.dataset.etage;
+      contenu?.classList.remove('contenu--dezoom');
+      return;
+    }
+    const id = etageCourant();
+    if (id) document.body.dataset.etage = id;
+    else delete document.body.dataset.etage;
+
+    const vitesse = Math.abs(window.scrollY - precedent);
+    precedent = window.scrollY;
+    if (contenu && !calme.matches) {
+      // Le zoom se fait autour du milieu de l'écran : ce qu'on regarde reste en place.
+      contenu.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
+      if (vitesse > VITESSE_DEZOOM && !dezoome) {
+        dezoome = true;
+        contenu.classList.add('contenu--dezoom');
+      }
+      if (dezoome) {
+        clearTimeout(minuterie);
+        minuterie = setTimeout(() => {
+          dezoome = false;
+          contenu.classList.remove('contenu--dezoom');
+        }, ATTENTE_RETOUR);
+      }
+    }
+  };
+  const demander = () => { if (!image) image = requestAnimationFrame(tour); };
+  window.addEventListener('scroll', demander, { passive: true });
+  window.addEventListener('resize', demander);
+  demander();
+}
+
+export { ECHELLE_DEZOOM };
