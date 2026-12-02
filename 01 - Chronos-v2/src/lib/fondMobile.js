@@ -10,7 +10,6 @@ const ATTENTE_RETOUR = 220; // ms sans défilement rapide avant de revenir à 10
 export function brancherFondMobile() {
   const mobile = window.matchMedia('(max-width: 699px)');
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-  const contenu = document.getElementById('contenu');
   let precedent = window.scrollY;
   let image = 0;
   let minuterie = 0;
@@ -27,6 +26,8 @@ export function brancherFondMobile() {
 
   const tour = () => {
     image = 0;
+    // On cherche le contenu à chaque fois : il peut apparaître après le démarrage.
+    const contenu = document.getElementById('contenu');
     if (!mobile.matches) {
       delete document.body.dataset.etage;
       contenu?.classList.remove('contenu--dezoom');
@@ -49,7 +50,7 @@ export function brancherFondMobile() {
         clearTimeout(minuterie);
         minuterie = setTimeout(() => {
           dezoome = false;
-          contenu.classList.remove('contenu--dezoom');
+          document.getElementById('contenu')?.classList.remove('contenu--dezoom');
         }, ATTENTE_RETOUR);
       }
     }
