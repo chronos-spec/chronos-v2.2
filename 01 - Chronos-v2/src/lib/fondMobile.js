@@ -4,13 +4,16 @@
 //    plus loin et repérer l'étape voulue ; elle revient à 100 % dès qu'on ralentit.
 
 const ECHELLE_DEZOOM = 0.25;
-const VITESSE_DEZOOM = 18; // px par image au-delà desquels on dézoome
+const VITESSE_DEZOOM = 0.6; // px par milliseconde au-delà desquels on dézoome (≈ 600 px/s)
 const ATTENTE_RETOUR = 220; // ms sans défilement rapide avant de revenir à 100 %
 
 export function brancherFondMobile() {
   const mobile = window.matchMedia('(max-width: 699px)');
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
-  let precedent = window.scrollY;
+  // La position de défilement, quel que soit l'élément qui défile (iPhone : parfois le body).
+  const hauteurDefilee = () => Math.max(window.scrollY, document.scrollingElement?.scrollTop || 0, document.body.scrollTop || 0);
+  let precedent = hauteurDefilee();
+  let instant = performance.now();
   let image = 0;
   let minuterie = 0;
   let dezoome = false;
@@ -37,11 +40,14 @@ export function brancherFondMobile() {
     if (id) document.body.dataset.etage = id;
     else delete document.body.dataset.etage;
 
-    const vitesse = Math.abs(window.scrollY - precedent);
-    precedent = window.scrollY;
+    const y = hauteurDefilee();
+    const maintenant = performance.now();
+    const vitesse = Math.abs(y - precedent) / Math.max(1, maintenant - instant);
+    precedent = y;
+    instant = maintenant;
     if (contenu && !calme.matches) {
       // Le zoom se fait autour du milieu de l'écran : ce qu'on regarde reste en place.
-      contenu.style.transformOrigin = `50% ${window.scrollY + window.innerHeight / 2}px`;
+      contenu.style.transformOrigin = `50% ${y + window.innerHeight / 2}px`;
       if (vitesse > VITESSE_DEZOOM && !dezoome) {
         dezoome = true;
         contenu.classList.add('contenu--dezoom');
@@ -56,7 +62,9 @@ export function brancherFondMobile() {
     }
   };
   const demander = () => { if (!image) image = requestAnimationFrame(tour); };
-  window.addEventListener('scroll', demander, { passive: true });
+  // « capture » : on entend aussi le défilement du body ou d'un autre conteneur.
+  document.addEventListener('scroll', demander, { passive: true, capture: true });
+  window.addEventListener('touchmove', demander, { passive: true });
   window.addEventListener('resize', demander);
   demander();
 }
