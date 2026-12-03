@@ -3148,3 +3148,80 @@ body::before {
 @media (max-width: 699px) and (prefers-reduced-motion: reduce) {
   #contenu { transition: none; }
 }
+
+/* ---------- Ordinateur : le chemin du temps (accueil) ---------- */
+.chemin-t { position: relative; }
+.chemin-t__scene { position: sticky; top: 64px; height: calc(100vh / var(--zp, 1) - 64px); overflow: hidden; } /* sous l'en-tête */
+.chemin-t__toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: pointer; }
+html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne défile pas */
+.chemin-t__intro {
+  position: absolute; inset: 0; z-index: 2;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; text-align: center; padding: 24px;
+}
+.chemin-t__sur { margin: 0; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
+.chemin-t__titre { margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: clamp(40px, 6vw, 68px); line-height: 1.05; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); }
+.chemin-t__enfants { width: clamp(170px, 20vw, 240px); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25)); }
+.chemin-t__go, .chemin-t__continuer {
+  min-height: 52px; padding: 0 28px; border: 0; border-radius: 26px; cursor: pointer;
+  font: 700 17px Inter, system-ui, sans-serif; box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+}
+.chemin-t__go { background: var(--carte); color: var(--carte-texte); }
+.chemin-t__continuer { position: absolute; z-index: 3; left: 50%; bottom: calc(5vh + 160px); transform: translateX(-50%); background: var(--carte-texte); color: var(--carte); }
+.chemin-t__go:focus-visible, .chemin-t__continuer:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.chemin-t__compteur {
+  position: absolute; z-index: 3; top: 24px; left: 50%; transform: translateX(-50%);
+  width: min(92vw, 560px); padding: 10px 24px 12px; border-radius: 20px; text-align: center;
+}
+.chemin-t__compteur p { margin: 0; }
+.chemin-t__etage { font-size: 14px; font-weight: 600; color: var(--etage-fonce); }
+.chemin-t__an { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; color: var(--texte); }
+.chemin-t__cosmique { font-size: 15px; color: var(--texte-doux); }
+.chemin-t__cosmique b { color: var(--etage-fonce); }
+.chemin-t__etages {
+  position: absolute; z-index: 3; left: 16px; top: 50%; transform: translateY(-50%);
+  display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border-radius: 20px;
+}
+.chemin-t__etages button {
+  display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 12px;
+  background: none; color: var(--texte-doux); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; text-align: left;
+}
+.chemin-t__etages i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--etage-fonce); flex: none; }
+.chemin-t__etages button[aria-current='true'] { background: var(--carte-haut); color: var(--texte); }
+.chemin-t__etages button[aria-current='true'] i { background: var(--etage-fonce); box-shadow: 0 0 0 4px rgba(var(--etage-rgb), 0.3); }
+.chemin-t__aide { position: absolute; z-index: 2; left: 0; right: 0; bottom: 16px; margin: 0; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
+.chemin-t__vaisseau {
+  position: absolute; z-index: 2; left: 50%; bottom: 5vh; width: clamp(130px, 12vw, 170px);
+  transform: translate(-50%, 70vh); transition: transform 1s cubic-bezier(0.2, 0.8, 0.2, 1);
+  filter: drop-shadow(0 12px 14px rgba(0, 0, 0, 0.25)); pointer-events: none;
+}
+.chemin-t__vaisseau--vole { transform: translate(-50%, 0); }
+.chemin-t__vaisseau .flamme, .vaisseau-m .flamme { opacity: 0; transform-box: fill-box; transform-origin: 50% 0; transition: opacity 0.2s; }
+.chemin-t__vaisseau--avance .flamme, .vaisseau-m--avance .flamme { opacity: 1; animation: flamme-vaisseau 0.18s ease-in-out infinite alternate; }
+@keyframes flamme-vaisseau { to { transform: scaleY(1.25); } }
+.chemin-t__postale {
+  position: absolute; z-index: 4; right: 24px; top: 50%; transform: translateY(-50%) rotate(-1.5deg);
+  width: 320px; overflow: hidden; border-radius: 22px; background: var(--carte); color: var(--carte-texte);
+  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.3);
+}
+.chemin-t__img { position: relative; aspect-ratio: 4 / 3; background: linear-gradient(160deg, rgba(var(--etage-rgb), 0.6), var(--etage-pale)); }
+.chemin-t__img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.chemin-t__img span { position: absolute; left: 12px; bottom: 10px; padding: 2px 10px; border-radius: 10px; background: rgba(255, 255, 255, 0.92); font: 700 14px 'JetBrains Mono', monospace; color: var(--etage-fonce); }
+.chemin-t__corps { position: relative; padding: 14px 20px 18px; }
+.chemin-t__corps h2 { margin: 0 0 6px; font-family: Fraunces, Georgia, serif; font-size: 25px; line-height: 1.1; }
+.chemin-t__corps p { margin: 0 0 12px; font-size: 16px; color: var(--carte-texte-doux); }
+.chemin-t__et { font-size: 13px !important; font-weight: 600; color: var(--etage-fonce) !important; margin-bottom: 2px !important; }
+.chemin-t__lien { display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 22px; background: var(--carte-texte); color: var(--carte); font-weight: 600; text-decoration: none; }
+.chemin-t__fermer { position: absolute; top: -40px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(255, 255, 255, 0.92); color: var(--carte-texte); font-size: 18px; cursor: pointer; }
+@media (prefers-reduced-motion: reduce) {
+  .chemin-t__vaisseau { transition: none; }
+  .chemin-t__vaisseau--avance .flamme, .vaisseau-m--avance .flamme { animation: none; }
+}
+
+/* ---------- Téléphone : le vaisseau descend la ligne du temps ---------- */
+.vaisseau-m {
+  position: fixed; z-index: 7; left: 4px; top: 50%; width: 64px;
+  transform: translateY(-50%) scale(0.6); opacity: 0; pointer-events: none;
+  transition: opacity 0.3s ease, transform 0.3s ease;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
+}
+.vaisseau-m--vu { opacity: 1; transform: translateY(-50%) scale(1); }
