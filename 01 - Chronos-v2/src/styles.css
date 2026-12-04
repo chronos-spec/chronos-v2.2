@@ -3260,3 +3260,30 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .recherche-espece__nom { font-weight: 600; font-size: 18px; }
 .recherche-espece__type { font-size: 14px; color: var(--carte-texte-doux); white-space: nowrap; }
 .recherche-espece__vide { padding: 12px 16px; color: var(--carte-texte-doux); }
+
+/* Chemin du temps : boutons à l'arrêt et frise verticale « vue de côté » */
+.chemin-t__boutons { position: absolute; z-index: 4; left: 50%; bottom: calc(5vh + 160px); transform: translateX(-50%); display: flex; gap: 12px; }
+.chemin-t__boutons .chemin-t__continuer { position: static; transform: none; }
+.chemin-t__frise-bouton { min-height: 52px; padding: 0 24px; border-radius: 26px; border: 2px solid #fff; background: rgba(0, 0, 0, 0.35); color: #fff; font: 700 17px Inter, system-ui, sans-serif; cursor: pointer; }
+.chemin-t__frise-bouton:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.chemin-t__frise {
+  position: absolute; z-index: 3; top: 24px; bottom: 24px; right: 80px; width: min(420px, 34vw); /* laisse la règle de l’année cosmique visible */ overflow-y: auto;
+  padding: 20px 20px 20px 24px; border-radius: 24px; background: var(--verre); border: 1px solid var(--verre-bord);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); animation: frise-entre 0.35s ease-out both;
+}
+@keyframes frise-entre { from { opacity: 0; transform: translateX(24px); } }
+.chemin-t__frise-titre { margin: 0 0 12px; font-family: Fraunces, Georgia, serif; font-size: 28px; color: var(--etage); }
+.chemin-t__frise-liste { position: relative; margin: 0; padding: 0 0 0 28px; list-style: none; display: grid; gap: 4px; }
+.chemin-t__frise-liste::before { content: ''; position: absolute; left: 8px; top: 8px; bottom: 8px; width: 2px; background: var(--etage); }
+.chemin-t__frise-liste button {
+  position: relative; display: grid; gap: 2px; width: 100%; min-height: 48px; padding: 8px 12px; border: 0; border-radius: 12px;
+  background: none; color: var(--texte); text-align: left; cursor: pointer;
+}
+.chemin-t__frise-liste button::before { content: ''; position: absolute; left: -26px; top: 16px; width: 12px; height: 12px; border-radius: 50%; background: var(--fond-1, #000); border: 3px solid var(--etage); }
+.chemin-t__frise-liste button:hover, .chemin-t__frise-liste button[aria-pressed='true'] { background: rgba(var(--etage-rgb), 0.18); }
+.chemin-t__frise-liste button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chemin-t__frise-date { font-family: 'JetBrains Mono', monospace; font-size: 14px; color: var(--etage); }
+.chemin-t__frise-nom { font-weight: 600; font-size: 17px; }
+/* La carte postale passe à gauche quand la frise est ouverte à droite */
+.chemin-t__frise ~ .chemin-t__postale, .chemin-t__scene:has(.chemin-t__frise) .chemin-t__postale { right: auto; left: 160px; }
+@media (prefers-reduced-motion: reduce) { .chemin-t__frise { animation: none; } }

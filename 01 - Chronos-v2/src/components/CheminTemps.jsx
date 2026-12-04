@@ -5,6 +5,7 @@ import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import { lienPeriode } from '../lib/route.js';
+import { PERSONNAGES } from '../data/personnagesChemin.js';
 
 // « Le chemin du temps » (ordinateur, page d'accueil).
 // Louis et sa petite sœur Jeanne (comme Louis Pasteur et Jeanne d'Arc) nous attendent ; « Commencer le voyage » les fait monter dans un
@@ -80,6 +81,8 @@ export default function CheminTemps() {
   const toile = useRef(null);
   const [parti, setParti] = useState(false);
   const [distendu, setDistendu] = useState(false);
+  const [etageDistendu, setEtageDistendu] = useState(null); // l'étage dont on voit tous les événements
+  const [frise, setFrise] = useState(false); // vue « frise verticale de côté »
   const [choix, setChoix] = useState(null); // index de l'étape dont la carte postale est ouverte
   const [etageVu, setEtageVu] = useState(0);
   const [image, setImage] = useState(null); // image de la carte postale
@@ -114,16 +117,36 @@ export default function CheminTemps() {
     };
     const vives = ETAGES.map((e) => couleur(e.id, '--etage-fonce'));
     // Une image par étage en arrière-plan (celle de son premier grand événement), en transparence
-    const fonds = ETAGES.map(() => null);
+    // Deux vraies images par étage, en fond, de part et d'autre du chemin (premier et dernier grand événement)
+    const fonds = ETAGES.map(() => [null, null]);
     ETAGES.forEach((e, k) => {
-      const premiere = etapes.find((x) => x.k === k);
-      if (!premiere) return;
-      imageDe(WIKI_EVENEMENTS[premiere.carte.id], 800).then((r) => {
-        if (!r) return;
-        const img = new Image();
-        img.onload = () => { fonds[k] = img; };
-        img.src = r.src;
+      const siens = etapes.filter((x) => x.k === k);
+      [siens[0], siens[siens.length - 1]].forEach((x, cote) => {
+        if (!x || !WIKI_EVENEMENTS[x.carte.id]) return;
+        imageDe(WIKI_EVENEMENTS[x.carte.id], 1280).then((r) => {
+          if (!r) return;
+          const img = new Image();
+          img.onload = () => { fonds[k][cote] = img; };
+          img.src = r.src;
+        });
       });
+    });
+    // Les personnages et objets dessinés, placés sur le chemin selon leur date
+    const zDeAns = (ans) => {
+      for (let i = 0; i < n - 1; i++) {
+        const a = etapes[i].carte.ans; const b = etapes[i + 1].carte.ans;
+        if (ans <= a && ans >= b) {
+          const la = Math.log10(a + 1); const lb = Math.log10(b + 1);
+          const t = la === lb ? 0 : (la - Math.log10(ans + 1)) / (la - lb);
+          return etapeZ(i + t);
+        }
+      }
+      return ans > etapes[0].carte.ans ? etapeZ(-0.5) : etapeZ(n - 1);
+    };
+    const figures = PERSONNAGES.map((f) => {
+      const img = new Image();
+      img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.svg)}`;
+      return { ...f, z: zDeAns(f.ans) + 180, img };
     });
 
     let W = 0; let H = 0;
@@ -162,16 +185,24 @@ export default function CheminTemps() {
     cv.addEventListener('click', surClic);
     const bloquer = (b) => document.documentElement.classList.toggle('chemin-arret', b);
 
-    const decorImage = (k, a, hor) => {
-      const img = fonds[k];
-      if (!img || a <= 0) return;
-      const R = Math.min(W, H) * 0.3; const cx = W * 0.72; const cy = hor * 0.55;
-      ctx.save();
-      ctx.globalAlpha = a * 0.22;
-      ctx.beginPath(); ctx.arc(cx, cy, R, 0, Math.PI * 2); ctx.clip();
-      const s = Math.max((2 * R) / img.width, (2 * R) / img.height);
-      ctx.drawImage(img, cx - (img.width * s) / 2, cy - (img.height * s) / 2, img.width * s, img.height * s);
-      ctx.restore();
+    // Les images de fond : une à gauche, une à droite ; elles s'effacent vers le chemin, au centre.
+    const decorImage = (k, a, bas) => {
+      if (a <= 0) return;
+      [0, 1].forEach((cote) => {
+        const img = fonds[k][cote];
+        if (!img) return;
+        const x0 = cote === 0 ? 0 : W * 0.56; const w = W * 0.44;
+        ctx.save();
+        ctx.globalAlpha = a * 0.62;
+        ctx.beginPath(); ctx.rect(x0, 0, w, H); ctx.clip();
+        const s = Math.max(w / img.width, H / img.height);
+        ctx.drawImage(img, x0 + (w - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
+        ctx.restore();
+        // fondu vers le centre (le chemin reste net et lisible)
+        const g = ctx.createLinearGradient(cote === 0 ? x0 + w : x0, 0, cote === 0 ? x0 + w * 0.45 : x0 + w * 0.55, 0);
+        g.addColorStop(0, bas); g.addColorStop(1, 'rgba(0,0,0,0)');
+        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x0, 0, w, H); ctx.restore();
+      });
     };
 
     const dessiner = () => {
@@ -182,7 +213,7 @@ export default function CheminTemps() {
       const ici = etapes[Math.round(Math.max(0, Math.min(n - 1, (camZ + 60) / ESP)))].k;
       const visible = el.getBoundingClientRect().top < window.innerHeight * 0.5 && el.getBoundingClientRect().bottom > window.innerHeight * 0.5;
       if (c.parti && aBouge && visible && etalBut === 0 && ici !== dejaVu && performance.now() - dernierDefil > ATTENTE_ARRET) {
-        etalBut = 1; etageEtale = ici; dejaVu = ici; bloquer(true); setDistendu(true);
+        etalBut = 1; etageEtale = ici; dejaVu = ici; bloquer(true); setDistendu(true); setEtageDistendu(ici);
       }
       if (etalBut === 0 && etal < 0.02) setDistendu(false);
       etal += calme ? etalBut - etal : (etalBut - etal) * 0.08;
@@ -201,7 +232,7 @@ export default function CheminTemps() {
       let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, haut); g.addColorStop(1, bas); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor + 1);
       g = ctx.createLinearGradient(0, hor, 0, H); g.addColorStop(0, bas); g.addColorStop(0.15, sol); g.addColorStop(1, haut); ctx.fillStyle = g; ctx.fillRect(0, hor, W, H - hor);
       const k0 = etapes[i0].k; const k1 = etapes[i1].k;
-      if (k0 === k1) decorImage(k0, 1, hor); else { decorImage(k0, 1 - t, hor); decorImage(k1, t, hor); }
+      if (k0 === k1) decorImage(k0, 1, bas); else { decorImage(k0, 1 - t, bas); decorImage(k1, t, bas); }
       g = ctx.createRadialGradient(W / 2, hor, 0, W / 2, hor, W * 0.6); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
 
       // Le chemin de terre, avec ses cailloux et ses herbes
@@ -222,6 +253,20 @@ export default function CheminTemps() {
           ctx.fillStyle = `rgba(255,255,255,${0.5 - 0.4 * loin})`;
           ctx.beginPath(); ctx.ellipse(cote.x + (m % 4 === 0 ? -r * 2 : r * 2), cote.y, r * 1.4, r * 0.8, 0, 0, 7); ctx.fill();
         }
+      }
+
+      // Les personnages et objets au bord du chemin (ils s'effacent quand le chemin se distend)
+      for (let q = figures.length - 1; q >= 0; q--) {
+        const f = figures[q];
+        const dz = f.z - camZ;
+        if (dz < 80 || dz > 4200 || !f.img.complete) continue;
+        const p = proj(cheminX(f.z) + f.cote * (LARG + 70 + 45 * f.h), f.z);
+        if (!p) continue;
+        const h = 95 * f.h * p.s;
+        if (h < 6) continue;
+        ctx.globalAlpha = (1 - etal) * Math.min(1, (4200 - dz) / 800) * Math.min(1, (dz - 80) / 120);
+        ctx.drawImage(f.img, p.x - h / 2, p.y - h, h, h);
+        ctx.globalAlpha = 1;
       }
 
       // Les étapes (en mode distendu : toutes celles de l'étage, réparties sur le chemin)
@@ -320,9 +365,29 @@ export default function CheminTemps() {
               ))}
             </nav>
             {distendu && (
-              <button type="button" className="chemin-t__continuer" onClick={() => { commande.current.continuer = true; setDistendu(false); setChoix(null); }}>
-                Continuer le voyage ▸
-              </button>
+              <div className="chemin-t__boutons">
+                <button type="button" className="chemin-t__continuer" onClick={() => { commande.current.continuer = true; setDistendu(false); setFrise(false); setChoix(null); }}>
+                  Reprendre l’exploration ▸
+                </button>
+                <button type="button" className="chemin-t__frise-bouton" aria-pressed={frise} onClick={() => setFrise((f) => !f)}>
+                  {frise ? 'Revoir le chemin' : 'Voir en frise'}
+                </button>
+              </div>
+            )}
+            {distendu && frise && etageDistendu !== null && (
+              <aside className="chemin-t__frise" data-etage={ETAGES[etageDistendu].id} aria-label={`Frise de l’étage ${ETAGES[etageDistendu].nom}`}>
+                <h2 className="chemin-t__frise-titre">{ETAGES[etageDistendu].nom}</h2>
+                <ol className="chemin-t__frise-liste">
+                  {etapes.map((e, i) => (e.k === etageDistendu ? (
+                    <li key={e.carte.id}>
+                      <button type="button" aria-pressed={choix === i} onClick={() => setChoix(i)}>
+                        <span className="chemin-t__frise-date">{e.carte.dateCourte}</span>
+                        <span className="chemin-t__frise-nom">{e.carte.titre}</span>
+                      </button>
+                    </li>
+                  ) : null))}
+                </ol>
+              </aside>
             )}
             {!distendu && <p className="chemin-t__aide">Faites défiler pour voyager · arrêtez-vous pour voir tout un étage · touchez une étape</p>}
           </>
