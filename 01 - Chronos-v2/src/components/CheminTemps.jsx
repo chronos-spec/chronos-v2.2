@@ -342,7 +342,7 @@ export default function CheminTemps() {
   return (
     <section ref={bloc} className="chemin-t" style={{ height: (n - 1) * pxEtape + hEcran }} aria-label="Le chemin du temps">
       <div className="chemin-t__scene" data-etage={ETAGES[etageVu].id}>
-        <canvas ref={toile} className="chemin-t__toile" aria-hidden="true" />
+        <canvas ref={toile} className={`chemin-t__toile${distendu && frise ? ' chemin-t__toile--tourne' : ''}`} aria-hidden="true" />
 
         {!parti && (
           <div className="chemin-t__intro">
@@ -379,19 +379,20 @@ export default function CheminTemps() {
               </div>
             )}
             {distendu && frise && etageDistendu !== null && (
-              <aside className="chemin-t__frise" data-etage={ETAGES[etageDistendu].id} aria-label={`Frise de l’étage ${ETAGES[etageDistendu].nom}`}>
+              // Le chemin « se tourne » (voir la classe sur le canvas) et devient une frise horizontale.
+              <div className="chemin-t__frise-h" data-etage={ETAGES[etageDistendu].id} role="region" aria-label={`Frise de l’étage ${ETAGES[etageDistendu].nom}`}>
                 <h2 className="chemin-t__frise-titre">{ETAGES[etageDistendu].nom}</h2>
-                <ol className="chemin-t__frise-liste">
+                <ol className="chemin-t__frise-ligne">
                   {etapes.map((e, i) => (e.k === etageDistendu ? (
                     <li key={e.carte.id}>
                       <button type="button" aria-pressed={choix === i} onClick={() => setChoix(i)}>
-                        <span className="chemin-t__frise-date">{e.carte.dateCourte}</span>
                         <span className="chemin-t__frise-nom">{e.carte.titre}</span>
+                        <span className="chemin-t__frise-date">{e.carte.dateCourte}</span>
                       </button>
                     </li>
                   ) : null))}
                 </ol>
-              </aside>
+              </div>
             )}
             {!distendu && <p className="chemin-t__aide">Faites défiler pour voyager · arrêtez-vous pour voir tout un étage · touchez une étape</p>}
           </>

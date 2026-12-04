@@ -3302,3 +3302,32 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 }
 .recit-defil__num { display: block; margin-bottom: 4px; font: 500 14px 'JetBrains Mono', monospace; color: rgba(255, 255, 255, 0.7); }
 .recit-video__titre-lecteur { margin: 0 0 16px; text-align: center; font: 600 28px Fraunces, Georgia, serif; }
+
+/* « Voir en frise » : le chemin pivote d'un quart de tour et s'efface, la frise horizontale se déroule. */
+.chemin-t__toile { transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.8s ease, filter 0.8s ease; transform-origin: 50% 60%; }
+.chemin-t__toile--tourne { transform: rotate(-90deg) scale(0.45); opacity: 0.08; filter: blur(3px); }
+.chemin-t__frise-h {
+  position: absolute; z-index: 3; left: 132px; right: 80px; top: 50%; transform: translateY(-50%);
+  padding: 20px 24px 8px; border-radius: 24px; background: var(--verre); border: 1px solid var(--verre-bord);
+  backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  animation: frise-h-entre 0.8s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes frise-h-entre { from { opacity: 0; clip-path: inset(0 50% 0 50% round 24px); } to { opacity: 1; clip-path: inset(0 0 0 0 round 24px); } }
+.chemin-t__frise-ligne {
+  position: relative; display: flex; gap: 8px; margin: 8px 0 0; padding: 96px 4px 96px; list-style: none;
+  overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: thin;
+}
+.chemin-t__frise-ligne::before { content: ''; position: absolute; left: 0; right: 0; top: 50%; height: 3px; border-radius: 2px; background: var(--etage); }
+.chemin-t__frise-ligne li { position: relative; flex: 0 0 150px; scroll-snap-align: start; }
+.chemin-t__frise-ligne button {
+  position: absolute; left: 0; right: 0; display: grid; gap: 2px; min-height: 44px; padding: 6px 8px; border: 0; border-radius: 12px;
+  background: none; color: var(--texte); text-align: center; cursor: pointer;
+}
+.chemin-t__frise-ligne li:nth-child(odd) button { bottom: 12px; }
+.chemin-t__frise-ligne li:nth-child(even) button { top: 12px; }
+.chemin-t__frise-ligne li { height: 0; }
+.chemin-t__frise-ligne li::after { content: ''; position: absolute; left: 50%; top: -8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--fond-1, #000); border: 3px solid var(--etage); }
+.chemin-t__frise-ligne button:hover, .chemin-t__frise-ligne button[aria-pressed='true'] { background: rgba(var(--etage-rgb), 0.18); }
+.chemin-t__frise-ligne button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.chemin-t__scene:has(.chemin-t__frise-h) .chemin-t__postale { top: auto; bottom: 24px; transform: rotate(-1.5deg); }
+@media (prefers-reduced-motion: reduce) { .chemin-t__toile { transition: none; } .chemin-t__frise-h { animation: none; } }
