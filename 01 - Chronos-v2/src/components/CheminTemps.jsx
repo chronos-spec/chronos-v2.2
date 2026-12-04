@@ -7,7 +7,7 @@ import { dateCosmique } from '../lib/calendrier.js';
 import { lienPeriode } from '../lib/route.js';
 
 // « Le chemin du temps » (ordinateur, page d'accueil).
-// Un frère et sa petite sœur nous attendent ; « Commencer le voyage » les fait monter dans un
+// Louis et sa petite sœur Jeanne (comme Louis Pasteur et Jeanne d'Arc) nous attendent ; « Commencer le voyage » les fait monter dans un
 // vaisseau qui avance sur un chemin en perspective quand on fait défiler la page.
 // Le paysage prend la couleur de chaque étage, avec une image de l'étage en transparence.
 // Quand on s'arrête dans un étage, le chemin se distend pour montrer tous ses grands événements ;
@@ -34,7 +34,7 @@ const AMBIANCE = {
 
 const ENFANTS = `<ellipse cx="70" cy="155" rx="56" ry="5" fill="rgba(0,0,0,.18)"/><g><rect x="34" y="104" width="10" height="44" rx="5" fill="#2F3A56"/><rect x="48" y="104" width="10" height="44" rx="5" fill="#2F3A56"/><rect x="31" y="144" width="15" height="8" rx="4" fill="#3B2A1E"/><rect x="46" y="144" width="15" height="8" rx="4" fill="#3B2A1E"/><path d="M26 64q20-8 40 0l3 44H23z" fill="#E07A3F"/><rect x="18" y="66" width="10" height="36" rx="5" fill="#E07A3F" transform="rotate(10 23 66)"/><path d="M64 68q12 12 20 26" stroke="#E07A3F" stroke-width="10" stroke-linecap="round" fill="none"/><circle cx="46" cy="44" r="17" fill="#F2C9A0"/><path d="M29 42q2-20 17-20t17 20q-6-9-17-9t-17 9z" fill="#4A2E1C"/><circle cx="40" cy="46" r="2.2" fill="#2B2420"/><circle cx="52" cy="46" r="2.2" fill="#2B2420"/><path d="M40 53q6 5 12 0" stroke="#2B2420" stroke-width="2" fill="none" stroke-linecap="round"/></g><g><rect x="88" y="122" width="8" height="26" rx="4" fill="#F2C9A0"/><rect x="99" y="122" width="8" height="26" rx="4" fill="#F2C9A0"/><rect x="86" y="144" width="11" height="7" rx="3.5" fill="#B4542D"/><rect x="98" y="144" width="11" height="7" rx="3.5" fill="#B4542D"/><path d="M86 88q11-5 22 0l7 38H79z" fill="#E5645A"/><path d="M107 92q6 8 5 20" stroke="#E5645A" stroke-width="7" stroke-linecap="round" fill="none"/><circle cx="84" cy="96" r="4.5" fill="#F2C9A0"/><circle cx="97" cy="74" r="13" fill="#F2C9A0"/><path d="M84 73q1-16 13-16t13 16q-4-7-13-7t-13 7z" fill="#7A4A26"/><circle cx="83" cy="76" r="5" fill="#7A4A26"/><circle cx="111" cy="76" r="5" fill="#7A4A26"/><circle cx="93" cy="76" r="1.8" fill="#2B2420"/><circle cx="101" cy="76" r="1.8" fill="#2B2420"/><path d="M93 81q4 3.5 8 0" stroke="#2B2420" stroke-width="1.8" fill="none" stroke-linecap="round"/></g>`;
 
-export const VAISSEAU = `<g class="flamme"><path d="M66 104q14 40 28 0z" fill="#FFB347"/><path d="M72 104q8 24 16 0z" fill="#FFF1C4"/></g><ellipse cx="80" cy="84" rx="74" ry="22" fill="#D9DEE8"/><ellipse cx="80" cy="80" rx="74" ry="18" fill="#F4F6FA"/><circle cx="30" cy="84" r="4" fill="#4FA3F0"/><circle cx="80" cy="92" r="4" fill="#E5645A"/><circle cx="130" cy="84" r="4" fill="#5CC27A"/><path d="M38 76q42-70 84 0z" fill="rgba(190,225,255,.55)" stroke="#fff" stroke-width="3"/><circle cx="66" cy="56" r="11" fill="#F2C9A0"/><path d="M55 55q1-13 11-13t11 13q-4-6-11-6t-11 6z" fill="#4A2E1C"/><circle cx="94" cy="62" r="9" fill="#F2C9A0"/><path d="M85 62q1-11 9-11t9 11q-3-5-9-5t-9 5z" fill="#7A4A26"/><circle cx="84" cy="64" r="3.5" fill="#7A4A26"/><circle cx="104" cy="64" r="3.5" fill="#7A4A26"/>`;
+export const VAISSEAU = `<g class="flamme"><path d="M66 104q14 40 28 0z" fill="#FFB347"/><path d="M72 104q8 24 16 0z" fill="#FFF1C4"/></g><ellipse cx="80" cy="84" rx="74" ry="22" fill="#D9DEE8"/><ellipse cx="80" cy="80" rx="74" ry="18" fill="#F4F6FA"/><circle cx="30" cy="84" r="4" fill="#4FA3F0"/><circle cx="80" cy="92" r="4" fill="#E5645A"/><circle cx="130" cy="84" r="4" fill="#5CC27A"/><path d="M38 76q42-70 84 0z" fill="rgba(190,225,255,.55)" stroke="#fff" stroke-width="3"/><circle cx="66" cy="56" r="11" fill="#4A2E1C"/><path d="M56 60q10 6 20 0" stroke="#3A2214" stroke-width="2" fill="none"/><circle cx="55" cy="58" r="2.6" fill="#F2C9A0"/><circle cx="77" cy="58" r="2.6" fill="#F2C9A0"/><circle cx="94" cy="62" r="9" fill="#7A4A26"/><circle cx="84" cy="62" r="4" fill="#7A4A26"/><circle cx="104" cy="62" r="4" fill="#7A4A26"/><path d="M90 55q4-3 8 0" stroke="#5E3618" stroke-width="1.6" fill="none"/>`;
 
 const mix = (a, b, t) => {
   const p = (s) => [1, 3, 5].map((k) => parseInt(s.slice(k, k + 2), 16));
@@ -299,6 +299,7 @@ export default function CheminTemps() {
           <div className="chemin-t__intro">
             <p className="chemin-t__sur">Odyssea Temporis</p>
             <p className="chemin-t__titre">Une odyssée du temps</p>
+            <p className="chemin-t__presentation">Voici Louis et sa petite sœur Jeanne. Ils partent voyager dans le temps : venez avec eux !</p>
             <svg className="chemin-t__enfants" viewBox="0 0 140 160" aria-hidden="true" dangerouslySetInnerHTML={{ __html: ENFANTS }} />
             <button type="button" className="chemin-t__go" onClick={() => setParti(true)}>Commencer le voyage</button>
           </div>

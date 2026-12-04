@@ -7,7 +7,15 @@ const ECHELLE_DEZOOM = 0.75;
 const VITESSE_DEZOOM = 0.6; // px par milliseconde au-delà desquels on dézoome (≈ 600 px/s)
 const ATTENTE_RETOUR = 220; // ms sans défilement rapide avant de revenir à 100 %
 
+import { imageDe } from './images.js';
+
+// Images de fond par étage (Wikipédia) : la Terre qui se forme pour l'étage Terre.
+const IMAGES_FOND = { terre: 'Formation et évolution du Système solaire' };
+
 export function brancherFondMobile() {
+  Object.entries(IMAGES_FOND).forEach(([, titre]) => {
+    imageDe(titre, 1280).then((r) => { if (r) document.body.style.setProperty('--fond-image', `url("${r.src}")`); });
+  });
   const mobile = window.matchMedia('(max-width: 699px)');
   const calme = window.matchMedia('(prefers-reduced-motion: reduce)');
   // La position de défilement, quel que soit l'élément qui défile (iPhone : parfois le body).

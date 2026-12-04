@@ -3128,19 +3128,33 @@ a { color: inherit; }
 .explorer__liste .entete__essai { display: inline; }
 @media (prefers-reduced-motion: reduce) { .explorer__chevron { transition: none; } }
 
-/* ---------- Tout le site : fond clair par étage ; téléphone : dézoom en défilant vite ---------- */
-.ciel { display: none; }
-/* Le fond : papier teinté de la couleur de l'étage à l'écran (halo + dégradé). */
+/* ---------- Tout le site : une ambiance par étage ; téléphone : dézoom en défilant vite ---------- */
+/* Le ciel étoilé n'apparaît que dans l'Univers. */
+.ciel { opacity: 0; transition: opacity 0.8s ease; }
+body[data-etage='univers'] .ciel, body:not([data-etage]) .ciel { opacity: 1; }
+/* Le fond : dégradé foncé de l'étage, avec un halo de sa couleur, et parfois une image (Terre). */
 body::before {
   content: '';
   position: fixed;
   inset: 0;
-  z-index: -1;
+  z-index: -2;
   background:
-    radial-gradient(120% 60% at 90% 0%, rgba(var(--etage-rgb), 0.28), transparent 60%),
-    radial-gradient(90% 50% at 0% 100%, rgba(var(--etage-rgb), 0.18), transparent 70%),
-    linear-gradient(180deg, var(--ciel-haut), var(--etage-pale));
+    radial-gradient(120% 60% at 85% 0%, rgba(var(--etage-rgb), 0.22), transparent 60%),
+    linear-gradient(180deg, var(--fond-1), var(--fond-2));
+  transition: background 0.8s ease;
 }
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  background: var(--fond-image, none) center / cover no-repeat;
+  opacity: 0;
+  transition: opacity 0.8s ease;
+  pointer-events: none;
+}
+/* Terre : la planète qui se forme, en fond discret (assez sombre pour garder la frise lisible). */
+body[data-etage='terre']::after { opacity: 0.18; }
 @media (max-width: 699px) {
   #contenu { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
   #contenu.contenu--dezoom { transform: scale(0.75); } /* on réduit de 25 % */
@@ -3160,6 +3174,7 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 }
 .chemin-t__sur { margin: 0; font-weight: 600; color: rgba(255, 255, 255, 0.85); }
 .chemin-t__titre { margin: 0; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: clamp(40px, 6vw, 68px); line-height: 1.05; color: #fff; text-shadow: 0 4px 24px rgba(0, 0, 0, 0.3); }
+.chemin-t__presentation { margin: 0; max-width: 40ch; font-size: 19px; color: #fff; text-shadow: 0 2px 10px rgba(0, 0, 0, 0.4); }
 .chemin-t__enfants { width: clamp(170px, 20vw, 240px); filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.25)); }
 .chemin-t__go, .chemin-t__continuer {
   min-height: 52px; padding: 0 28px; border: 0; border-radius: 26px; cursor: pointer;
@@ -3173,10 +3188,10 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
   width: min(92vw, 560px); padding: 10px 24px 12px; border-radius: 20px; text-align: center;
 }
 .chemin-t__compteur p { margin: 0; }
-.chemin-t__etage { font-size: 14px; font-weight: 600; color: var(--etage-fonce); }
+.chemin-t__etage { font-size: 14px; font-weight: 600; color: var(--etage); }
 .chemin-t__an { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: clamp(26px, 3.2vw, 40px); line-height: 1.15; color: var(--texte); }
 .chemin-t__cosmique { font-size: 15px; color: var(--texte-doux); }
-.chemin-t__cosmique b { color: var(--etage-fonce); }
+.chemin-t__cosmique b { color: var(--etage); }
 .chemin-t__etages {
   position: absolute; z-index: 3; left: 16px; top: 50%; transform: translateY(-50%);
   display: flex; flex-direction: column; gap: 2px; padding: 10px 8px; border-radius: 20px;
@@ -3185,9 +3200,9 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
   display: flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 14px 0 10px; border: 0; border-radius: 12px;
   background: none; color: var(--texte-doux); font: 600 15px Inter, system-ui, sans-serif; cursor: pointer; text-align: left;
 }
-.chemin-t__etages i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--etage-fonce); flex: none; }
-.chemin-t__etages button[aria-current='true'] { background: var(--carte-haut); color: var(--texte); }
-.chemin-t__etages button[aria-current='true'] i { background: var(--etage-fonce); box-shadow: 0 0 0 4px rgba(var(--etage-rgb), 0.3); }
+.chemin-t__etages i { width: 12px; height: 12px; border-radius: 50%; border: 2px solid var(--etage); flex: none; }
+.chemin-t__etages button[aria-current='true'] { background: var(--carte-haut); color: var(--carte-texte); }
+.chemin-t__etages button[aria-current='true'] i { background: var(--etage); box-shadow: 0 0 0 4px rgba(var(--etage-rgb), 0.3); }
 .chemin-t__aide { position: absolute; z-index: 2; left: 0; right: 0; bottom: 16px; margin: 0; text-align: center; color: #fff; font-size: 14px; text-shadow: 0 1px 6px rgba(0, 0, 0, 0.4); }
 .chemin-t__vaisseau {
   position: absolute; z-index: 2; left: 50%; bottom: 5vh; width: clamp(130px, 12vw, 170px);
@@ -3225,3 +3240,23 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
   filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.25));
 }
 .vaisseau-m--vu { opacity: 1; transform: translateY(-50%) scale(1); }
+
+/* ---------- Page Vie : grande barre de recherche d'espèces ---------- */
+.recherche-espece { position: relative; max-width: 720px; margin: 8px 0 32px; }
+.recherche-espece__label { display: block; margin-bottom: 8px; font-family: Fraunces, Georgia, serif; font-weight: 700; font-size: 24px; color: var(--texte); }
+.recherche-espece__champ {
+  width: 100%; min-height: 60px; padding: 0 24px 0 56px; border-radius: 30px;
+  border: 2px solid rgba(var(--etage-rgb), 0.6); background: var(--verre) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23ffffff' stroke-width='2.2' stroke-linecap='round'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='m20 20-4-4'/%3E%3C/svg%3E") 20px center / 22px no-repeat;
+  color: var(--texte); font: 500 19px Inter, system-ui, sans-serif;
+}
+.recherche-espece__champ::placeholder { color: var(--texte-doux); }
+.recherche-espece__champ:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.recherche-espece__liste {
+  position: absolute; z-index: 20; left: 0; right: 0; top: calc(100% + 8px); margin: 0; padding: 8px; list-style: none;
+  border-radius: 20px; background: var(--carte); color: var(--carte-texte); box-shadow: 0 16px 40px var(--ombre-profonde);
+}
+.recherche-espece__item { display: flex; justify-content: space-between; gap: 16px; align-items: center; min-height: 48px; padding: 8px 16px; border-radius: 12px; cursor: pointer; }
+.recherche-espece__item[aria-selected='true'], .recherche-espece__item:hover { background: rgba(var(--etage-rgb), 0.18); }
+.recherche-espece__nom { font-weight: 600; font-size: 18px; }
+.recherche-espece__type { font-size: 14px; color: var(--carte-texte-doux); white-space: nowrap; }
+.recherche-espece__vide { padding: 12px 16px; color: var(--carte-texte-doux); }
