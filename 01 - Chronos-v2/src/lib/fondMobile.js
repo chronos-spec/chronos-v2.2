@@ -43,8 +43,8 @@ export function brancherFondMobile() {
     const id = etageCourant();
     if (id) document.body.dataset.etage = id;
     else delete document.body.dataset.etage;
-    // Le dézoom : téléphone seulement.
-    if (!mobile.matches) {
+    // Le dézoom : téléphone seulement, et jamais sur la page Récit (la vidéo doit remplir l'écran).
+    if (!mobile.matches || document.querySelector('.recit-defil')) {
       contenu?.classList.remove('contenu--dezoom');
       return;
     }
