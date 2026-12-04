@@ -64,21 +64,25 @@ function resumeDe(carte) {
 }
 
 export default function CheminTemps() {
+  // « Version longue » : tous les événements de la frise, plus espacés.
+  const [longue, setLongue] = useState(false);
   // Les étapes : les grands événements (« principaux ») de chaque étage, du plus ancien au plus récent.
   const etapes = useMemo(() => {
     const liste = [];
     ETAGES.forEach((etage, k) => {
       // Histoire : tout le fil des grandes périodes (Antiquité → 1945), pas seulement les grands événements.
       const cats = etage.id === 'histoire' ? etage.categories.filter((c) => c.theme === 'periodes') : etage.categories;
-      const ids = cats.flatMap((c) => c.evenements).filter((id) => (PAR_ID[id]?.principal || etage.id === 'aujourdhui' || etage.id === 'histoire') && PAR_ID[id]?.ans != null);
+      const ids = cats.flatMap((c) => c.evenements).filter((id) => (longue || PAR_ID[id]?.principal || etage.id === 'aujourdhui' || etage.id === 'histoire') && PAR_ID[id]?.ans != null);
       // Aujourd'hui n'a pas d'événements « principaux » : on prend ses événements datés.
       let cartes = ids.map((id) => PAR_ID[id]).sort((a, b) => b.ans - a.ans);
       // Aujourd'hui en compte plus de 50 : on en garde 8, bien répartis.
-      if (etage.id === 'aujourdhui' && cartes.length > 8) cartes = cartes.filter((c, j) => j % Math.ceil(cartes.length / 8) === 0);
+      if (!longue && etage.id === 'aujourdhui' && cartes.length > 8) cartes = cartes.filter((c, j) => j % Math.ceil(cartes.length / 8) === 0);
       cartes.forEach((carte) => liste.push({ carte, k, theme: themeDe(etage.id, carte) }));
     });
-    return liste;
-  }, []);
+    // Un même événement peut être rangé deux fois (thèmes d'Aujourd'hui) : on n'en garde qu'un.
+    const vus = new Set();
+    return liste.filter((e) => (vus.has(e.carte.id) ? false : vus.add(e.carte.id)));
+  }, [longue]);
 
   const bloc = useRef(null);
   const toile = useRef(null);
@@ -93,7 +97,7 @@ export default function CheminTemps() {
   const commande = useRef({ parti: false, continuer: false, choix: null });
   const n = etapes.length;
   const [hEcran, setHEcran] = useState(() => (typeof window !== 'undefined' ? window.innerHeight : 900));
-  const pxEtape = Math.max(260, hEcran * PX_ETAPE);
+  const pxEtape = Math.max(260, hEcran * PX_ETAPE * (longue ? 1.35 : 1)); // version longue : plus espacée
 
   useEffect(() => { commande.current.parti = parti; }, [parti]);
   useEffect(() => { commande.current.choix = choix; }, [choix]);
@@ -393,6 +397,9 @@ export default function CheminTemps() {
                   <i aria-hidden="true" />{e.nom}
                 </button>
               ))}
+              <button type="button" className="chemin-t__longue" aria-pressed={longue} onClick={() => { setChoix(null); setLongue((v) => !v); }}>
+                {longue ? 'Version courte' : 'Version longue'}
+              </button>
             </nav>
             {distendu && (
               <div className="chemin-t__boutons">

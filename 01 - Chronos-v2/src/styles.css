@@ -3335,3 +3335,7 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 /* La fiche s'ouvre du côté de l'événement, un peu vers le centre. */
 .chemin-t__postale--droite { right: 14vw; left: auto; }
 .chemin-t__postale--gauche { left: 14vw; right: auto; transform: translateY(-50%) rotate(1.5deg); }
+
+/* Bouton « Version longue » (tous les événements) sous la liste des étages */
+.chemin-t__etages .chemin-t__longue { margin-top: 8px; justify-content: center; border: 1px solid var(--verre-bord); font-size: 14px; }
+.chemin-t__etages .chemin-t__longue[aria-pressed='true'] { background: var(--carte-haut); color: var(--carte-texte); }
