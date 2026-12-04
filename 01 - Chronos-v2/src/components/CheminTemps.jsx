@@ -191,17 +191,14 @@ export default function CheminTemps() {
       [0, 1].forEach((cote) => {
         const img = fonds[k][cote];
         if (!img) return;
-        const x0 = cote === 0 ? 0 : W * 0.56; const w = W * 0.44;
+        // Chaque image couvre sa moitié d'écran, sans bande entre les deux.
+        const x0 = cote === 0 ? 0 : W / 2; const w = W / 2;
         ctx.save();
         ctx.globalAlpha = a * 0.62;
         ctx.beginPath(); ctx.rect(x0, 0, w, H); ctx.clip();
         const s = Math.max(w / img.width, H / img.height);
         ctx.drawImage(img, x0 + (w - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
         ctx.restore();
-        // fondu vers le centre (le chemin reste net et lisible)
-        const g = ctx.createLinearGradient(cote === 0 ? x0 + w : x0, 0, cote === 0 ? x0 + w * 0.45 : x0 + w * 0.55, 0);
-        g.addColorStop(0, bas); g.addColorStop(1, 'rgba(0,0,0,0)');
-        ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = g; ctx.fillRect(x0, 0, w, H); ctx.restore();
       });
     };
 

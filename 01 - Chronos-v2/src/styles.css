@@ -3287,3 +3287,18 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 /* La carte postale passe à gauche quand la frise est ouverte à droite */
 .chemin-t__frise ~ .chemin-t__postale, .chemin-t__scene:has(.chemin-t__frise) .chemin-t__postale { right: auto; left: 160px; }
 @media (prefers-reduced-motion: reduce) { .chemin-t__frise { animation: none; } }
+
+/* ---------- Le récit en défilant : la vidéo en fond, le défilement la fait avancer ---------- */
+.recit-defil { position: relative; margin: 32px calc(50% - 50vw / var(--zp, 1)) 48px; } /* toute la largeur de l’écran */
+.recit-defil__fond { position: sticky; top: 0; height: calc(100vh / var(--zp, 1)); overflow: hidden; background: #000; }
+.recit-defil__video { width: 100%; height: 100%; object-fit: cover; display: block; }
+.recit-defil__fond::after { content: ''; position: absolute; inset: 0; background: linear-gradient(180deg, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0) 40%, rgba(0, 0, 0, 0.45)); }
+.recit-defil__phrases { position: relative; z-index: 1; margin: calc(-100vh / var(--zp, 1)) 0 0; padding: 0; list-style: none; }
+.recit-defil__phrase { height: calc(100vh / var(--zp, 1)); display: flex; align-items: flex-end; justify-content: center; padding: 0 24px 12vh; }
+.recit-defil__phrase p {
+  max-width: 34ch; margin: 0; padding: 16px 24px; border-radius: 20px;
+  background: rgba(10, 10, 20, 0.62); color: #fff; backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  font: 600 clamp(20px, 2.4vw, 28px)/1.4 Fraunces, Georgia, serif; text-align: center;
+}
+.recit-defil__num { display: block; margin-bottom: 4px; font: 500 14px 'JetBrains Mono', monospace; color: rgba(255, 255, 255, 0.7); }
+.recit-video__titre-lecteur { margin: 0 0 16px; text-align: center; font: 600 28px Fraunces, Georgia, serif; }
