@@ -87,6 +87,7 @@ export default function CheminTemps() {
   const [etageDistendu, setEtageDistendu] = useState(null); // l'étage dont on voit tous les événements
   const [frise, setFrise] = useState(false); // vue « frise verticale de côté »
   const [choix, setChoix] = useState(null); // index de l'étape dont la carte postale est ouverte
+  const [coteFiche, setCoteFiche] = useState('droite'); // la fiche s'ouvre du côté de l'événement
   const [etageVu, setEtageVu] = useState(0);
   const [image, setImage] = useState(null); // image de la carte postale
   const commande = useRef({ parti: false, continuer: false, choix: null });
@@ -197,14 +198,14 @@ export default function CheminTemps() {
       const r = cv.getBoundingClientRect();
       const ex = (ev.clientX - r.left) * (cv.clientWidth / r.width);
       const ey = (ev.clientY - r.top) * (cv.clientHeight / r.height);
-      let meilleur = null; let d = 30;
+      let meilleur = null; let d = 30; let xm = 0;
       reperes.forEach((p) => {
         // On peut toucher le point OU le nom de l'étape (sa boîte de texte).
-        if (ex >= p.x1 && ex <= p.x2 && ey >= p.y1 && ey <= p.y2) { d = -1; meilleur = p.i; return; }
+        if (ex >= p.x1 && ex <= p.x2 && ey >= p.y1 && ey <= p.y2) { d = -1; meilleur = p.i; xm = p.x; return; }
         const k = Math.hypot(p.x - ex, p.y - ey);
-        if (k < d) { d = k; meilleur = p.i; }
+        if (k < d) { d = k; meilleur = p.i; xm = p.x; }
       });
-      if (meilleur !== null) setChoix(meilleur);
+      if (meilleur !== null) { setCoteFiche(xm < cv.clientWidth / 2 ? 'gauche' : 'droite'); setChoix(meilleur); }
     };
     cv.addEventListener('click', surClic);
     const surSurvol = (ev) => {
@@ -426,7 +427,7 @@ export default function CheminTemps() {
         <svg className={`chemin-t__vaisseau${parti ? ' chemin-t__vaisseau--vole' : ''}`} viewBox="0 0 160 130" aria-hidden="true" dangerouslySetInnerHTML={{ __html: VAISSEAU }} />
 
         {ouverte && (
-          <section className="chemin-t__postale" data-etage={etageOuvert.id} aria-label={`Étape : ${ouverte.carte.titre}`}>
+          <section className={`chemin-t__postale chemin-t__postale--${coteFiche}`} data-etage={etageOuvert.id} aria-label={`Étape : ${ouverte.carte.titre}`}>
             <div className="chemin-t__img">
               {image && <img src={image.src} alt="" />}
               <span>{ouverte.carte.dateCourte}</span>

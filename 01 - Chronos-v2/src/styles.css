@@ -3331,3 +3331,7 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .chemin-t__frise-ligne button:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
 .chemin-t__scene:has(.chemin-t__frise-h) .chemin-t__postale { top: auto; bottom: 24px; transform: rotate(-1.5deg); }
 @media (prefers-reduced-motion: reduce) { .chemin-t__toile { transition: none; } .chemin-t__frise-h { animation: none; } }
+
+/* La fiche s'ouvre du côté de l'événement, un peu vers le centre. */
+.chemin-t__postale--droite { right: 14vw; left: auto; }
+.chemin-t__postale--gauche { left: 14vw; right: auto; transform: translateY(-50%) rotate(1.5deg); }
