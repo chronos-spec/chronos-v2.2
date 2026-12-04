@@ -66,8 +66,12 @@ export default function CheminTemps() {
   const etapes = useMemo(() => {
     const liste = [];
     ETAGES.forEach((etage, k) => {
-      const ids = etage.categories.flatMap((c) => c.evenements).filter((id) => PAR_ID[id]?.principal && PAR_ID[id].ans != null);
-      ids.map((id) => PAR_ID[id]).sort((a, b) => b.ans - a.ans).forEach((carte) => liste.push({ carte, k }));
+      const ids = etage.categories.flatMap((c) => c.evenements).filter((id) => (PAR_ID[id]?.principal || etage.id === 'aujourdhui') && PAR_ID[id]?.ans != null);
+      // Aujourd'hui n'a pas d'événements « principaux » : on prend ses événements datés.
+      let cartes = ids.map((id) => PAR_ID[id]).sort((a, b) => b.ans - a.ans);
+      // Aujourd'hui en compte plus de 50 : on en garde 8, bien répartis.
+      if (etage.id === 'aujourdhui' && cartes.length > 8) cartes = cartes.filter((c, j) => j % Math.ceil(cartes.length / 8) === 0);
+      cartes.forEach((carte) => liste.push({ carte, k }));
     });
     return liste;
   }, []);

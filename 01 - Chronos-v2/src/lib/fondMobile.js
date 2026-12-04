@@ -1,9 +1,9 @@
 // Téléphone : deux effets de défilement, branchés une seule fois au démarrage.
 // 1. Le fond de la page prend la couleur de l'étage à l'écran (body[data-fond]).
-// 2. Pendant un défilement rapide, la page se dézoome fortement (25 %) pour voir
+// 2. Pendant un défilement rapide, la page se dézoome de 25 % (75 % de la taille) pour voir
 //    plus loin et repérer l'étape voulue ; elle revient à 100 % dès qu'on ralentit.
 
-const ECHELLE_DEZOOM = 0.25;
+const ECHELLE_DEZOOM = 0.75;
 const VITESSE_DEZOOM = 0.6; // px par milliseconde au-delà desquels on dézoome (≈ 600 px/s)
 const ATTENTE_RETOUR = 220; // ms sans défilement rapide avant de revenir à 100 %
 

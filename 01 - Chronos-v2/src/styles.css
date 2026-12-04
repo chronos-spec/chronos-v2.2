@@ -2615,7 +2615,7 @@ a { color: inherit; }
 
   .menu-mobile {
     position: fixed; inset: 64px 0 0 0; z-index: 60; overflow: auto; padding: 16px 20px 40px;
-    background: rgba(8, 10, 24, 0.98); color: var(--texte);
+    background: var(--ciel-haut); color: var(--texte); /* fond clair : textes foncés lisibles */
     animation: menu-mobile 240ms ease-out both;
   }
   @keyframes menu-mobile { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
@@ -3143,7 +3143,7 @@ body::before {
 }
 @media (max-width: 699px) {
   #contenu { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  #contenu.contenu--dezoom { transform: scale(0.25); }
+  #contenu.contenu--dezoom { transform: scale(0.75); } /* on réduit de 25 % */
 }
 @media (max-width: 699px) and (prefers-reduced-motion: reduce) {
   #contenu { transition: none; }
