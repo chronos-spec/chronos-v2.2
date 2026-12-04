@@ -5,7 +5,7 @@ import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import { lienPeriode } from '../lib/route.js';
-import { PERSONNAGES } from '../data/personnagesChemin.js';
+import { PERSONNAGES, PETITS_OBJETS } from '../data/personnagesChemin.js';
 import { THEMES, themeDe } from '../lib/themesChemin.js';
 
 // « Le chemin du temps » (ordinateur, page d'accueil).
@@ -151,11 +151,11 @@ export default function CheminTemps() {
       }
       return ans > etapes[0].carte.ans ? etapeZ(-0.5) : etapeZ(n - 1);
     };
-    const figures = PERSONNAGES.map((f) => {
+    const figures = [...PERSONNAGES, ...PETITS_OBJETS].map((f) => {
       const img = new Image();
       img.src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(f.svg)}`;
       return { ...f, z: zDeAns(f.ans) + 180, img };
-    });
+    }).sort((a, b) => a.z - b.z); // du plus proche au plus loin (dessinés du loin vers le près)
 
     let W = 0; let H = 0;
     const taille = () => {
