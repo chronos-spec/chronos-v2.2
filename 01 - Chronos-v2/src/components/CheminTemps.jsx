@@ -165,7 +165,12 @@ export default function CheminTemps() {
     let camZ = 0; let camX = 0; let etal = 0; let etalBut = 0; let etageEtale = -1; let dejaVu = -1;
     let dernierDefil = performance.now(); let aBouge = false; let image = 0; let dernierEtage = -1;
     let reperes = [];
-    const avancement = () => Math.max(0, Math.min(n - 1, -el.getBoundingClientRect().top / Math.max(260, window.innerHeight * PX_ETAPE)));
+    // L'avancement se lit en proportion du bloc parcouru : juste quel que soit le zoom de la page.
+    const avancement = () => {
+      const r = el.getBoundingClientRect();
+      const course = Math.max(1, r.height - window.innerHeight);
+      return Math.max(0, Math.min(n - 1, (-r.top / course) * (n - 1)));
+    };
     const surDefil = () => {
       dernierDefil = performance.now();
       if (commande.current.parti) aBouge = true;
@@ -194,7 +199,7 @@ export default function CheminTemps() {
         // Chaque image couvre sa moitié d'écran, sans bande entre les deux.
         const x0 = cote === 0 ? 0 : W / 2; const w = W / 2;
         ctx.save();
-        ctx.globalAlpha = a * 0.62;
+        ctx.globalAlpha = a * 0.3; // images plus transparentes
         ctx.beginPath(); ctx.rect(x0, 0, w, H); ctx.clip();
         const s = Math.max(w / img.width, H / img.height);
         ctx.drawImage(img, x0 + (w - img.width * s) / 2, (H - img.height * s) / 2, img.width * s, img.height * s);
@@ -327,7 +332,9 @@ export default function CheminTemps() {
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     commande.current.continuer = true;
     setChoix(null);
-    window.scrollTo({ top: bloc.current.offsetTop + i * pxEtape, behavior: calme ? 'auto' : 'smooth' });
+    const r = bloc.current.getBoundingClientRect();
+    const course = Math.max(1, r.height - window.innerHeight);
+    window.scrollBy({ top: r.top + (i / Math.max(1, n - 1)) * course, behavior: calme ? 'auto' : 'smooth' });
   };
   const ouverte = choix !== null ? etapes[choix] : null;
   const etageOuvert = ouverte ? ETAGES[ouverte.k] : null;
