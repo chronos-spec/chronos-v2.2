@@ -179,15 +179,26 @@ export default function CheminTemps() {
     window.addEventListener('scroll', surDefil, { passive: true });
     const surClic = (ev) => {
       if (!commande.current.parti) return;
+      // Position du clic dans le repère du dessin (corrige le zoom de la page).
       const r = cv.getBoundingClientRect();
-      let meilleur = null; let d = 36;
+      const ex = (ev.clientX - r.left) * (cv.clientWidth / r.width);
+      const ey = (ev.clientY - r.top) * (cv.clientHeight / r.height);
+      let meilleur = null; let d = 30;
       reperes.forEach((p) => {
-        const k = Math.hypot(p.x - (ev.clientX - r.left), p.y - (ev.clientY - r.top));
+        // On peut toucher le point OU le nom de l'étape (sa boîte de texte).
+        if (ex >= p.x1 && ex <= p.x2 && ey >= p.y1 && ey <= p.y2) { d = -1; meilleur = p.i; return; }
+        const k = Math.hypot(p.x - ex, p.y - ey);
         if (k < d) { d = k; meilleur = p.i; }
       });
       if (meilleur !== null) setChoix(meilleur);
     };
     cv.addEventListener('click', surClic);
+    const surSurvol = (ev) => {
+      const r = cv.getBoundingClientRect();
+      const ex = (ev.clientX - r.left) * (cv.clientWidth / r.width); const ey = (ev.clientY - r.top) * (cv.clientHeight / r.height);
+      cv.style.cursor = reperes.some((p) => (ex >= p.x1 && ex <= p.x2 && ey >= p.y1 && ey <= p.y2) || Math.hypot(p.x - ex, p.y - ey) < 30) ? 'pointer' : 'default';
+    };
+    cv.addEventListener('mousemove', surSurvol);
     const bloquer = (b) => document.documentElement.classList.toggle('chemin-arret', b);
 
     // Les images de fond : une à gauche, une à droite ; elles s'effacent vers le chemin, au centre.
@@ -301,7 +312,7 @@ export default function CheminTemps() {
           ctx.fillText(carte.titre, tx, p.y - r + fs * 0.35);
           if (etal > 0.5) { ctx.font = `500 ${fs * 0.7}px 'JetBrains Mono', monospace`; ctx.globalAlpha = alpha * (etal - 0.5) * 2; ctx.fillText(carte.dateCourte || '', tx, p.y - r + fs * 1.25); }
           ctx.shadowBlur = 0; ctx.globalAlpha = 1;
-          reperes.push({ i, x: p.x, y: p.y - r });
+          { const g = ctx.textAlign === 'right' ? tx - tw : tx; reperes.push({ i, x: p.x, y: p.y - r, x1: Math.min(g, p.x - r) - 6, x2: Math.max(g + tw, p.x + r) + 6, y1: p.y - r - fs, y2: p.y - r + fs * 1.4 }); }
         }
       }
 
@@ -323,6 +334,7 @@ export default function CheminTemps() {
       ro.disconnect();
       window.removeEventListener('scroll', surDefil);
       cv.removeEventListener('click', surClic);
+      cv.removeEventListener('mousemove', surSurvol);
       bloquer(false);
     };
   }, [etapes, n]);
