@@ -6,6 +6,7 @@ import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import { lienPeriode } from '../lib/route.js';
 import { PERSONNAGES } from '../data/personnagesChemin.js';
+import { THEMES, themeDe } from '../lib/themesChemin.js';
 
 // « Le chemin du temps » (ordinateur, page d'accueil).
 // Louis et sa petite sœur Jeanne (comme Louis Pasteur et Jeanne d'Arc) nous attendent ; « Commencer le voyage » les fait monter dans un
@@ -67,12 +68,14 @@ export default function CheminTemps() {
   const etapes = useMemo(() => {
     const liste = [];
     ETAGES.forEach((etage, k) => {
-      const ids = etage.categories.flatMap((c) => c.evenements).filter((id) => (PAR_ID[id]?.principal || etage.id === 'aujourdhui') && PAR_ID[id]?.ans != null);
+      // Histoire : tout le fil des grandes périodes (Antiquité → 1945), pas seulement les grands événements.
+      const cats = etage.id === 'histoire' ? etage.categories.filter((c) => c.theme === 'periodes') : etage.categories;
+      const ids = cats.flatMap((c) => c.evenements).filter((id) => (PAR_ID[id]?.principal || etage.id === 'aujourdhui' || etage.id === 'histoire') && PAR_ID[id]?.ans != null);
       // Aujourd'hui n'a pas d'événements « principaux » : on prend ses événements datés.
       let cartes = ids.map((id) => PAR_ID[id]).sort((a, b) => b.ans - a.ans);
       // Aujourd'hui en compte plus de 50 : on en garde 8, bien répartis.
       if (etage.id === 'aujourdhui' && cartes.length > 8) cartes = cartes.filter((c, j) => j % Math.ceil(cartes.length / 8) === 0);
-      cartes.forEach((carte) => liste.push({ carte, k }));
+      cartes.forEach((carte) => liste.push({ carte, k, theme: themeDe(etage.id, carte) }));
     });
     return liste;
   }, []);
@@ -162,6 +165,17 @@ export default function CheminTemps() {
     const ro = new ResizeObserver(taille); // la scène peut changer de taille après le premier rendu
     ro.observe(cv);
 
+    // Les décors de thème, dessinés une fois par taille d'écran (ils ne bougent pas).
+    const caches = {}; let tailleCache = '';
+    const fondDe = (nom) => {
+      const cle = `${W}x${H}`;
+      if (cle !== tailleCache) { Object.keys(caches).forEach((k) => delete caches[k]); tailleCache = cle; }
+      if (!caches[nom]) {
+        const o = document.createElement('canvas'); o.width = Math.max(1, W); o.height = Math.max(1, H);
+        THEMES[nom].fond(o.getContext('2d'), W, H); caches[nom] = o;
+      }
+      return caches[nom];
+    };
     let camZ = 0; let camX = 0; let etal = 0; let etalBut = 0; let etageEtale = -1; let dejaVu = -1;
     let dernierDefil = performance.now(); let aBouge = false; let image = 0; let dernierEtage = -1;
     let reperes = [];
@@ -242,11 +256,10 @@ export default function CheminTemps() {
       const hor = H * (0.36 - 0.08 * etal); const foc = Math.min(W, 900) * 0.9; const camH = 160 + (340 + Math.max(0, (membresNb - 6) * 60)) * etal; // plus l'étage a d'événements, plus on monte
       const proj = (x, z) => { const dz = z - camZ; if (dz < 20) return null; const s = foc / dz; return { x: W / 2 + (x - camX) * s, y: hor + camH * s, s }; };
 
-      let g = ctx.createLinearGradient(0, 0, 0, hor); g.addColorStop(0, haut); g.addColorStop(1, bas); ctx.fillStyle = g; ctx.fillRect(0, 0, W, hor + 1);
-      g = ctx.createLinearGradient(0, hor, 0, H); g.addColorStop(0, bas); g.addColorStop(0.15, sol); g.addColorStop(1, haut); ctx.fillStyle = g; ctx.fillRect(0, hor, W, H - hor);
-      const k0 = etapes[i0].k; const k1 = etapes[i1].k;
-      if (k0 === k1) decorImage(k0, 1, bas); else { decorImage(k0, 1 - t, bas); decorImage(k1, t, bas); }
-      g = ctx.createRadialGradient(W / 2, hor, 0, W / 2, hor, W * 0.6); g.addColorStop(0, 'rgba(255,255,255,.35)'); g.addColorStop(1, 'rgba(255,255,255,0)'); ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+      // Le décor : celui du thème de l'étape où l'on est, en fondu avec le suivant.
+      const th0 = etapes[i0].theme; const th1 = etapes[i1].theme;
+      ctx.drawImage(fondDe(th0), 0, 0, W, H);
+      if (th1 !== th0 && t > 0) { ctx.globalAlpha = t; ctx.drawImage(fondDe(th1), 0, 0, W, H); ctx.globalAlpha = 1; }
 
       // Le chemin de terre, avec ses cailloux et ses herbes
       const LOIN = 6000; const PAS = 40;
@@ -258,14 +271,10 @@ export default function CheminTemps() {
       for (let k = 0; k < bords.length - 1; k++) {
         const [a1, b1, z] = bords[k]; const [a2, b2] = bords[k + 1];
         const loin = Math.min(1, (z - camZ) / LOIN);
-        ctx.fillStyle = `rgba(240,222,186,${0.85 - 0.55 * loin})`;
-        ctx.beginPath(); ctx.moveTo(a1.x, a1.y); ctx.lineTo(b1.x, b1.y); ctx.lineTo(b2.x, b2.y); ctx.lineTo(a2.x, a2.y); ctx.fill();
+        // Le chemin change de matière avec les périodes qu'il traverse.
         const m = Math.floor(z / PAS);
-        if (m % 2 === 0) {
-          const cote = m % 4 === 0 ? a1 : b1; const r = Math.max(0.6, cote.s * 7);
-          ctx.fillStyle = `rgba(255,255,255,${0.5 - 0.4 * loin})`;
-          ctx.beginPath(); ctx.ellipse(cote.x + (m % 4 === 0 ? -r * 2 : r * 2), cote.y, r * 1.4, r * 0.8, 0, 0, 7); ctx.fill();
-        }
+        const iz = Math.max(0, Math.min(n - 1, Math.round((z - 200) / ESP)));
+        THEMES[etapes[iz].theme].chemin(ctx, a1, b1, a2, b2, loin, m);
       }
 
       // Les personnages et objets au bord du chemin (ils s'effacent quand le chemin se distend)
@@ -301,14 +310,18 @@ export default function CheminTemps() {
           const carte = etapes[i].carte;
           ctx.globalAlpha = alpha;
           const r = Math.max(5, Math.min(14, 10 * p.s * 4)) * (c.choix === i ? 1.4 : 1);
-          ctx.fillStyle = vives[etapes[i].k]; ctx.beginPath(); ctx.arc(p.x, p.y - r, r, 0, 7); ctx.fill();
-          ctx.strokeStyle = '#fff'; ctx.lineWidth = Math.max(1.5, r * 0.3); ctx.stroke();
+          const th = THEMES[etapes[i].theme];
+          if (th.lueur) { ctx.shadowColor = th.point; ctx.shadowBlur = 16; }
+          ctx.fillStyle = th.point; ctx.beginPath(); ctx.arc(p.x, p.y - r, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+          ctx.strokeStyle = th.bord; ctx.lineWidth = Math.max(1.5, r * 0.3); ctx.stroke();
           const fs = Math.max(13, Math.min(22, 120 * p.s + 6 * etal));
-          ctx.font = `600 ${fs}px Inter, sans-serif`; ctx.textAlign = cote < 0 ? 'right' : 'left'; ctx.fillStyle = '#fff';
-          ctx.shadowColor = 'rgba(0,0,0,.45)'; ctx.shadowBlur = 6;
+          ctx.font = `600 ${fs}px ${th.police}`; ctx.textAlign = cote < 0 ? 'right' : 'left';
           const tw = ctx.measureText(carte.titre).width; let tx = p.x + cote * (r + 8);
           if (cote < 0 && tx - tw < 8) { ctx.textAlign = 'left'; tx = p.x + r + 8; }
           if (cote > 0 && tx + tw > W - 8) { ctx.textAlign = 'right'; tx = p.x - r - 8; }
+          // une pastille derrière le nom, pour qu'il reste lisible sur tous les décors
+          { const gx = ctx.textAlign === 'right' ? tx - tw : tx; ctx.fillStyle = th.pastille; ctx.beginPath(); ctx.roundRect(gx - 8, p.y - r - fs * 0.75, tw + 16, fs * (etal > 0.5 ? 2.1 : 1.4), fs * 0.5); ctx.fill(); }
+          ctx.fillStyle = th.texte;
           ctx.fillText(carte.titre, tx, p.y - r + fs * 0.35);
           if (etal > 0.5) { ctx.font = `500 ${fs * 0.7}px 'JetBrains Mono', monospace`; ctx.globalAlpha = alpha * (etal - 0.5) * 2; ctx.fillText(carte.dateCourte || '', tx, p.y - r + fs * 1.25); }
           ctx.shadowBlur = 0; ctx.globalAlpha = 1;
