@@ -5,6 +5,7 @@ import ChoixCivilisation from './ChoixCivilisation.jsx';
 import { CIVILISATION_PAR_ID } from '../data/civilisations.js';
 import ArbreDeroulant from './ArbreDeroulant.jsx';
 import ArbreZoom from './ArbreZoom.jsx';
+import RechercheEspece from './RechercheEspece.jsx';
 import ArbreParente from './ArbreParente.jsx';
 import { prendreDemandeArbre } from '../lib/arbreCible.js';
 import ArbreHumain from './ArbreHumain.jsx';
@@ -219,6 +220,15 @@ export function PageEtage({ idEtage, communs }) {
   return (
     <div className={humains && inventionsVisibles ? 'page page--inventions' : 'page'} data-etage={etage.id}>
       <Fil elements={[{ nom: 'Odyssea Temporis', lien: `/#${etage.id}` }, { nom: etage.nom }]} />
+      {etage.id === 'vie' && (
+        <RechercheEspece
+          onChoisir={(d) => {
+            if (d.feuille) { setGroupeVise(null); setChoixArbre({ id: d.feuille, n: Date.now() }); }
+            else { setChoixArbre(null); setGroupeVise({ id: d.groupe, n: Date.now() }); }
+          }}
+        />
+      )}
+
       <Etage
         mode="page"
         arbreSousFrise={etage.id !== 'vie'}

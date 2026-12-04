@@ -25,6 +25,59 @@ const TRANSCRIPTION = [
   'L’histoire continue.',
 ];
 
+// Le moment de la vidéo où commence chaque phrase (en secondes, d'après recit.fr.vtt).
+const DEBUTS = [0.3, 6.6, 12.5, 17.4, 22.8, 29.0, 35.0, 40.1, 44.8, 50.1, 55.9, 60.6, 65.4, 70.5, 72.5];
+
+// Le récit « en défilant » : la vidéo est le fond de l'écran, et c'est le défilement qui la fait
+// avancer (ou reculer). Chaque phrase passe par-dessus, au bon moment.
+// Vidéo dédiée, légère et sans son (recit-defil.mp4 : une image-clé toutes les 4 images, pour que
+// l'avance au doigt soit fluide). Si l'appareil demande moins d'animations : image fixe et texte.
+function RecitDefilant() {
+  const bloc = useRef(null);
+  const video = useRef(null);
+  useEffect(() => {
+    const el = bloc.current; const v = video.current;
+    if (!el || !v) return undefined;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return undefined;
+    let image = 0; let vise = 0; let affiche = 0;
+    const calculer = () => {
+      const r = el.getBoundingClientRect();
+      const parPhrase = window.innerHeight;
+      const f = Math.max(0, Math.min(TRANSCRIPTION.length, (-r.top + window.innerHeight * 0.5) / parPhrase));
+      const i = Math.min(TRANSCRIPTION.length - 1, Math.floor(f));
+      vise = DEBUTS[i] + (DEBUTS[i + 1] - DEBUTS[i]) * (f - i);
+    };
+    const tour = () => {
+      // On rejoint le temps visé en douceur (sans saccade), et on ne déplace la vidéo que si besoin.
+      affiche += (vise - affiche) * 0.25;
+      if (Math.abs(v.currentTime - affiche) > 0.04 && !v.seeking) v.currentTime = affiche;
+      image = requestAnimationFrame(tour);
+    };
+    const surDefil = () => calculer();
+    calculer();
+    window.addEventListener('scroll', surDefil, { passive: true });
+    image = requestAnimationFrame(tour);
+    return () => { window.removeEventListener('scroll', surDefil); cancelAnimationFrame(image); };
+  }, []);
+
+  return (
+    <section ref={bloc} className="recit-defil" aria-label="Le récit, à faire défiler">
+      <div className="recit-defil__fond" aria-hidden="true">
+        <video ref={video} className="recit-defil__video" muted playsInline preload="auto" poster="/video/recit-poster.webp">
+          <source src="/video/recit-defil.mp4" type="video/mp4" />
+        </video>
+      </div>
+      <ol className="recit-defil__phrases">
+        {TRANSCRIPTION.map((phrase, i) => (
+          <li key={phrase} className="recit-defil__phrase">
+            <p><span className="recit-defil__num" aria-hidden="true">{i + 1}</span>{phrase}</p>
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}
+
 export default function Recit() {
   const titre = useRef(null);
 
@@ -42,8 +95,12 @@ export default function Recit() {
         <p className="recit-video__chapo">
           Du Big Bang à nos jours, en un peu plus d’une minute. Avec le son, ou avec les sous-titres.
         </p>
+        <p className="recit-video__chapo">Faites défiler : c’est vous qui faites avancer le temps. La vidéo avec le son est juste après.</p>
       </header>
 
+      <RecitDefilant />
+
+      <h2 className="recit-video__titre-lecteur">Regarder la vidéo avec le son</h2>
       <div className="recit-video__cadre">
         {/* preload="metadata" : seule la durée est chargée tant qu'on n'appuie pas sur lecture. */}
         <video

@@ -133,21 +133,13 @@
   --vue3d-fond: #E9E4D8;
 }
 
-/* Tout le site : fond clair (papier), qui change de teinte à chaque étage.
- Les couleurs « du ciel » deviennent celles du papier ; les textes passent en encre foncée. */
-:root {
-  --ciel-haut: #FFFDF7;
-  --ciel-milieu: #FFFDF7;
-  --ciel-bas: #F6EFDF;
-  --verre: rgba(255, 253, 247, 0.86);
-  --entete-fond: rgba(255, 253, 247, 0.9);
-  --fond-etiquette: rgba(255, 253, 247, 0.92);
-  --verre-bord: rgba(43, 36, 32, 0.12);
-  --ombre-profonde: rgba(60, 40, 20, 0.18);
-  --texte: #2B2420;
-  --texte-doux: #5E5248;
-  --focus: #2B2420;
-  --etoile: #FFFDF7;
-}
-/* Sur le papier, chaque étage prend sa couleur foncée (contraste AA). */
-[data-etage], :root { --etage: var(--etage-fonce); }
+/* Ambiances des étages : chaque étage a son fond, plus chaleureux et plus foncé,
+   avec des textes clairs (on revient aux couleurs de texte d'origine, pensées pour un fond sombre).
+   --fond-1 / --fond-2 : le dégradé du fond ; Univers garde le ciel étoilé, Terre a la Terre qui se forme en fond. */
+:root { --fond-1: #0B0B1A; --fond-2: #1A1640; }
+body[data-etage='univers'] { --fond-1: #05060F; --fond-2: #1C1446; }
+body[data-etage='terre'] { --fond-1: #1A0604; --fond-2: #6B1A0E; }
+body[data-etage='vie'] { --fond-1: #04140E; --fond-2: #124A33; }
+body[data-etage='humains'] { --fond-1: #140D04; --fond-2: #5A3A0E; }
+body[data-etage='histoire'] { --fond-1: #16060A; --fond-2: #5C1620; }
+body[data-etage='aujourdhui'] { --fond-1: #040D1C; --fond-2: #123A6E; }

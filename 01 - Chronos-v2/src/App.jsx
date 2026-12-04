@@ -4,6 +4,9 @@ import Ciel from './components/Ciel.jsx';
 import { brancherFondMobile } from './lib/fondMobile.js';
 import Entete from './components/Entete.jsx';
 import Etage from './components/Etage.jsx';
+import CheminTemps from './components/CheminTemps.jsx';
+import VaisseauMobile from './components/VaisseauMobile.jsx';
+import { useEstMobile } from './lib/mobile.js';
 import AnneeCosmique from './components/AnneeCosmique.jsx';
 import { construireIndex } from './lib/recherche.js';
 import { useRoute, lienEtage, allerVers } from './lib/route.js';
@@ -41,6 +44,7 @@ function etagePourAns(ans) {
 export default function App() {
   const route = useRoute();
   const accueil = route.page === 'accueil';
+  const estMobile = useEstMobile();
   const [etageVu, setEtageActif] = useState(null); // null = écran d'accueil
   const spirale = route.page === 'etage' && route.etage === 'spirale';
   const [etageSpirale, setEtageSpirale] = useState('univers');
@@ -213,10 +217,13 @@ export default function App() {
     <div className="app" data-etage={etageActif || 'univers'}>
       <a className="lien-evitement" href={accueil ? '#univers' : '#contenu'}>{accueil ? 'Aller à la frise' : 'Aller au contenu'}</a>
       <Ciel />
+      <VaisseauMobile />
       <Entete etages={ETAGES} etageActif={etageActif} index={index} onAller={aller} accueil={accueil} />
 
       {accueil ? (
-        <main className={replie ? 'accueil-replie' : undefined}>
+        <main id="contenu" className={replie ? 'accueil-replie' : undefined}>
+          {/* Ordinateur : le chemin du temps ouvre l'accueil ; les six étages suivent en dessous. */}
+          {!estMobile && <CheminTemps />}
           <section className="accueil" data-section="accueil" aria-labelledby="titre-accueil">
             <p className="accueil__sur-titre">Une frise de toute l'histoire</p>
             <h1 id="titre-accueil" className="accueil__titre">Odyssea Temporis</h1>
