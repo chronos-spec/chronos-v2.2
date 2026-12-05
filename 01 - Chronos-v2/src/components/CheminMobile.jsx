@@ -10,7 +10,7 @@ import { etapesDuChemin, VAISSEAU } from './CheminTemps.jsx';
 // Téléphone, page d'accueil : le chemin du temps vu d'en haut.
 // Le chemin serpente du haut vers le bas ; la soucoupe de Louis et Jeanne reste au milieu de
 // l'écran et le descend quand on fait défiler. Le décor suit les thèmes des périodes (comme sur
-// ordinateur). À gauche, l'« ascenseur » des six étages pour sauter vite ; en bas, un bouton
+// ordinateur). En bas, un bouton
 // « Développer l'étage » mène à l'étage en détail (périodes, puis événements en rangées).
 // Toucher une étape ouvre sa fiche dans un tiroir. Le dessin est caché aux lecteurs d'écran :
 // chaque étape a aussi un vrai bouton (invisible, sauf au clavier).
@@ -105,7 +105,7 @@ export default function CheminMobile({ onDevelopper }) {
         const th = THEMES[etapes[i].theme]; const r0 = choixRef.current === i ? 11 : 8;
         ctx.fillStyle = th.point; ctx.beginPath(); ctx.arc(x, y, r0, 0, 7); ctx.fill(); ctx.strokeStyle = th.bord; ctx.lineWidth = 3; ctx.stroke();
         ctx.font = `600 15px ${th.police}`; const titre = etapes[i].carte.titre; const tw = Math.min(ctx.measureText(titre).width, W * 0.46);
-        let tx = cote < 0 ? x - r0 - 8 - tw : x + r0 + 8; tx = Math.max(84, Math.min(W - tw - 10, tx));
+        let tx = cote < 0 ? x - r0 - 8 - tw : x + r0 + 8; tx = Math.max(10, Math.min(W - tw - 10, tx));
         ctx.fillStyle = th.pastille; ctx.beginPath(); ctx.roundRect(tx - 6, y - 13, tw + 12, 26, 10); ctx.fill();
         ctx.fillStyle = th.texte; ctx.textAlign = 'left'; ctx.fillText(titre, tx, y + 5, tw);
         reperes.push({ i, x1: Math.min(x - r0, tx) - 8, x2: Math.max(x + r0, tx + tw) + 8, y1: y - 22, y2: y + 22 });
@@ -131,12 +131,7 @@ export default function CheminMobile({ onDevelopper }) {
     return () => { cancelAnimationFrame(image); ro.disconnect(); cv.removeEventListener('click', surToucher); window.removeEventListener('scroll', fermer); };
   }, [etapes, n]);
 
-  const allerEtape = (i) => {
-    const r = bloc.current.getBoundingClientRect();
-    const course = Math.max(1, r.height - window.innerHeight);
-    const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    window.scrollBy({ top: r.top + (i / Math.max(1, n - 1)) * course, behavior: calme ? 'auto' : 'smooth' });
-  };
+
   const etageVu = etapes[courante]?.k ?? 0;
   const ouverte = choix !== null ? etapes[choix] : null;
 
@@ -147,17 +142,8 @@ export default function CheminMobile({ onDevelopper }) {
         <div className="chemin-m__compteur">
           <p className="chemin-m__etage">Étage {etageVu + 1} · {ETAGES[etageVu].nom}</p>
           <p className="chemin-m__an">il y a 13,8 milliards d’années</p>
-          <p className="chemin-m__cosmique">Si l’univers tenait en un an : <b>1er janvier</b></p>
+          <p className="chemin-m__cosmique">Année cosmique : <b>1er janvier</b></p>
         </div>
-        {/* L'ascenseur : sauter d'un étage à l'autre */}
-        <nav className="chemin-m__ascenseur" aria-label="Aller à un étage">
-          {ETAGES.map((e, k) => (
-            <button key={e.id} type="button" data-etage={e.id} aria-current={k === etageVu ? 'true' : undefined}
-              onClick={() => allerEtape(etapes.findIndex((x) => x.k === k))}>
-              {e.nom}
-            </button>
-          ))}
-        </nav>
         <svg className="chemin-m__vaisseau" viewBox="0 0 160 130" aria-hidden="true" dangerouslySetInnerHTML={{ __html: VAISSEAU }} />
         <button type="button" className="chemin-m__developper" onClick={() => onDevelopper(ETAGES[etageVu].id)}>
           Développer l’étage {ETAGES[etageVu].nom} ↓

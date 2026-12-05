@@ -3338,12 +3338,12 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .chemin-m__scene { position: sticky; top: 0; height: calc(100svh / var(--zp, 1)); overflow: hidden; }
 .chemin-m__toile { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
 .chemin-m__compteur {
-  position: absolute; z-index: 2; top: 72px; left: 84px; right: 12px; padding: 8px 14px; border-radius: 16px; text-align: center;
+  position: absolute; z-index: 2; top: 72px; left: 12px; right: 12px; padding: 6px 12px; border-radius: 16px; text-align: center;
   background: rgba(10, 10, 24, 0.72); color: #fff; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
 }
 .chemin-m__compteur p { margin: 0; }
 .chemin-m__etage { font-size: 12px; font-weight: 600; color: var(--etage); }
-.chemin-m__an { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 19px; line-height: 1.2; }
+.chemin-m__an { font-family: 'JetBrains Mono', monospace; font-weight: 700; font-size: 16px; line-height: 1.3; }
 .chemin-m__cosmique { font-size: 12px; color: rgba(255, 255, 255, 0.8); }
 .chemin-m__cosmique b { color: var(--etage); }
 .chemin-m__ascenseur {
@@ -3360,12 +3360,12 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
   filter: drop-shadow(0 8px 10px rgba(0, 0, 0, 0.3)); pointer-events: none;
 }
 .chemin-m__developper {
-  position: absolute; z-index: 2; left: 84px; right: 12px; bottom: 24px; min-height: 52px; border: 0; border-radius: 26px;
+  position: absolute; z-index: 2; left: 12px; right: 12px; bottom: 24px; min-height: 52px; border: 0; border-radius: 26px;
   background: var(--carte); color: var(--carte-texte); font: 700 16px Inter, system-ui, sans-serif; cursor: pointer;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.3);
 }
 .chemin-m__acces { position: absolute; left: 0; top: 0; margin: 0; padding: 0; list-style: none; }
-.chemin-m__acces button { position: absolute; left: 84px; top: 160px; opacity: 0; pointer-events: none; min-height: 44px; }
+.chemin-m__acces button { position: absolute; left: 12px; top: 160px; opacity: 0; pointer-events: none; min-height: 44px; }
 .chemin-m__acces button:focus-visible { opacity: 1; pointer-events: auto; z-index: 5; background: var(--carte); color: var(--carte-texte); }
 .chemin-m__fiche {
   position: absolute; z-index: 4; left: 0; right: 0; bottom: 0; max-height: 72%; overflow-y: auto; padding: 16px 20px 24px;
