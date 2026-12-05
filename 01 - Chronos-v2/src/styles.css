@@ -3383,7 +3383,7 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 
 /* ===== Téléphone : l'ascenseur du temps (version F) ===== */
 .asc-m { position: relative; }
-.asc-m__scene { position: sticky; top: 0; height: calc(100svh / var(--zp, 1)); overflow: hidden; display: grid; grid-template-columns: 84px 1fr; }
+.asc-m__scene { position: sticky; top: 0; height: calc(100svh / var(--zp, 1)); overflow: hidden; }
 .asc-m__fond { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .55; }
 .asc-m__frise { position: relative; margin: 120px 0 96px 8px; z-index: 1; }
 .asc-m__rail { position: absolute; left: 30px; top: 0; bottom: 0; width: 24px; touch-action: none; cursor: grab; }
@@ -3392,11 +3392,11 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .asc-m__frise button { position: absolute; left: 0; transform: translateY(-50%); min-width: 44px; min-height: 44px; padding: 0 4px; border: 0; background: none; color: #fff; font: 600 12px/1.1 Inter, sans-serif; text-align: left; writing-mode: vertical-rl; rotate: 180deg; opacity: .75; }
 .asc-m__frise button[aria-current] { opacity: 1; text-decoration: underline; text-underline-offset: 4px; }
 .asc-m__frise button:focus-visible, .asc-m__contenu button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
-.asc-m__contenu { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; padding: 88px 16px 24px 0; overflow: hidden; color: #fff; }
+.asc-m__contenu { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 16px; height: 100%; box-sizing: border-box; padding: 80px 16px 24px; overflow: hidden; color: #fff; }
 .asc-m__compteur p { margin: 0; }
-.asc-m__etage { font: 600 14px/1.4 Inter, sans-serif; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
-.asc-m__an { font: 700 26px/1.2 Fraunces, serif; }
-.asc-m__cosmique { font: 14px/1.4 Inter, sans-serif; opacity: .85; }
+.asc-m__etage { font: 600 13px/1.4 Inter, sans-serif; text-transform: uppercase; letter-spacing: .06em; opacity: .85; }
+.asc-m__an { font: 700 18px/1.3 'JetBrains Mono', monospace; }
+.asc-m__cosmique { font: 13px/1.4 Inter, sans-serif; opacity: .85; }
 .asc-m__carte { background: #fff; color: #1d1a24; border-radius: 16px; overflow: hidden; box-shadow: 0 8px 32px rgba(0,0,0,.35); }
 .asc-m__img { aspect-ratio: 16 / 9; background: #ddd linear-gradient(135deg, #e8e4dc, #c9c2b4); }
 .asc-m__img img { width: 100%; height: 100%; object-fit: cover; display: block; }

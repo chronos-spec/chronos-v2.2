@@ -5,12 +5,11 @@ import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import { THEMES } from '../lib/themesChemin.js';
-import { etapesDuChemin, VAISSEAU } from './CheminTemps.jsx';
+import { etapesDuChemin } from './CheminTemps.jsx';
 
 // Téléphone, page d'accueil : « l'ascenseur du temps ».
-// À gauche, la frise des six étages ; la soucoupe de Louis et Jeanne sert de curseur :
-// on fait défiler la page, ou on fait glisser la soucoupe pour voyager vite.
-// Au centre, l'événement du moment en grande carte (image, date, résumé), et les deux
+// On fait défiler la page pour voyager dans le temps.
+// l'événement du moment en grande carte (image, date, résumé), et les deux
 // précédents en dessous. Le décor suit le thème de la période. « Développer l'étage »
 // descend à l'étage en détail (ses périodes, puis ses événements en rangées).
 
@@ -39,10 +38,8 @@ export default function AscenseurMobile({ onDevelopper }) {
   const n = etapes.length;
   const bloc = useRef(null);
   const fond = useRef(null);
-  const rail = useRef(null);
   const [hEcran, setHEcran] = useState(() => (typeof window !== 'undefined' ? window.innerHeight : 800));
   const [i, setI] = useState(0);
-  const [frac, setFrac] = useState(0);
   const [image, setImage] = useState(null);
   const pxEtape = Math.max(180, hEcran * PX_ETAPE);
   const courante = etapes[i];
@@ -56,7 +53,6 @@ export default function AscenseurMobile({ onDevelopper }) {
       const el = bloc.current; if (!el) return;
       const r = el.getBoundingClientRect();
       const f = Math.max(0, Math.min(1, -r.top / Math.max(1, r.height - window.innerHeight)));
-      setFrac(f);
       setI(Math.round(f * (n - 1)));
     };
     const demander = () => { if (!image_) image_ = requestAnimationFrame(lire); };
@@ -92,12 +88,6 @@ export default function AscenseurMobile({ onDevelopper }) {
     const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     window.scrollBy({ top: r.top + f * course, behavior: doux && !calme ? 'smooth' : 'auto' });
   };
-  // Faire glisser la soucoupe le long de la frise
-  const glisser = (ev) => {
-    const r = rail.current.getBoundingClientRect();
-    allerA(Math.max(0, Math.min(1, (ev.clientY - r.top) / r.height)), false);
-  };
-  const debut = (k2) => etapes.findIndex((e) => e.k === k2) / Math.max(1, n - 1);
   const avant = [etapes[i - 1], etapes[i - 2]].filter(Boolean);
   const ans = courante.carte.ans;
 
@@ -106,28 +96,12 @@ export default function AscenseurMobile({ onDevelopper }) {
       <div className="asc-m__scene" data-etage={ETAGES[k].id}>
         <canvas ref={fond} className="asc-m__fond" aria-hidden="true" />
 
-        <nav className="asc-m__frise" aria-label="Les six étages">
-          <div
-            ref={rail}
-            className="asc-m__rail"
-            onPointerDown={(e) => { e.currentTarget.setPointerCapture(e.pointerId); glisser(e); }}
-            onPointerMove={(e) => { if (e.buttons) glisser(e); }}
-          >
-            <svg className="asc-m__soucoupe" style={{ top: `${frac * 100}%` }} viewBox="0 0 160 130" aria-hidden="true" dangerouslySetInnerHTML={{ __html: VAISSEAU }} />
-          </div>
-          {ETAGES.map((e, k2) => (
-            <button key={e.id} type="button" data-etage={e.id} aria-current={k2 === k ? 'true' : undefined}
-              style={{ top: `${debut(k2) * 100}%` }} onClick={() => allerA(debut(k2))}>
-              {e.nom}
-            </button>
-          ))}
-        </nav>
 
         <div className="asc-m__contenu">
           <div className="asc-m__compteur">
             <p className="asc-m__etage">Étage {k + 1} · {ETAGES[k].nom}</p>
             <p className="asc-m__an">{direAnnees(ans)}</p>
-            <p className="asc-m__cosmique">Si l’univers tenait en un an : <b>{dateCosmique(ans) || ''}</b></p>
+            <p className="asc-m__cosmique">Année cosmique : <b>{dateCosmique(ans) || ''}</b></p>
           </div>
 
           <article className="asc-m__carte" aria-live="polite">
