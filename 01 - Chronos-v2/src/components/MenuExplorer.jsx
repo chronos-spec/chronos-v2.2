@@ -5,6 +5,8 @@ import { cheminActuel, surChangementDePage } from '../lib/route.js';
 // Accessible : bouton avec aria-expanded, Échap referme et rend le focus, un clic ailleurs referme,
 // et le menu se ferme quand on change de page.
 const LIENS = [
+  { lien: '/explorer', nom: 'Le chemin du temps', actif: (c) => c === '/explorer' },
+  { lien: '/apprendre', nom: 'Apprendre', actif: (c) => c === '/apprendre' },
   { lien: '/ensemble', nom: 'Tout voir', actif: (c) => c === '/ensemble' },
   { lien: '/ensemble/vie', nom: 'Vue d’ensemble', actif: (c) => c.startsWith('/ensemble/') },
   { lien: '/recit', nom: 'Récit', actif: (c) => c === '/recit' },
@@ -19,7 +21,7 @@ export default function MenuExplorer({ accueil }) {
   const [ouvert, setOuvert] = useState(false);
   const boite = useRef(null);
   const bouton = useRef(null);
-  const chemin = accueil ? '/' : cheminActuel();
+  const chemin = accueil ? '/explorer' : cheminActuel();
   const courant = LIENS.find((l) => l.actif(chemin));
 
   useEffect(() => {

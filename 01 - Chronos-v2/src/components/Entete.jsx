@@ -16,7 +16,7 @@ export default function Entete({ etages, etageActif, index: indexRecherche, onAl
     <header className="entete">
       <div className="entete__gauche">
         <Recherche index={indexRecherche} onAller={onAller} />
-        <a className="entete__marque" href="/#titre-accueil">Odyssea Temporis</a>
+        <a className="entete__marque" href="/">Odyssea Temporis</a>
       </div>
 
       {/* Ordinateur : les 6 étages, pour sauter de l'un à l'autre */}

@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react';
 
 // Les pages du site, dans l'adresse (sans « # », pour que Google lise chaque page) :
-//   /                 → la page d'accueil (les six étages à la suite)
+//   /                 → l'intro animée, puis le choix Explorer / Apprendre
+//   /explorer         → le chemin du temps et les six étages à la suite
+//   /apprendre        → visites guidées, mode classe, récit…
 //   /vie              → la page de l'étage Vie
 //   /vie/jurassique   → la page de la période « Jurassique »
 //   /methodes         → « Comment on le sait ? » : les méthodes de datation expliquées
@@ -22,7 +24,11 @@ export function convertirAncienneAdresse() {
 export function lireRoute(loc = window.location) {
   const morceaux = loc.pathname.split('/').filter(Boolean).map(decodeURIComponent);
   const [etage, periode] = morceaux;
-  if (!etage) return { page: 'accueil', ancre: loc.hash.slice(1) || null };
+  // « / » : l'intro animée, puis le choix Explorer / Apprendre.
+  // (« /#vie » : ancien lien vers un étage de la frise → on l'affiche directement.)
+  if (!etage) return loc.hash.length > 1 ? { page: 'accueil', ancre: loc.hash.slice(1) } : { page: 'intro' };
+  // « /explorer » : le chemin du temps et les six étages à la suite.
+  if (etage === 'explorer' && !periode) return { page: 'accueil', ancre: loc.hash.slice(1) || null };
   if (periode) return { page: 'periode', etage, periode };
   return { page: 'etage', etage };
 }
