@@ -44,7 +44,10 @@ export function brancherFondMobile() {
     if (id) document.body.dataset.etage = id;
     else delete document.body.dataset.etage;
     // Le dézoom : téléphone seulement, et jamais sur la page Récit (la vidéo doit remplir l'écran).
-    if (!mobile.matches || document.querySelector('.recit-defil')) {
+    // …ni sur le chemin du téléphone (il a déjà son propre mouvement).
+    const chemin = document.querySelector('.chemin-m');
+    const surChemin = chemin && chemin.getBoundingClientRect().bottom > window.innerHeight * 0.5;
+    if (!mobile.matches || document.querySelector('.recit-defil') || surChemin) {
       contenu?.classList.remove('contenu--dezoom');
       return;
     }
