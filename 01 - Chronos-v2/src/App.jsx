@@ -5,7 +5,7 @@ import { brancherFondMobile } from './lib/fondMobile.js';
 import Entete from './components/Entete.jsx';
 import Etage from './components/Etage.jsx';
 import CheminTemps from './components/CheminTemps.jsx';
-import CheminMobile from './components/CheminMobile.jsx';
+import EpoquesMobile from './components/EpoquesMobile.jsx';
 import VaisseauMobile from './components/VaisseauMobile.jsx';
 import { useEstMobile } from './lib/mobile.js';
 import AnneeCosmique from './components/AnneeCosmique.jsx';
@@ -225,9 +225,9 @@ export default function App() {
         <main id="contenu" className={replie ? 'accueil-replie' : undefined}>
           {/* Ordinateur : le chemin du temps ouvre l'accueil ; les six étages suivent en dessous. */}
           {!estMobile && <CheminTemps />}
-          {/* Téléphone : le chemin vu d'en haut ; « Développer l'étage » descend à l'étage en détail. */}
+          {/* Téléphone : une époque par écran ; « Développer l'étage » descend à l'étage en détail. */}
           {estMobile && (
-            <CheminMobile
+            <EpoquesMobile
               onDevelopper={(id) => {
                 const calme = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
                 document.getElementById(id)?.scrollIntoView({ behavior: calme ? 'auto' : 'smooth', block: 'start' });
