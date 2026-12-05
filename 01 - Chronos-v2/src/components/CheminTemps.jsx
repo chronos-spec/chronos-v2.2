@@ -63,11 +63,9 @@ function resumeDe(carte) {
   return phrase.length > 140 ? `${phrase.slice(0, 137).replace(/\s+\S*$/, '')}…` : phrase;
 }
 
-export default function CheminTemps() {
-  // « Version longue » : tous les événements de la frise, plus espacés.
-  const [longue, setLongue] = useState(false);
-  // Les étapes : les grands événements (« principaux ») de chaque étage, du plus ancien au plus récent.
-  const etapes = useMemo(() => {
+// Les étapes du chemin : les grands événements de chaque étage (ou tous, en version longue),
+// du plus ancien au plus récent, chacune avec son thème. Servent aussi au chemin du téléphone.
+export function etapesDuChemin(longue = false) {
     const liste = [];
     ETAGES.forEach((etage, k) => {
       // Histoire : tout le fil des grandes périodes (Antiquité → 1945), pas seulement les grands événements.
@@ -82,7 +80,13 @@ export default function CheminTemps() {
     // Un même événement peut être rangé deux fois (thèmes d'Aujourd'hui) : on n'en garde qu'un.
     const vus = new Set();
     return liste.filter((e) => (vus.has(e.carte.id) ? false : vus.add(e.carte.id)));
-  }, [longue]);
+}
+
+export default function CheminTemps() {
+  // « Version longue » : tous les événements de la frise, plus espacés.
+  const [longue, setLongue] = useState(false);
+  // Les étapes : les grands événements (« principaux ») de chaque étage, du plus ancien au plus récent.
+  const etapes = useMemo(() => etapesDuChemin(longue), [longue]);
 
   const bloc = useRef(null);
   const toile = useRef(null);

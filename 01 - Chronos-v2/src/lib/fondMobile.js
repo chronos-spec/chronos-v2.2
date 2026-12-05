@@ -43,32 +43,7 @@ export function brancherFondMobile() {
     const id = etageCourant();
     if (id) document.body.dataset.etage = id;
     else delete document.body.dataset.etage;
-    // Le dézoom : téléphone seulement, et jamais sur la page Récit (la vidéo doit remplir l'écran).
-    if (!mobile.matches || document.querySelector('.recit-defil')) {
-      contenu?.classList.remove('contenu--dezoom');
-      return;
-    }
-
-    const y = hauteurDefilee();
-    const maintenant = performance.now();
-    const vitesse = Math.abs(y - precedent) / Math.max(1, maintenant - instant);
-    precedent = y;
-    instant = maintenant;
-    if (contenu && !calme.matches) {
-      // Le zoom se fait autour du milieu de l'écran : ce qu'on regarde reste en place.
-      contenu.style.transformOrigin = `50% ${y + window.innerHeight / 2}px`;
-      if (vitesse > VITESSE_DEZOOM && !dezoome) {
-        dezoome = true;
-        contenu.classList.add('contenu--dezoom');
-      }
-      if (dezoome) {
-        clearTimeout(minuterie);
-        minuterie = setTimeout(() => {
-          dezoome = false;
-          document.getElementById('contenu')?.classList.remove('contenu--dezoom');
-        }, ATTENTE_RETOUR);
-      }
-    }
+    // (Le dézoom au défilement a été retiré sur toutes les pages, à la demande de Pierre.)
   };
   const demander = () => { if (!image) image = requestAnimationFrame(tour); };
   // « capture » : on entend aussi le défilement du body ou d'un autre conteneur.
