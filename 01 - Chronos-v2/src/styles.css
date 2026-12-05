@@ -3155,13 +3155,6 @@ body::after {
 }
 /* Terre : la planète qui se forme, en fond discret (assez sombre pour garder la frise lisible). */
 body[data-etage='terre']::after { opacity: 0.18; }
-@media (max-width: 699px) {
-  #contenu { transition: transform 0.35s cubic-bezier(0.2, 0.8, 0.2, 1); }
-  #contenu.contenu--dezoom { transform: scale(0.75); } /* on réduit de 25 % */
-}
-@media (max-width: 699px) and (prefers-reduced-motion: reduce) {
-  #contenu { transition: none; }
-}
 
 /* ---------- Ordinateur : le chemin du temps (accueil) ---------- */
 .chemin-t { position: relative; }
