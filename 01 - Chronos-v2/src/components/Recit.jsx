@@ -32,7 +32,7 @@ const DEBUTS = [0.3, 6.6, 12.5, 17.4, 22.8, 29.0, 35.0, 40.1, 44.8, 50.1, 55.9, 
 // avancer (ou reculer). Chaque phrase passe par-dessus, au bon moment.
 // Vidéo dédiée, légère et sans son (recit-defil.mp4 : une image-clé toutes les 4 images, pour que
 // l'avance au doigt soit fluide). Si l'appareil demande moins d'animations : image fixe et texte.
-function RecitDefilant() {
+export function RecitDefilant() {
   const bloc = useRef(null);
   const video = useRef(null);
   useEffect(() => {

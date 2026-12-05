@@ -125,6 +125,14 @@ export function seoPeriode(etage, cat, fiche, evenements = []) {
 
 // ---- Les autres pages ----
 export const SEO_PAGES = {
+  explorer: {
+    titre: 'Explorer toute l’histoire, du Big Bang à aujourd’hui',
+    description: 'Le chemin du temps et la frise en six étages : Univers, Terre, Vie, Humains, Histoire et Aujourd’hui. Zoomez, cliquez, explorez librement.',
+  },
+  apprendre: {
+    titre: 'Apprendre l’histoire : visites guidées et mode classe',
+    description: 'Des visites guidées de 3 minutes, un mode classe pour les enseignants, le récit en vidéo et un jeu : apprendre l’histoire de l’univers pas à pas.',
+  },
   visites: {
     titre: 'Visites guidées de l’histoire',
     description: 'Se laisser raconter l’histoire en 3 minutes, étape par étape : d’où vient l’oxygène, le grand voyage de Sapiens, des étoiles à nous.',
