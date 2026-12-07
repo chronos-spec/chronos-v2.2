@@ -185,6 +185,10 @@ const special = (id, h1, intro, suite = '') =>
     corps: `<h1>${esc(h1)}</h1><p>${esc(intro)}</p>${suite}`,
   });
 
+special('explorer', 'Explorer toute l’histoire', 'Le chemin du temps et la frise en six étages, du Big Bang à aujourd’hui.',
+  `<ul>${ETAGES.map((e) => `<li>${lien(`/${e.id}`, e.nom)}</li>`).join('')}</ul>`);
+special('apprendre', 'Apprendre', 'Des visites guidées, un mode classe pour les enseignants, le récit en vidéo : apprendre l’histoire pas à pas.',
+  `<ul><li>${lien('/visites', 'Visites guidées')}</li><li>${lien('/classe', 'Mode Classe')}</li><li>${lien('/recit', 'Le récit')}</li><li>${lien('/methodes', 'Comment on le sait ?')}</li></ul>`);
 special('visites', 'Visites guidées',
   'Laissez-vous raconter l’histoire en 3 minutes environ, étape par étape. Vous pouvez faire une pause, revenir en arrière ou quitter pour explorer librement.',
   `<ul>${VISITES.map((v) => `<li><h2>${lien(`/visites/${v.id}`, v.titre)}</h2><p>${esc(v.accroche)}</p></li>`).join('')}</ul>`);

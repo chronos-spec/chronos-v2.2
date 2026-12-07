@@ -24,6 +24,8 @@ const MaVie = lazy(() => import('./components/MaVie.jsx'));
 import LigneInfinie from './components/LigneInfinie.jsx';
 import Recit from './components/Recit.jsx';
 import Visites from './components/Visites.jsx';
+import IntroAccueil from './components/IntroAccueil.jsx';
+import Apprendre from './components/Apprendre.jsx';
 import MentionsLegales from './components/MentionsLegales.jsx';
 import Methodes from './components/Methodes.jsx';
 import Historivision from './components/Historivision.jsx';
@@ -49,7 +51,7 @@ export default function App() {
   const [etageVu, setEtageActif] = useState(null); // null = écran d'accueil
   const spirale = route.page === 'etage' && route.etage === 'spirale';
   const [etageSpirale, setEtageSpirale] = useState('univers');
-  const pageSpeciale = !accueil && ['ensemble', 'recit', 'mentions-legales', 'carte', 'visites', 'classe', 'ma-vie', 'methodes', 'historivision'].includes(route.etage);
+  const pageSpeciale = !accueil && ['ensemble', 'recit', 'mentions-legales', 'carte', 'visites', 'classe', 'ma-vie', 'methodes', 'historivision', 'apprendre'].includes(route.etage);
   const etageActif = accueil ? etageVu : spirale ? etageSpirale : pageSpeciale ? (route.etage === 'ensemble' ? route.periode || null : null) : route.etage;
   const [carteOuverte, setCarteOuverte] = useState(null); // id de la seule carte ouverte
   // Accueil : tout replier pour ne voir que les titres des six étages.
@@ -221,7 +223,11 @@ export default function App() {
       <VaisseauMobile />
       <Entete etages={ETAGES} etageActif={etageActif} index={index} onAller={aller} accueil={accueil} />
 
-      {accueil ? (
+      {route.page === 'intro' ? (
+        <main id="contenu">
+          <IntroAccueil />
+        </main>
+      ) : accueil ? (
         <main id="contenu" className={replie ? 'accueil-replie' : undefined}>
           {/* Ordinateur : le chemin du temps ouvre l'accueil ; les six étages suivent en dessous. */}
           {!estMobile && <CheminTemps />}
@@ -294,6 +300,8 @@ export default function App() {
             </Suspense>
           ) : route.etage === 'recit' ? (
             <Recit />
+          ) : route.etage === 'apprendre' ? (
+            <Apprendre />
           ) : route.etage === 'visites' ? (
             <Visites idVisite={route.periode} />
           ) : route.etage === 'mentions-legales' ? (

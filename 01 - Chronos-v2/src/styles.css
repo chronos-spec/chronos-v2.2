@@ -3380,3 +3380,55 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .chemin-m__img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 14px; margin: 8px 0 12px; display: block; }
 .chemin-m__fermer { position: absolute; top: 10px; right: 12px; width: 44px; height: 44px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, 0.08); color: var(--carte-texte); font-size: 18px; cursor: pointer; }
 @media (prefers-reduced-motion: reduce) { .chemin-m__fiche { animation: none; } }
+
+/* ===== Accueil : l'intro qui défile, puis le choix Explorer / Apprendre ===== */
+.intro-acc__passer {
+  position: fixed; z-index: 20; right: 16px; bottom: 24px; min-height: 44px; padding: 0 20px;
+  border-radius: 22px; border: 1px solid rgba(255,255,255,.4); color: #fff; font: 600 15px Inter, sans-serif; cursor: pointer;
+}
+.intro-acc__passer:focus-visible, .intro-acc__carte:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.intro-acc__choix {
+  position: relative; z-index: 21; min-height: calc(100svh / var(--zp, 1)); box-sizing: border-box;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+  padding: 96px 20px 48px; text-align: center; color: #fff;
+  background: radial-gradient(80% 60% at 50% 40%, #1E1850, #07071A 75%);
+}
+.intro-acc__sur-titre { margin: 0; font: 600 14px/1.4 Inter, sans-serif; letter-spacing: .06em; text-transform: uppercase; opacity: .8; }
+.intro-acc__choix h1 { margin: 0; font: 700 clamp(40px, 9vw, 72px)/1.05 Fraunces, serif; }
+.intro-acc__choix h1:focus { outline: none; }
+.intro-acc__question { margin: 0 0 8px; font: 20px/1.4 Inter, sans-serif; }
+.intro-acc__cartes { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px; width: 100%; max-width: 720px; }
+.intro-acc__carte {
+  display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 32px 24px; border-radius: 24px;
+  background: #FAF7F0; color: #1F1A14; text-decoration: none; box-shadow: 0 16px 40px rgba(0,0,0,.4);
+  transition: transform 250ms ease, box-shadow 250ms ease;
+}
+.intro-acc__carte:hover { transform: translateY(-4px); box-shadow: 0 20px 48px rgba(0,0,0,.5); }
+.intro-acc__icone { font-size: 40px; }
+.intro-acc__nom { font: 700 28px/1.1 Fraunces, serif; }
+.intro-acc__texte { font: 17px/1.5 Inter, sans-serif; color: #4A3F33; }
+.intro-acc__carte--explorer { border-top: 6px solid #8B6CF0; }
+.intro-acc__carte--apprendre { border-top: 6px solid #E0A23C; }
+.intro-acc__seo { max-width: 64ch; margin: 24px 0 0; font: 16px/1.6 Inter, sans-serif; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .intro-acc__carte { transition: none; } .intro-acc__carte:hover { transform: none; } }
+
+/* ===== Page Apprendre ===== */
+.apprendre { max-width: 960px; margin: 0 auto; padding: 96px 20px 64px; color: #fff; }
+.apprendre__tete h1 { margin: 0 0 8px; font: 700 clamp(36px, 7vw, 56px)/1.1 Fraunces, serif; }
+.apprendre__tete h1:focus { outline: none; }
+.apprendre__tete p { margin: 0 0 32px; font: 18px/1.5 Inter, sans-serif; opacity: .85; max-width: 60ch; }
+.apprendre__entrees, .apprendre__visites { list-style: none; margin: 0; padding: 0; display: grid; gap: 16px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+.apprendre__entree, .apprendre__visite {
+  height: 100%; box-sizing: border-box; display: flex; flex-direction: column; gap: 6px; padding: 20px 24px; border-radius: 20px;
+  background: #FAF7F0; color: #1F1A14; text-decoration: none; transition: transform 200ms ease;
+}
+.apprendre__entree:hover, .apprendre__visite:hover { transform: translateY(-3px); }
+.apprendre__entree:focus-visible, .apprendre__visite:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+.apprendre__icone { font-size: 32px; }
+.apprendre__nom, .apprendre__visite-titre { font: 700 21px/1.2 Fraunces, serif; }
+.apprendre__texte, .apprendre__visite-texte { font: 16px/1.5 Inter, sans-serif; color: #4A3F33; }
+.apprendre__visite-etapes { margin-top: auto; font: 14px 'JetBrains Mono', monospace; color: #6B4A2A; }
+.apprendre__sous-titre { margin: 56px 0 8px; font: 700 32px/1.2 Fraunces, serif; }
+.apprendre__etage h3 { margin: 32px 0 12px; font: 600 20px Inter, sans-serif; }
+.apprendre__etage .apprendre__visite { border-left: 6px solid var(--etage, #8B6CF0); }
+@media (prefers-reduced-motion: reduce) { .apprendre__entree, .apprendre__visite { transition: none; } }
