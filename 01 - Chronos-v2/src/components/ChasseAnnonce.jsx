@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ecouterChasse, lireChasse, objetCherche, chiffres, ouvrirCarnet, lienInvitation } from '../lib/chasse.js';
+import { ecouterChasse, lireChasse, objetCherche, chiffres, ouvrirCarnet, lienInvitation, brancherApresVisite } from '../lib/chasse.js';
 import { OBJET_PAR_ID, OBJETS, FINALE } from '../data/chasse.js';
 import { allerVers } from '../lib/route.js';
 import { IconeObjet } from './ObjetCache.jsx';
@@ -11,6 +11,7 @@ export default function ChasseAnnonce() {
   const titre = useRef(null);
   const retour = useRef(null);
 
+  useEffect(() => brancherApresVisite(), []);
   useEffect(() => ecouterChasse((e) => {
     if (e.detail?.type === 'trouve') {
       retour.current = document.activeElement;

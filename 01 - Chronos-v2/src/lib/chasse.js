@@ -21,8 +21,20 @@ function ecrire(etat, detail) {
   window.dispatchEvent(new CustomEvent(EVENEMENT, { detail }));
 }
 
-export function commencerChasse(pour = '', de = 'Pierre') {
-  ecrire({ pour: pour.trim(), de: de.trim() || 'Pierre', debut: Date.now(), trouves: [], fin: null }, { type: 'debut' });
+export function commencerChasse(pour = '', de = 'Pierre', apresVisite = false) {
+  ecrire({ pour: pour.trim(), de: de.trim() || 'Pierre', debut: Date.now(), trouves: [], fin: null, apresVisite }, { type: 'debut' });
+}
+
+// Fin de la visite du site (tutoriel) : si la chasse l'attendait, le carnet s'ouvre sur la première devinette.
+export function brancherApresVisite() {
+  const fini = () => {
+    const etat = lireChasse();
+    if (!etat?.apresVisite) return;
+    ecrire({ ...etat, apresVisite: false, debut: Date.now() }, { type: 'pret' });
+    setTimeout(ouvrirCarnet, 300);
+  };
+  window.addEventListener('chronos-decouvrir-fini', fini);
+  return () => window.removeEventListener('chronos-decouvrir-fini', fini);
 }
 export function abandonnerChasse() {
   ecrire(null, { type: 'fin' });
@@ -30,7 +42,7 @@ export function abandonnerChasse() {
 
 // L'objet qu'on cherche maintenant (un seul à la fois), ou la finale, ou null (pas de chasse / finie).
 export function objetCherche(etat = lireChasse()) {
-  if (!etat || etat.fin) return null;
+  if (!etat || etat.fin || etat.apresVisite) return null;
   return OBJETS.find((o) => !etat.trouves.includes(o.id)) || FINALE;
 }
 
