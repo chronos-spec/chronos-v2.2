@@ -230,6 +230,15 @@ special('ensemble', 'Tout voir', SEO_PAGES.ensemble.description);
 special('carte', 'Le planisphère qui remonte le temps',
   'Les continents bougent de quelques centimètres par an. En des millions d’années, cela redessine toute la Terre. Choisis une époque pour voir où étaient les terres et les océans.');
 special('spirale', 'La spirale du temps', SEO_PAGES.spirale.description);
+// L'invitation à la Chasse du temps : une vraie page (sans elle, Vercel répond « 404 »),
+// mais hors du plan du site (elle n'a pas à apparaître dans Google).
+ajouter({
+  chemin: '/invitation',
+  horsPlan: true,
+  titre: avecNom('Invitation · La Chasse du temps'),
+  description: 'Tu es invité à la Chasse du temps : 8 objets cachés dans toute l’histoire de l’univers, un code à percer, un diplôme d’explorateur à gagner.',
+  corps: '<h1>Tu es invité à la Chasse du temps !</h1><p>8 objets sont cachés dans le site. Chaque objet trouvé donne un chiffre : à la fin, ils forment une date. Retrouve l’événement pour gagner ton diplôme d’explorateur.</p>',
+});
 
 // ---------- Écriture ----------
 const chemins = new Set();
@@ -247,7 +256,7 @@ writeFileSync(
   join(DIST, 'sitemap.xml'),
   `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${SITE.url}${p.chemin === '/' ? '/' : p.chemin}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}
+${pages.filter((p) => !p.horsPlan).map((p) => `  <url><loc>${SITE.url}${p.chemin === '/' ? '/' : p.chemin}</loc><lastmod>${jour}</lastmod></url>`).join('\n')}
 </urlset>
 `
 );
