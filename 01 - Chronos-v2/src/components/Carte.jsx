@@ -8,6 +8,7 @@ import PendantCeTemps from './PendantCeTemps.jsx';
 import CommentOnLeSait from './CommentOnLeSait.jsx';
 import { preuveDe } from '../data/preuves.js';
 import Vue3D from './Vue3D.jsx';
+import FicheAnimal from './FicheAnimal.jsx';
 import { ESPECES, ESPECES_PLUS } from '../data/especes.js';
 import { demanderInvention } from '../lib/inventionCible.js';
 import { lienEtage, allerVers } from '../lib/route.js';
@@ -65,6 +66,7 @@ export default function Carte({ carte, etage, onFermer }) {
             <div><dt>Taille</dt><dd>{carte.taille}</dd></div>
             <div><dt>Période</dt><dd>{carte.nomPeriode}</dd></div>
           </dl>
+          <FicheAnimal key={carte.id} id={carte.id.slice('animal-'.length)} />
           <p className="carte__a-venir">Dates et tailles arrondies, d’après les fossiles connus. Image : reconstitution ou fossile (Wikimedia Commons).</p>
         </>
       ) : periode ? (

@@ -13,6 +13,7 @@ import { fileURLToPath } from 'node:url';
 import { ETAGES, PAR_ID, evenementsPage } from '../src/data/index.js';
 import { PERIODES } from '../src/data/periodes.js';
 import { BESTIAIRE, GROUPES_ANIMAUX } from '../src/data/bestiaire.js';
+import { FICHES_ANIMAUX } from '../src/data/fichesAnimaux.js';
 import { ESPECES, ESPECES_PLUS } from '../src/data/especes.js';
 import { VISITES } from '../src/data/visites.js';
 import { PARCOURS } from '../src/data/parcours.js';
@@ -165,7 +166,7 @@ ${fiche ? `<section><h2>En bref</h2>${fiche.resume ? `<p>${esc(fiche.resume)}</p
         fiche.points?.length ? `<ul>${fiche.points.map((p) => `<li>${esc(p)}</li>`).join('')}</ul>` : ''
       }</section>` : ''}
 ${animaux.length ? `<section><h2>Les animaux du ${esc(cat.nom)}</h2><ul>${animaux
-        .map((a) => `<li><p><strong>${esc(a.nom)}</strong> · ${esc(PAR_ID[`animal-${a.id}`]?.dateCourte || '')} · ${esc(a.taille)} · ${esc(GROUPES_ANIMAUX[a.groupe])}</p><p>${esc(a.texte)}</p></li>`)
+        .map((a) => `<li><p><strong>${esc(a.nom)}</strong> · ${esc(PAR_ID[`animal-${a.id}`]?.dateCourte || '')} · ${esc(a.taille)} · ${esc(GROUPES_ANIMAUX[a.groupe])}</p><p>${esc(a.texte)}</p>${FICHES_ANIMAUX[a.id]?.vie ? `<p>${esc(FICHES_ANIMAUX[a.id].vie)}</p>` : ''}${FICHES_ANIMAUX[a.id]?.saviez ? `<p>Le saviez-vous ? ${esc(FICHES_ANIMAUX[a.id].saviez)}</p>` : ''}</li>`)
         .join('')}</ul></section>` : ''}
 <section><h2>Tous les événements</h2>${listeEvenements(evts)}</section>
 <nav aria-label="Autres périodes"><ul class="prerendu__nav">${avant ? `<li>${lien(`/${etage.id}/${avant.id}`, `← ${avant.nom}`)}</li>` : ''}<li>${lien(

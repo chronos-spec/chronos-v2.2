@@ -26,6 +26,19 @@ export const WIKI_ANIMAUX = {
   phorusrhacos: 'Phorusrhacos', hipparion: 'Hipparion',
   mammouth: 'Mammouth laineux', smilodon: 'Smilodon', megatherium: 'Megatherium', 'rhinoceros-laineux': 'Rhinocéros laineux',
   'ours-cavernes': 'Ours des cavernes', megaloceros: 'Megaloceros giganteus', dodo: 'Dronte de Maurice',
+  // « Plus d'espèces » (déc. 2026) : articles en anglais pour les genres peu connus.
+  mesosaurus: 'Mesosaurus', eryops: 'en:Eryops', diplocaulus: 'en:Diplocaulus', moschops: 'en:Moschops',
+  coelurosauravus: 'en:Coelurosauravus',
+  cynognathus: 'Cynognathus', nothosaurus: 'Nothosaurus', tanystropheus: 'Tanystropheus', herrerasaurus: 'Herrerasaurus',
+  postosuchus: 'en:Postosuchus', placerias: 'en:Placerias',
+  ichthyosaurus: 'Ichthyosaurus', plesiosaurus: 'Plesiosaurus', dilophosaurus: 'Dilophosaurus', megalosaurus: 'Megalosaurus',
+  archaeopteryx: 'Archaeopteryx', rhamphorhynchus: 'Rhamphorhynchus', compsognathus: 'Compsognathus',
+  sarcosuchus: 'Sarcosuchus', microraptor: 'Microraptor', deinonychus: 'Deinonychus', pteranodon: 'Pteranodon',
+  elasmosaurus: 'Elasmosaurus', parasaurolophus: 'Parasaurolophus', pachycephalosaurus: 'Pachycephalosaurus', ankylosaurus: 'Ankylosaurus',
+  icaronycteris: 'en:Icaronycteris', ambulocetus: 'Ambulocetus', darwinius: 'en:Darwinius', uintatherium: 'en:Uintatherium',
+  purussaurus: 'en:Purussaurus', thylacosmilus: 'en:Thylacosmilus', argentavis: 'Argentavis',
+  glyptodon: 'Glyptodon', gigantopithecus: 'Gigantopithecus', diprotodon: 'Diprotodon', 'lion-cavernes': 'Lion des cavernes',
+  moa: 'en:Dinornis',
 };
 
 export const WIKI_ESPECES = {

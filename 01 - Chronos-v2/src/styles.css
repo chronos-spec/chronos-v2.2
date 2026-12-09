@@ -1685,6 +1685,70 @@ a { color: inherit; }
 .espece-carte--eteinte { border-color: color-mix(in srgb, var(--eteint) 45%, transparent); }
 .espece-carte__eteint { color: var(--eteint); font-family: Inter, system-ui, sans-serif; font-size: 15px; font-weight: 500; }
 
+/* « Encore plus d'espèces » et fiche détaillée (« Infos complémentaires ») */
+.page__titre3 { margin: 32px 0 12px; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 22px; }
+.espece-carte__corps { display: flex; flex-direction: column; gap: 4px; }
+/* Fiche dépliée : elle prend toute la ligne, l'image à gauche sur grand écran. */
+.espece-carte--large { grid-column: 1 / -1; }
+@media (min-width: 720px) {
+  .espece-carte--large { display: grid; grid-template-columns: minmax(220px, 300px) 1fr; gap: 8px 24px; align-items: start; }
+}
+
+.fiche-animal { margin-top: 8px; }
+.fiche-animal__bouton {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid color-mix(in srgb, var(--etage) 60%, transparent);
+  background: color-mix(in srgb, var(--etage) 14%, transparent);
+  color: inherit;
+  font: 600 16px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.fiche-animal__bouton:hover { background: color-mix(in srgb, var(--etage) 26%, transparent); }
+.fiche-animal__bouton:focus-visible { outline: 3px solid var(--etage); outline-offset: 2px; }
+.fiche-animal__chevron {
+  width: 8px;
+  height: 8px;
+  border-right: 2px solid currentColor;
+  border-bottom: 2px solid currentColor;
+  transform: translateY(-2px) rotate(45deg);
+}
+.fiche-animal--ouverte .fiche-animal__chevron { transform: translateY(2px) rotate(-135deg); }
+@media (prefers-reduced-motion: no-preference) {
+  .fiche-animal__chevron { transition: transform 250ms ease; }
+  .fiche-animal__zone:not([hidden]) { animation: fiche-apparait 300ms ease; }
+}
+@keyframes fiche-apparait { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
+
+.fiche-animal__zone { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; max-width: 70ch; }
+.fiche-animal__zone p { margin: 0; }
+.fiche-animal__liste { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 8px; }
+.fiche-animal__liste div { display: contents; }
+.fiche-animal__liste dt { color: var(--etage); font-weight: 600; }
+.fiche-animal__liste dd { margin: 0; }
+.fiche-animal__titre { margin-top: 8px !important; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 19px; }
+.fiche-animal__texte { line-height: 1.5; }
+.fiche-animal__encadre {
+  padding: 12px 16px;
+  border-radius: 16px;
+  border-left: 4px solid var(--etage);
+  background: color-mix(in srgb, var(--etage) 10%, transparent);
+}
+.fiche-animal__encadre .fiche-animal__titre { margin-top: 0 !important; }
+.fiche-animal__debat { padding: 8px 0; font-size: 16px; line-height: 1.5; }
+.fiche-animal__famille { display: flex; flex-wrap: wrap; gap: 4px 0; list-style: none; margin: 0; padding: 0; font-size: 16px; }
+.fiche-animal__famille li + li::before { content: '›'; margin: 0 8px; opacity: 0.6; }
+.fiche-animal__famille li:last-child { font-weight: 600; }
+/* Dans la carte (fond clair), la couleur foncée de l'étage reste lisible. */
+.carte .fiche-animal__liste dt { color: var(--etage-fonce); }
+.carte .fiche-animal__bouton:focus-visible { outline-color: var(--etage-fonce); }
+.carte .fiche-animal__encadre { border-left-color: var(--etage-fonce); }
+
+
 /* ---------- Arbres déroulants ---------- */
 
 .arbre-d { display: flex; flex-direction: column; gap: 14px; }

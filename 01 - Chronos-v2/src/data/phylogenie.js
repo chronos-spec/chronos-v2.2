@@ -205,6 +205,18 @@ export const PLACE_ANIMAL = {
   eoraptor: 'saurischiens',
   coelophysis: 'theropodes', allosaurus: 'theropodes', spinosaurus: 'theropodes', tyrannosaurus: 'theropodes', velociraptor: 'theropodes',
   gastornis: 'oiseaux', phorusrhacos: 'oiseaux', dodo: 'oiseaux',
+  // « Plus d'espèces » (déc. 2026)
+  mesosaurus: 'sauropsides', eryops: 'amphibiens', diplocaulus: 'tetrapodes', moschops: 'therapsides',
+  coelurosauravus: 'diapsides',
+  cynognathus: 'cynodontes', nothosaurus: 'diapsides', tanystropheus: 'diapsides', herrerasaurus: 'saurischiens',
+  postosuchus: 'pseudosuchiens', placerias: 'dicynodontes',
+  ichthyosaurus: 'ichthyosaures', plesiosaurus: 'plesiosaures', dilophosaurus: 'theropodes', megalosaurus: 'theropodes',
+  archaeopteryx: 'oiseaux', rhamphorhynchus: 'pterosaures', compsognathus: 'theropodes',
+  sarcosuchus: 'pseudosuchiens', microraptor: 'theropodes', deinonychus: 'theropodes', pteranodon: 'pterosaures',
+  elasmosaurus: 'plesiosaures', parasaurolophus: 'ornithischiens', pachycephalosaurus: 'ornithischiens', ankylosaurus: 'ornithischiens',
+  icaronycteris: 'placentaires', ambulocetus: 'cetaces', darwinius: 'primates', uintatherium: 'placentaires',
+  purussaurus: 'pseudosuchiens', thylacosmilus: 'mammiferes', argentavis: 'oiseaux',
+  glyptodon: 'xenarthres', gigantopithecus: 'hominides', diprotodon: 'mammiferes', 'lion-cavernes': 'carnivores', moa: 'oiseaux',
 };
 
 // L'arbre du vivant (arbreVivant.js) apporte le reste : microbes, plantes, champignons,
