@@ -19,7 +19,7 @@ export default function Chasse() {
           donne un chiffre. À la fin, les chiffres forment une date : à toi de retrouver l’événement !
         </p>
         <a className="jeu__principal chasse__commencer" href="/invitation">Commencer la Chasse du temps</a>
-        <Inviter de="" />
+        <Inviter />
       </div>
     );
   }
@@ -58,7 +58,7 @@ export default function Chasse() {
         </div>
       )}
 
-      <Inviter de={etat.pour} />
+      <Inviter />
       <button
         type="button"
         className="chasse__abandon"
@@ -70,33 +70,23 @@ export default function Chasse() {
   );
 }
 
-// Créer un lien d'invitation personnalisé : « Camille, Pierre t'invite… ».
-function Inviter({ de }) {
-  const [pour, setPour] = useState('');
-  const [qui, setQui] = useState(de || 'Pierre');
+// Inviter quelqu'un : un seul lien, le même pour tout le monde.
+function Inviter() {
   const [message, setMessage] = useState('');
-  const lien = lienInvitation(pour, qui);
+  const lien = lienInvitation();
   const envoyer = async () => {
-    const texte = `${pour ? `${pour}, ` : ''}${qui || 'Pierre'} t’invite à la Chasse du temps sur Odyssea Temporis !`;
+    const texte = 'Pierre t’invite à la Chasse du temps sur Odyssea Temporis !';
     try {
       if (navigator.share) await navigator.share({ title: 'La Chasse du temps', text: texte, url: lien });
       else { await navigator.clipboard.writeText(`${texte} ${lien}`); setMessage('Lien copié : colle-le dans un message.'); }
     } catch { /* partage annulé */ }
   };
   return (
-    <details className="chasse__inviter">
-      <summary>Inviter quelqu’un à jouer</summary>
-      <label className="chasse__champ">
-        Prénom de l’invité
-        <input type="text" value={pour} onChange={(e) => setPour(e.target.value)} placeholder="Camille" maxLength={30} />
-      </label>
-      <label className="chasse__champ">
-        De la part de
-        <input type="text" value={qui} onChange={(e) => setQui(e.target.value)} maxLength={30} />
-      </label>
+    <div className="chasse__inviter">
+      <p className="jeu__sous-titre">Inviter quelqu’un à jouer</p>
       <button type="button" className="jeu__principal" onClick={envoyer}>Envoyer l’invitation</button>
       <p className="chasse__lien">{lien}</p>
       <p role="status" className="chasse__message">{message}</p>
-    </details>
+    </div>
   );
 }

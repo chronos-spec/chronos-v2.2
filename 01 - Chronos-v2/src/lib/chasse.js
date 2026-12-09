@@ -61,14 +61,9 @@ export function chiffres(etat) {
   return OBJETS.map((o) => (etat?.trouves.includes(o.id) ? String(o.chiffre) : null));
 }
 
-// Le lien d'invitation (prénom de l'invité, prénom de celui qui invite).
-export function lienInvitation(pour, de) {
-  // Sur la page d'accueil (« /?invitation… ») : cette adresse marche toujours, quel que soit l'hébergement.
-  const p = new URLSearchParams();
-  if (pour?.trim()) p.set('pour', pour.trim());
-  if (de?.trim()) p.set('de', de.trim());
-  const q = p.toString();
-  return `${window.location.origin}/?invitation${q ? `&${q}` : ''}`;
+// Le lien d'invitation : le même pour tout le monde (chacun entre son prénom en arrivant).
+export function lienInvitation() {
+  return `${window.location.origin}/?invitation`;
 }
 
 // Le hook React : l'état à jour, et le dernier événement (pour les annonces).

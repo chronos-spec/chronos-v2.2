@@ -97,7 +97,7 @@ function Diplome({ etat, titreRef, onFermer }) {
   const duree = etat?.debut && etat?.fin ? Math.max(1, Math.round((etat.fin - etat.debut) / 60000)) : null;
   const partager = async () => {
     const texte = `J’ai terminé la Chasse du temps sur Odyssea Temporis${duree ? ` en ${duree} minutes` : ''} ! À ton tour :`;
-    const lien = lienInvitation('', etat?.pour || '');
+    const lien = lienInvitation();
     try {
       if (navigator.share) await navigator.share({ title: 'La Chasse du temps', text: texte, url: lien });
       else { await navigator.clipboard.writeText(`${texte} ${lien}`); setCopie('Lien copié !'); }
@@ -112,7 +112,7 @@ function Diplome({ etat, titreRef, onFermer }) {
         a retrouvé les 8 objets cachés et percé le secret du code <strong>{FINALE.code}</strong> : {FINALE.trouve}
       </p>
       <p className="diplome__signature">
-        Invité par {etat?.de || 'Pierre'} · {date}{duree ? ` · en ${duree} min` : ''}
+        {`Invité par ${etat?.de || 'Pierre'} · ${date}${duree ? ` · en ${duree} min` : ''}`}
       </p>
       <div className="chasse-annonce__boutons">
         <button type="button" className="chasse-bouton" onClick={partager}>Inviter quelqu’un à son tour</button>
