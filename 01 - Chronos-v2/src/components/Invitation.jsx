@@ -62,7 +62,9 @@ export default function Invitation() {
           ) : (
             <>
             <h1 ref={titre} tabIndex={-1} className="lettre__titre">
-              {pour ? `${pour}, ` : ''}{de} t’invite à jouer !
+              {/* Une seule chaîne de texte (et non trois morceaux) : les outils de traduction ou de
+                  correction du navigateur ne peuvent plus mélanger les morceaux (prénom en double). */}
+              {`${pour ? `${pour}, ` : ''}${de} t’invite à jouer !`}
             </h1>
             <p>
               Bienvenue dans <strong>la Chasse du temps</strong>. {OBJETS.length} objets sont cachés dans le site,
@@ -84,7 +86,7 @@ export default function Invitation() {
             </div>
             </>
           )}
-          <p className="lettre__signature">— {de}</p>
+          <p className="lettre__signature" translate="no">{`— ${de}`}</p>
         </div>
         <div className="enveloppe__face" aria-hidden="true" />
         <div className="enveloppe__rabat" aria-hidden="true" />
@@ -95,7 +97,7 @@ export default function Invitation() {
           </button>
         )}
       </div>
-      {!ouverte && <p className="invitation__de">Une lettre de {de}</p>}
+      {!ouverte && <p className="invitation__de">{`Une lettre de ${de}`}</p>}
     </section>
   );
 }

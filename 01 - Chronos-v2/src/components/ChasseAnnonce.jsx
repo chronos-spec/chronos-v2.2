@@ -112,7 +112,7 @@ function Diplome({ etat, titreRef, onFermer }) {
         a retrouvé les 8 objets cachés et percé le secret du code <strong>{FINALE.code}</strong> : {FINALE.trouve}
       </p>
       <p className="diplome__signature">
-        Invité par {etat?.de || 'Pierre'} · {date}{duree ? ` · en ${duree} min` : ''}
+        {`Invité par ${etat?.de || 'Pierre'} · ${date}${duree ? ` · en ${duree} min` : ''}`}
       </p>
       <div className="chasse-annonce__boutons">
         <button type="button" className="chasse-bouton" onClick={partager}>Inviter quelqu’un à son tour</button>
