@@ -133,7 +133,7 @@ export default function Decouvrir() {
   // Première visite : la bulle d'invitation (une seule fois, mémorisée dans le navigateur).
   useEffect(() => {
     try {
-      if (!localStorage.getItem(CLE_VU)) setInvitation(true);
+      if (!localStorage.getItem(CLE_VU) && !window.location.pathname.startsWith('/invitation')) setInvitation(true);
     } catch { /* stockage indisponible : pas de bulle */ }
   }, []);
   const fermerInvitation = () => {

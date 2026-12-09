@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useId, useState } from 'react';
 import { FICHES_ANIMAUX } from '../data/fichesAnimaux.js';
 import { PLACE_ANIMAL, GROUPE_PAR_ID, chemin } from '../data/phylogenie.js';
@@ -59,6 +60,7 @@ export default function FicheAnimal({ id, ouvertDepart = false, onBasculer }) {
             <span aria-hidden="true">? </span><strong>Encore discuté : </strong>{fiche.debat}
           </p>
         )}
+        {id === 'hallucigenia' && <ObjetCache id="trilobite" />}
         {famille.length > 0 && (
           <>
             <p className="fiche-animal__titre">Sa famille dans l’arbre du vivant</p>

@@ -1,3 +1,5 @@
+import Invitation from './components/Invitation.jsx';
+import ChasseAnnonce from './components/ChasseAnnonce.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { ETAGES, PAR_ID } from './data/index.js';
 import Ciel from './components/Ciel.jsx';
@@ -221,6 +223,7 @@ export default function App() {
     <div className="app" data-etage={etageActif || 'univers'}>
       <a className="lien-evitement" href={accueil ? '#univers' : '#contenu'}>{accueil ? 'Aller à la frise' : 'Aller au contenu'}</a>
       <Ciel />
+      <ChasseAnnonce />
       <VaisseauMobile />
       <Entete etages={ETAGES} etageActif={etageActif} index={index} onAller={aller} accueil={accueil} />
 
@@ -299,6 +302,8 @@ export default function App() {
             <Suspense fallback={null}>
               <MaVie naissance={route.periode || ''} />
             </Suspense>
+          ) : route.etage === 'invitation' ? (
+            <Invitation />
           ) : route.etage === 'recit' ? (
             <Recit />
           ) : route.etage === 'apprendre' ? (

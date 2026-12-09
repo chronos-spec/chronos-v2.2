@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import Etage from './Etage.jsx';
 import ChoixLieux from './ChoixLieux.jsx';
@@ -237,6 +238,7 @@ export function PageEtage({ idEtage, communs }) {
         arbreSousFrise={etage.id !== 'vie'}
         outils={histoire ? (
           <div className="histoire__outils">
+            {!civ && lieux.length === 1 && lieux[0] === 'europe' && <ObjetCache id="amphore" />}
             {!civ && <ChoixLieux choisis={lieux} onChanger={setLieux} />}
             <ChoixCivilisation choisie={civ} onChanger={setCiv} />
           </div>
@@ -450,6 +452,8 @@ export function PagePeriode({ idEtage, idPeriode, communs }) {
           </ol>
         </section>
 
+        {/* La Chasse du temps : un ptérosaure égaré tout en bas du récit biblique. */}
+        {cat.id === 'bible' && <p className="page__intrus"><ObjetCache id="pterosaure" /></p>}
         <nav className="page__navigation" aria-label="Autres périodes">
           {avant ? <a href={lienPeriode(etage.id, avant.id)}><span aria-hidden="true">← </span>{avant.nom}</a> : <span />}
           <a href={lienEtage(etage.id)}>Tout l’étage {etage.nom}</a>

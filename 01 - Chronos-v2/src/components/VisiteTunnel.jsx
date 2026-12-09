@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { geoEqualEarth, geoPath, geoInterpolate } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -317,6 +318,7 @@ function Defi({ visite, onRejouer }) {
       <p className="sr-only" aria-live="polite">{annonce}</p>
       {corrige ? (
         <div className="tunnel__defi-fin" role="status">
+          <ObjetCache id="main" />
           <p className="tunnel__defi-resultat">{reussi ? '🏆 Bravo, tout est dans l’ordre !' : 'Presque ! Regarde les dates, puis réessaie.'}</p>
           <div className="tunnel__commandes">
             <button type="button" className="bouton-principal" onClick={() => { setIds(tirerDefi(visite)); setCorrige(false); setAnnonce(''); }}>Nouveau défi</button>

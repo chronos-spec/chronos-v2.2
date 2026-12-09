@@ -1,3 +1,4 @@
+import Chasse from './Chasse.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { QUESTIONS, THEMES } from '../data/questionsJeu.js';
 import Collection from './Collection.jsx';
@@ -78,7 +79,7 @@ export default function Jeu() {
   const [ouvert, setOuvert] = useState(false);
   const [etat, setEtat] = useState(lire); // reponses : { indexQuestion: indexChoix }
   const [choix, setChoix] = useState(null);
-  const [onglet, setOnglet] = useState('quiz'); // « quiz », « ordre » (Remets dans l'ordre) ou « collection » (badges cachés)
+  const [onglet, setOnglet] = useState('chasse'); // « chasse » (Chasse du temps), « quiz », « ordre » ou « collection » (badges cachés)
   const panneau = useRef(null);
   const bouton = useRef(null);
 
@@ -91,6 +92,13 @@ export default function Jeu() {
       /* stockage indisponible : le jeu marche quand même */
     }
   }, [etat]);
+
+  // Ouverture demandée ailleurs (invitation, annonce « objet trouvé ») : sur l'onglet voulu.
+  useEffect(() => {
+    const ouvrir = (e) => { setOnglet(e.detail?.onglet || 'chasse'); setOuvert(true); };
+    window.addEventListener('chronos-jeu-ouvrir', ouvrir);
+    return () => window.removeEventListener('chronos-jeu-ouvrir', ouvrir);
+  }, []);
 
   useEffect(() => {
     if (!ouvert) return undefined;
@@ -167,6 +175,9 @@ export default function Jeu() {
           </div>
 
           <div className="jeu__onglets" role="group" aria-label="Partie du jeu">
+            <button type="button" className="jeu__onglet" aria-pressed={onglet === 'chasse'} onClick={() => setOnglet('chasse')}>
+              <span aria-hidden="true">🗝️</span> Chasse
+            </button>
             <button type="button" className="jeu__onglet" aria-pressed={onglet === 'quiz'} onClick={() => setOnglet('quiz')}>
               Quiz
             </button>
@@ -178,7 +189,9 @@ export default function Jeu() {
             </button>
           </div>
 
-          {onglet === 'collection' ? (
+          {onglet === 'chasse' ? (
+            <Chasse />
+          ) : onglet === 'collection' ? (
             <Collection />
           ) : onglet === 'ordre' ? (
             <JeuOrdre />
