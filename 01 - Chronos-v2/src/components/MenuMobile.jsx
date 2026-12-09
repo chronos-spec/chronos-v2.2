@@ -1,3 +1,4 @@
+import ChoixFond from './ChoixFond.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { lienEtage, surChangementDePage } from '../lib/route.js';
@@ -82,6 +83,7 @@ export default function MenuMobile({ etages, etageActif }) {
               </li>
             ))}
           </ul>
+          <ChoixFond integre />
           <button type="button" className="menu-mobile__fermer" onClick={() => { setOuvert(false); bouton.current?.focus(); }}>
             Fermer le menu
           </button>
