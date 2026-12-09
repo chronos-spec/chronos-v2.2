@@ -40,7 +40,10 @@ export const WIKI_ESPECES = {
 // sauf « en: »). Photos réelles quand elles existent (fossiles, monuments, fusées…), sinon vues
 // d'artiste et illustrations scientifiques de Wikimedia Commons (licences libres).
 // Si un article n'a pas d'image, la fiche affiche simplement « Pas encore d'image ».
+import { ROIS } from './rois.js';
+
 export const WIKI_EVENEMENTS = {
+  ...Object.fromEntries(ROIS.map((r) => [r.id, r.wiki])),
   // Grandes inventions (étage Humains) : articles en anglais, mieux illustrés.
   'inv-oldowayen': 'en:Oldowan', 'inv-mer': 'en:Flores', 'inv-emmanchement': 'en:Hafting',
   'inv-bois': 'en:Kalambo Falls', 'inv-levallois': 'en:Levallois technique', 'inv-lances': 'en:Schöningen spears',

@@ -1,3 +1,5 @@
+import { DYNASTIES } from './rois.js';
+
 // Les 6 étages de Chronos et leurs catégories.
 // « loupe » : la deuxième échelle du repère (« si … tenait en un an »).
 // depuisAns = le début de cette année-loupe, en années avant aujourd'hui.
@@ -81,6 +83,10 @@ export const ETAGES = [
       { id: 'israel', theme: 'christianisme', groupe: 'Histoire du christianisme', nom: 'Le peuple d’Israël dans l’histoire', evenements: ['tel-dan', 'exil', 'second-temple', 'temple-detruit'] },
       { id: 'jesus', theme: 'christianisme', groupe: 'Histoire du christianisme', nom: 'Jésus et les premiers chrétiens', evenements: ['naissance-jesus', 'mort-jesus', 'paul', 'constantin'] },
       { id: 'eglise', theme: 'christianisme', groupe: 'Histoire du christianisme', nom: 'L’Église à travers les siècles', evenements: ['nicee', 'schisme', 'reforme', 'vatican-2'] },
+      ...DYNASTIES.map((d) => ({
+        id: d.id, theme: 'rois', groupe: 'Rois de France', nom: d.nom, periode: d.periode,
+        debut: 2026 - d.debutAn, fin: 2026 - d.finAn, evenements: d.rois.map((r) => r.id),
+      })),
     ],
   },
   {
