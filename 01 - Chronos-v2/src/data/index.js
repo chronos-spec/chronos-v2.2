@@ -7,13 +7,14 @@ import { PERIODES } from './periodes.js';
 import { BESTIAIRE, GROUPES_ANIMAUX } from './bestiaire.js';
 import { texteAge, plageAges } from '../lib/ages.js';
 import { MONDE, LIEUX_DE, categorieDe } from './histoireMonde.js';
+import { ROIS } from './rois.js';
 import { WIKI_ANIMAUX } from './wiki.js';
 import { INVENTIONS, INVENTIONS_EXISTANTES } from './inventions.js';
 
 // Rassemble les fiches complètes (cartes.js), les événements légers (evenements.js)
 // et ceux repris de l'ancienne version (archives.js), et indique pour chacun son étage et sa catégorie.
-const PRINCIPAUX = new Set([...CARTES, ...EVENEMENTS].map((e) => e.id));
-const SOURCES = new Map([...ARCHIVES, ...AUJOURDHUI, ...EVENEMENTS, ...CARTES].map((e) => [e.id, e]));
+const PRINCIPAUX = new Set([...CARTES, ...EVENEMENTS, ...ROIS].map((e) => e.id));
+const SOURCES = new Map([...ARCHIVES, ...AUJOURDHUI, ...EVENEMENTS, ...CARTES, ...ROIS].map((e) => [e.id, e]));
 
 export const PAR_ID = {};
 ETAGES.forEach((etage) => {
