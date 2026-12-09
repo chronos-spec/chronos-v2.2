@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { PAR_ID } from '../data/index.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import ImageWiki from './ImageWiki.jsx';
 import { signaler } from '../lib/badges.js';
 import { NIVEAUX, NIVEAU_DEFI, aujourdhui, bonOrdre, corriger, texteAPartager, tirer } from '../lib/ordre.js';
@@ -168,7 +168,7 @@ export default function JeuOrdre() {
           return (
             <li key={id} className={`ordre__carte${etat ? ` ordre__carte--${etat}` : ''}`} data-etage={corrige ? e.etage : undefined}>
               <span className="ordre__rang" aria-hidden="true">{k + 1}</span>
-              <ImageWiki titre={WIKI_EVENEMENTS[id]} alt="" taille="mini" />
+              <ImageWiki titre={imageCarte(id)} alt="" taille="mini" />
               <span className="ordre__texte">
                 <span className="ordre__nom">{e.titre}</span>
                 {corrige && (

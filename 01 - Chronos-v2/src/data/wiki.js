@@ -63,6 +63,9 @@ export const WIKI_EVENEMENTS = {
   'inv-colle': 'en:Birch bark tar', 'inv-bruniquel': 'en:Bruniquel Cave',
   // Univers
   'big-bang': 'Big Bang', noyaux: 'Nucléosynthèse primordiale', lumiere: 'Fond diffus cosmologique',
+  // Dynasties des rois de France (onglet « Rois de France »)
+  'periode-merovingiens': 'Mérovingiens', 'periode-carolingiens': 'Carolingiens', 'periode-capetiens': 'Capétiens directs',
+  'periode-valois': 'Valois', 'periode-bourbons': 'Maison de Bourbon', 'periode-restauration': 'Restauration (histoire de France)',
   'periode-premiers-instants': 'Chronologie du Big Bang', etoiles: 'Étoile de population III', 'a-supernovae': 'Supernova',
   galaxies: 'Champ ultra-profond de Hubble', 'a-voie-lactee': 'Voie lactée', 'a-reionisation': 'Réionisation',
   acceleration: 'Énergie noire', 'periode-etoiles-galaxies': 'Galaxie',
@@ -158,3 +161,12 @@ export const WIKI_EVENEMENTS = {
   mur: 'Chute du mur de Berlin', 'a-11-septembre': 'Attentats du 11 septembre 2001', 'a-covid': 'Pandémie de Covid-19',
   'periode-monde': 'Organisation des Nations unies',
 };
+
+// L'image d'une carte, quelle qu'elle soit : événement, période, ou animal du bestiaire (« animal-… »).
+// À utiliser partout où l'on montre l'image d'une fiche (visites, mode classe, jeu, chemin…).
+export function imageCarte(id) {
+  if (!id) return undefined;
+  if (WIKI_EVENEMENTS[id] !== undefined) return WIKI_EVENEMENTS[id];
+  if (id.startsWith('animal-')) return WIKI_ANIMAUX[id.slice('animal-'.length)];
+  return undefined;
+}

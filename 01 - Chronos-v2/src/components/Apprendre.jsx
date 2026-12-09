@@ -1,11 +1,10 @@
 import { useEffect, useRef } from 'react';
 import { VISITES } from '../data/visites.js';
-import { ETAGES } from '../data/index.js';
 import { SEO_PAGES, avecNom } from '../data/seo.js';
 
 // Page « Apprendre » : tout ce qui raconte l'histoire pas à pas.
-// En haut, les grandes entrées (visites, mode classe, récit, méthodes) ;
-// en dessous, toutes les visites guidées rangées par étage.
+// Les grandes entrées (visites, mode classe, récit, méthodes). Les visites elles-mêmes sont listées
+// seulement dans la rubrique « Visites guidées » (/visites).
 
 const ENTREES = [
   { lien: '/visites', icone: '🎧', nom: 'Les visites guidées', texte: `${VISITES.length} histoires de 3 minutes environ, racontées étape par étape.` },
@@ -42,27 +41,6 @@ export default function Apprendre() {
         ))}
       </ul>
 
-      <h2 className="apprendre__sous-titre">Toutes les visites guidées</h2>
-      {ETAGES.map((etage) => {
-        const liste = VISITES.filter((v) => v.etage === etage.id);
-        if (!liste.length) return null;
-        return (
-          <section key={etage.id} className="apprendre__etage" data-etage={etage.id} aria-labelledby={`app-${etage.id}`}>
-            <h3 id={`app-${etage.id}`}>{etage.nom}</h3>
-            <ul className="apprendre__visites">
-              {liste.map((v) => (
-                <li key={v.id}>
-                  <a href={`/visites/${v.id}`} className="apprendre__visite">
-                    <span className="apprendre__visite-titre">{v.titre}</span>
-                    <span className="apprendre__visite-texte">{v.accroche}</span>
-                    <span className="apprendre__visite-etapes">{v.etapes.length} étapes</span>
-                  </a>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
     </article>
   );
 }

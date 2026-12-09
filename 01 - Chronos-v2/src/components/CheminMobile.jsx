@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ETAGES } from '../data/index.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
@@ -53,7 +53,7 @@ export default function CheminMobile({ onDevelopper }) {
     if (choix === null) return undefined;
     let actif = true;
     setImage(null);
-    imageDe(WIKI_EVENEMENTS[etapes[choix].carte.id], 640).then((r) => actif && setImage(r));
+    imageDe(imageCarte(etapes[choix].carte.id), 640).then((r) => actif && setImage(r));
     return () => { actif = false; };
   }, [choix, etapes]);
 

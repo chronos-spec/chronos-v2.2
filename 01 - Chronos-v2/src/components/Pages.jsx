@@ -21,6 +21,7 @@ import { PERIODES } from '../data/periodes.js';
 import { ERES } from '../data/eres.js';
 import { BESTIAIRE, GROUPES_ANIMAUX } from '../data/bestiaire.js';
 import FicheAnimal from './FicheAnimal.jsx';
+import AideVie from './AideVie.jsx';
 import { GROUPES_VIVANT } from '../data/vivant.js';
 import { ESPECES, GROUPES_HUMAINS } from '../data/especes.js';
 import { WIKI_ANIMAUX, WIKI_ESPECES } from '../data/wiki.js';
@@ -221,6 +222,7 @@ export function PageEtage({ idEtage, communs }) {
   return (
     <div className={humains && inventionsVisibles ? 'page page--inventions' : 'page'} data-etage={etage.id}>
       <Fil elements={[{ nom: 'Odyssea Temporis', lien: `/#${etage.id}` }, { nom: etage.nom }]} />
+      {etage.id === 'vie' && <AideVie />}
       {etage.id === 'vie' && (
         <RechercheEspece
           onChoisir={(d) => {

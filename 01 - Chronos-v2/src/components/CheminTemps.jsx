@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { ETAGES, PAR_ID } from '../data/index.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { dateCosmique } from '../lib/calendrier.js';
@@ -111,7 +111,7 @@ export default function CheminTemps() {
     if (choix === null) return undefined;
     let actif = true;
     setImage(null);
-    imageDe(WIKI_EVENEMENTS[etapes[choix].carte.id], 640).then((r) => actif && setImage(r));
+    imageDe(imageCarte(etapes[choix].carte.id), 640).then((r) => actif && setImage(r));
     return () => { actif = false; };
   }, [choix, etapes]);
 
@@ -134,8 +134,8 @@ export default function CheminTemps() {
     ETAGES.forEach((e, k) => {
       const siens = etapes.filter((x) => x.k === k);
       [siens[0], siens[siens.length - 1]].forEach((x, cote) => {
-        if (!x || !WIKI_EVENEMENTS[x.carte.id]) return;
-        imageDe(WIKI_EVENEMENTS[x.carte.id], 1280).then((r) => {
+        if (!x || !imageCarte(x.carte.id)) return;
+        imageDe(imageCarte(x.carte.id), 1280).then((r) => {
           if (!r) return;
           const img = new Image();
           img.onload = () => { fonds[k][cote] = img; };

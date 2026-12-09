@@ -1,6 +1,6 @@
 import { useEffect } from 'react';
 import { VISITES, VISITE_PAR_ID } from '../data/visites.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import ImageWiki from './ImageWiki.jsx';
 import VisiteTunnel from './VisiteTunnel.jsx';
 import '../visites.css';
@@ -28,7 +28,7 @@ function ListeVisites() {
           <li key={v.id} data-etage={v.etage} className="visites__choix">
             <div className="visites__mosaique" aria-hidden="true">
               {v.etapes.slice(0, 4).map((e) => (
-                <ImageWiki key={e.fiche} titre={WIKI_EVENEMENTS[e.fiche]} alt="" taille="mini" />
+                <ImageWiki key={e.fiche} titre={imageCarte(e.fiche)} alt="" taille="mini" />
               ))}
             </div>
             <h2 className="visites__nom">{v.titre}</h2>

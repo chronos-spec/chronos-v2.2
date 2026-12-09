@@ -1724,6 +1724,7 @@ a { color: inherit; }
 }
 @keyframes fiche-apparait { from { opacity: 0; transform: translateY(-8px); } to { opacity: 1; transform: none; } }
 
+.fiche-animal__zone[hidden] { display: none; }
 .fiche-animal__zone { display: flex; flex-direction: column; gap: 8px; margin-top: 16px; max-width: 70ch; }
 .fiche-animal__zone p { margin: 0; }
 .fiche-animal__liste { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 0 0 8px; }
@@ -3496,3 +3497,59 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
 .apprendre__etage h3 { margin: 32px 0 12px; font: 600 20px Inter, sans-serif; }
 .apprendre__etage .apprendre__visite { border-left: 6px solid var(--etage, #8B6CF0); }
 @media (prefers-reduced-motion: reduce) { .apprendre__entree, .apprendre__visite { transition: none; } }
+
+/* ---------- Aide d'arrivée sur un étage (Vie) ---------- */
+.aide-etage {
+  margin: 16px auto 24px;
+  max-width: 1100px;
+  padding: 24px;
+  border-radius: 24px;
+  border: 1px solid color-mix(in srgb, var(--etage) 45%, transparent);
+  background: var(--verre);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+}
+.aide-etage__tete p, .aide-etage__titre { margin: 0; }
+.aide-etage__sur-titre { color: var(--etage); font-weight: 600; text-transform: uppercase; letter-spacing: 0.06em; font-size: 14px; }
+.aide-etage__titre { margin-top: 4px !important; font-family: Fraunces, Georgia, serif; font-size: 28px; }
+.aide-etage__titre:focus-visible { outline: 3px solid var(--etage); outline-offset: 4px; border-radius: 8px; }
+.aide-etage__intro { margin-top: 8px !important; color: var(--texte-doux); }
+.aide-etage__points {
+  list-style: none;
+  margin: 24px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px 24px;
+}
+.aide-etage__points li { display: flex; gap: 16px; align-items: flex-start; line-height: 1.5; }
+.aide-etage__signe {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1px solid color-mix(in srgb, var(--etage) 60%, transparent);
+  background: color-mix(in srgb, var(--etage) 16%, transparent);
+  color: var(--etage);
+  font: 700 18px/1 Inter, system-ui, sans-serif;
+}
+.aide-etage__texte { display: block; color: var(--texte-doux); }
+.aide-etage__rappel { margin: 8px auto 0; max-width: 1100px; padding: 0 16px; }
+.aide-etage__bouton {
+  min-height: 44px;
+  padding: 8px 16px;
+  border-radius: 999px;
+  border: 1px solid var(--verre-bord);
+  background: var(--verre);
+  color: inherit;
+  font: 500 16px/1.2 Inter, system-ui, sans-serif;
+  cursor: pointer;
+}
+.aide-etage__bouton span { color: var(--etage); font-weight: 700; margin-right: 4px; }
+.aide-etage__bouton:focus-visible { outline: 3px solid var(--etage); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .aide-etage { animation: fiche-apparait 350ms ease; }
+}
+@media (max-width: 600px) { .aide-etage { margin: 12px; padding: 16px; } }

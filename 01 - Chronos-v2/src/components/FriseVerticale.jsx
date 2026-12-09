@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { idPeriode } from '../data/index.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { ERES, COULEUR_PERIODE } from '../data/eres.js';
@@ -146,7 +146,7 @@ function Rangee({ points, carteOuverte, onBasculer, couleurLieu, nom }) {
 function CarteRangee({ carte, ouvert, onBasculer, couleurLieu, chargerImage }) {
   const [image, setImage] = useState(null);
   const [chargee, setChargee] = useState(false);
-  const titreWiki = WIKI_EVENEMENTS[carte.id];
+  const titreWiki = imageCarte(carte.id);
   useEffect(() => {
     if (!chargerImage || !titreWiki) return undefined;
     let actif = true;
