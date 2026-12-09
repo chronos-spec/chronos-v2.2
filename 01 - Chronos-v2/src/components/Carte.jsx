@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { TEXTES, SOURCES } from '../data/textes.js';
 import { imageCarte } from '../data/wiki.js';
 import ImageWiki from './ImageWiki.jsx';
@@ -109,6 +110,9 @@ export default function Carte({ carte, etage, onFermer }) {
       )}
 
       {carte.invention && <QuiLaInvente carte={carte} />}
+      {/* La Chasse du temps : la couronne (Louis XIV) et le trésor final (les premiers pas sur la Lune). */}
+      {(carte.id === 'roi-louis14' || carte.id === 'fr-louis14') && <ObjetCache id="couronne" />}
+      {carte.id === 'apollo' && <ObjetCache id="tresor" />}
 
       <PendantCeTemps carte={carte} />
       {/* Monuments : bouton « Voir en 3D » (seulement si un modèle 3D existe) */}
@@ -122,7 +126,7 @@ export default function Carte({ carte, etage, onFermer }) {
 
       {/* Volet « Comment on le sait ? » : la source des fiches complètes y est rangée. */}
       {preuve && (
-        <CommentOnLeSait preuve={preuve} source={complete ? carte.source : null} sourcesPlusHaut={Boolean(TEXTES[carte.id])} />
+        <CommentOnLeSait idCarte={carte.id} preuve={preuve} source={complete ? carte.source : null} sourcesPlusHaut={Boolean(TEXTES[carte.id])} />
       )}
 
       {complete && !preuve && (

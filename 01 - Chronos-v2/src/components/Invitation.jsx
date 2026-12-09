@@ -1,0 +1,101 @@
+import { useEffect, useRef, useState } from 'react';
+import { commencerChasse, lireChasse, objetCherche, ouvrirCarnet } from '../lib/chasse.js';
+import { OBJETS } from '../data/chasse.js';
+import { allerVers } from '../lib/route.js';
+import ChoixFond from './ChoixFond.jsx';
+
+// La page /invitation?pour=Camille&de=Pierre : une enveloppe qui s'ouvre, une lettre qui monte.
+// « Camille, Pierre t'invite à jouer à la Chasse du temps. » Sans animation si l'appareil le demande.
+const nettoyer = (t) => (t || '').replace(/[<>]/g, '').trim().slice(0, 30);
+
+export default function Invitation() {
+  const params = new URLSearchParams(window.location.search);
+  const pour = nettoyer(params.get('pour'));
+  const de = nettoyer(params.get('de')) || 'Pierre';
+  const [ouverte, setOuverte] = useState(false);
+  const [etape, setEtape] = useState('lettre'); // « lettre », puis « fond » (choisir son fond d'écran)
+  const titre = useRef(null);
+  const deja = lireChasse();
+
+  useEffect(() => {
+    document.title = 'Invitation · La Chasse du temps · Odyssea Temporis';
+    window.scrollTo(0, 0);
+  }, []);
+  useEffect(() => {
+    if (ouverte) setTimeout(() => titre.current?.focus({ preventScroll: true }), 50);
+  }, [ouverte]);
+
+  // Après « J'accepte » : d'abord le fond d'écran, puis la visite du site (2 min), puis la chasse.
+  const accepter = () => {
+    setEtape('fond');
+    setTimeout(() => titre.current?.focus({ preventScroll: true }), 50);
+  };
+  const lancerTutoriel = () => {
+    commencerChasse(pour, de, true);
+    allerVers('/');
+    setTimeout(() => window.dispatchEvent(new CustomEvent('chronos-decouvrir-lancer')), 500);
+  };
+  const sansTutoriel = () => {
+    commencerChasse(pour, de);
+    const premier = objetCherche();
+    allerVers(premier?.indice?.lien || '/vie');
+    setTimeout(ouvrirCarnet, 400);
+  };
+
+  return (
+    <section className="invitation" aria-label="Invitation à la Chasse du temps">
+      <div className={ouverte ? 'enveloppe enveloppe--ouverte' : 'enveloppe'}>
+        <div className="enveloppe__dos" aria-hidden="true" />
+        <div className="lettre" aria-hidden={!ouverte}>
+          <p className="lettre__sur">Odyssea Temporis</p>
+          {etape === 'fond' ? (
+            <>
+              <h1 ref={titre} tabIndex={-1} className="lettre__titre">Étape 1 : choisis ton fond d’écran</h1>
+              <p>Le site sera à tes couleurs pendant toute l’aventure. Tu pourras en changer à tout moment avec le bouton « Fond ».</p>
+              <ChoixFond integre />
+              <p className="lettre__conseil">Étape 2 : une visite du site en 2 minutes, pour apprendre à t’y repérer. Ensuite, la chasse commence !</p>
+              <div className="lettre__boutons">
+                <button type="button" className="chasse-bouton" onClick={lancerTutoriel}>Lancer la visite du site</button>
+                <button type="button" className="chasse-bouton chasse-bouton--leger" onClick={sansTutoriel}>Passer, je connais le site</button>
+              </div>
+            </>
+          ) : (
+            <>
+            <h1 ref={titre} tabIndex={-1} className="lettre__titre">
+              {pour ? `${pour}, ` : ''}{de} t’invite à jouer !
+            </h1>
+            <p>
+              Bienvenue dans <strong>la Chasse du temps</strong>. {OBJETS.length} objets sont cachés dans le site,
+              du Big Bang à aujourd’hui : un silex, un trilobite, une couronne… et même un ptérosaure égaré.
+            </p>
+            <p>
+              Chaque objet trouvé te donne un chiffre et la devinette du suivant. À la fin, les chiffres forment
+              une date : retrouve l’événement qui s’est passé ce jour-là pour décrocher ton diplôme d’explorateur.
+            </p>
+            <p className="lettre__conseil">
+              Ton carnet est dans le bouton <strong>🧭 Jeu</strong>, en haut de l’écran. Si tu bloques, il y a des indices.
+            </p>
+            {deja && !deja.fin && <p className="lettre__conseil">Tu as déjà une chasse en cours : accepter la relancera depuis le début.</p>}
+            <div className="lettre__boutons">
+              <button type="button" className="chasse-bouton" onClick={accepter} tabIndex={ouverte ? 0 : -1}>
+                J’accepte l’invitation
+              </button>
+              <a className="chasse-bouton chasse-bouton--leger" href="/" tabIndex={ouverte ? 0 : -1}>Plus tard</a>
+            </div>
+            </>
+          )}
+          <p className="lettre__signature">— {de}</p>
+        </div>
+        <div className="enveloppe__face" aria-hidden="true" />
+        <div className="enveloppe__rabat" aria-hidden="true" />
+        {!ouverte && (
+          <button type="button" className="enveloppe__cachet" onClick={() => setOuverte(true)}>
+            <span aria-hidden="true">⌛</span>
+            <span className="enveloppe__ouvrir">{pour ? `${pour}, ouvre ta lettre` : 'Ouvrir la lettre'}</span>
+          </button>
+        )}
+      </div>
+      {!ouverte && <p className="invitation__de">Une lettre de {de}</p>}
+    </section>
+  );
+}

@@ -1,3 +1,6 @@
+import VisiteEtage from './components/VisiteEtage.jsx';
+import Invitation from './components/Invitation.jsx';
+import ChasseAnnonce from './components/ChasseAnnonce.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
 import { ETAGES, PAR_ID } from './data/index.js';
 import Ciel from './components/Ciel.jsx';
@@ -47,6 +50,8 @@ function etagePourAns(ans) {
 
 export default function App() {
   const route = useRoute();
+  // L'invitation à la Chasse du temps : /invitation, ou /?invitation&pour=…&de=… (adresse qui marche partout).
+  const invitationDemandee = route.etage === 'invitation' || new URLSearchParams(window.location.search).has('invitation');
   const accueil = route.page === 'accueil';
   const estMobile = useEstMobile();
   const [etageVu, setEtageActif] = useState(null); // null = écran d'accueil
@@ -221,10 +226,14 @@ export default function App() {
     <div className="app" data-etage={etageActif || 'univers'}>
       <a className="lien-evitement" href={accueil ? '#univers' : '#contenu'}>{accueil ? 'Aller à la frise' : 'Aller au contenu'}</a>
       <Ciel />
+      <ChasseAnnonce />
+      <VisiteEtage />
       <VaisseauMobile />
       <Entete etages={ETAGES} etageActif={etageActif} index={index} onAller={aller} accueil={accueil} />
 
-      {route.page === 'intro' ? (
+      {invitationDemandee ? (
+        <Invitation />
+      ) : route.page === 'intro' ? (
         <main id="contenu">
           <IntroAccueil />
         </main>
@@ -299,6 +308,8 @@ export default function App() {
             <Suspense fallback={null}>
               <MaVie naissance={route.periode || ''} />
             </Suspense>
+          ) : route.etage === 'invitation' ? (
+            <Invitation />
           ) : route.etage === 'recit' ? (
             <Recit />
           ) : route.etage === 'apprendre' ? (

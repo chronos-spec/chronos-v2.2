@@ -6,7 +6,12 @@ import { COULEURS_UNIES, lireFond, enregistrerFond } from '../lib/fond.js';
 const MODES = [
   { id: 'etage', nom: 'Ambiance de l’étage', texte: 'Une couleur par étage (par défaut).' },
   { id: 'etoiles', nom: 'Nuit étoilée', texte: 'Le ciel étoilé, partout.' },
+  { id: 'nebuleuse', nom: 'Nébuleuse', texte: 'Des nuages de gaz roses et bleus, comme vus par un télescope.' },
+  { id: 'aurore', nom: 'Aurore boréale', texte: 'Des voiles verts et violets qui ondulent lentement.' },
+  { id: 'crepuscule', nom: 'Crépuscule', texte: 'Le ciel juste après le coucher du soleil.' },
+  { id: 'abysses', nom: 'Abysses', texte: 'Le bleu profond de l’océan, traversé de rayons de lumière.' },
   { id: 'periode', nom: 'Image de la période', texte: 'Une image de l’époque que vous regardez, assombrie pour rester lisible.' },
+  { id: 'espace', nom: 'Photo de l’espace', texte: 'Les « Piliers de la création », photographiés par le télescope James Webb.' },
   { id: 'uni', nom: 'Couleur unie', texte: 'Un fond calme, sans décor.' },
 ];
 
@@ -48,6 +53,7 @@ export default function ChoixFond({ integre = false }) {
                   checked={fond.mode === m.id}
                   onChange={() => choisir({ ...fond, mode: m.id })}
                 />
+                <span className={`fond-choix__apercu fond-apercu--${m.id}`} aria-hidden="true" />
                 <span>
                   <span className="fond-choix__nom">{m.nom}</span>
                   <span className="fond-choix__texte">{m.texte}</span>
@@ -58,6 +64,7 @@ export default function ChoixFond({ integre = false }) {
           {fond.mode === 'uni' && (
             <fieldset className="fond-choix__groupe">
               <legend className="fond-choix__titre">Couleur</legend>
+              <p className="fond-choix__texte">Sombres, ou claires (le site passe alors en mode clair).</p>
               <div className="fond-choix__couleurs">
                 {COULEURS_UNIES.map((c) => (
                   <label key={c.id} className="fond-choix__couleur" style={{ '--c': c.valeur }}>

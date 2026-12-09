@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RACINE, NOEUD_PAR_ID, noeudDeFeuille, TOUS, cheminNoeud } from '../data/arbreZoom.js';
 import { ETAGES } from '../data/index.js';
@@ -110,9 +111,10 @@ export default function ArbreZoom({ cible = null, idFeuille = null, idTitre = 't
     const lireCouleurs = () => {
       const st = getComputedStyle(boite.current);
       couleurs.current = {
-        vie: st.getPropertyValue('--etage-rgb').trim() || couleurs.current.vie,
-        eteint: st.getPropertyValue('--eteint').trim() || couleurs.current.eteint,
-        texte: st.getPropertyValue('--texte').trim() || couleurs.current.texte,
+        // La scène de l'arbre reste toujours sombre (même avec un fond clair) : ses couleurs ne changent pas.
+        vie: st.getPropertyValue('--arbre-feuille-rgb').trim() || couleurs.current.vie,
+        eteint: st.getPropertyValue('--arbre-eteint').trim() || couleurs.current.eteint,
+        texte: st.getPropertyValue('--arbre-texte').trim() || couleurs.current.texte,
       };
     };
     lireCouleurs();
@@ -546,6 +548,7 @@ export default function ArbreZoom({ cible = null, idFeuille = null, idTitre = 't
             <div className="az__fiche" role="region" aria-labelledby="az-fiche-nom">
               <button type="button" className="az__fermer" onClick={() => setFiche(null)} aria-label="Fermer la fiche">×</button>
               <ImageWiki titre={ouverte.wiki} alt={ouverte.nom} taille="moyenne" />
+              {ouverte.idFeuille === 'h-sapiens' && <ObjetCache id="silex" className="objet-cache--coin" />}
               <h3 id="az-fiche-nom" className="az__fiche-nom">
                 {ouverte.eteint && <span aria-hidden="true">† </span>}
                 {ouverte.nom}

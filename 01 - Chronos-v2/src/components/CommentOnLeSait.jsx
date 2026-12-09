@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { PREUVES, CERTITUDES } from '../data/preuves.js';
 
 // Le volet « Comment on le sait ? » d'une carte.
@@ -6,7 +7,7 @@ import { PREUVES, CERTITUDES } from '../data/preuves.js';
 //   preuve          : { types: [...], certitude } (voir preuveDe dans data/preuves.js)
 //   source          : la source de la fiche complète, ou null
 //   sourcesPlusHaut : vrai si les sources sont déjà affichées dans le texte de la carte
-export default function CommentOnLeSait({ preuve, source, sourcesPlusHaut }) {
+export default function CommentOnLeSait({ preuve, source, sourcesPlusHaut, idCarte }) {
   const certitude = preuve.certitude ? CERTITUDES[preuve.certitude] : null;
 
   return (
@@ -21,6 +22,7 @@ export default function CommentOnLeSait({ preuve, source, sourcesPlusHaut }) {
       </summary>
 
       <div className="preuve__contenu">
+        {idCarte === 'dinosaures' && <ObjetCache id="meteorite" />}
         {preuve.types.length > 0 && (
           <dl className="preuve__liste">
             {preuve.types.map((t) => (

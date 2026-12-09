@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { geoEqualEarth, geoPath, geoInterpolate } from 'd3-geo';
 import { feature } from 'topojson-client';
@@ -317,6 +318,7 @@ function Defi({ visite, onRejouer }) {
       <p className="sr-only" aria-live="polite">{annonce}</p>
       {corrige ? (
         <div className="tunnel__defi-fin" role="status">
+          <ObjetCache id="main" />
           <p className="tunnel__defi-resultat">{reussi ? '🏆 Bravo, tout est dans l’ordre !' : 'Presque ! Regarde les dates, puis réessaie.'}</p>
           <div className="tunnel__commandes">
             <button type="button" className="bouton-principal" onClick={() => { setIds(tirerDefi(visite)); setCorrige(false); setAnnonce(''); }}>Nouveau défi</button>
@@ -340,7 +342,8 @@ export default function VisiteTunnel({ visite }) {
   });
   const calme = moinsDeMouvement || doux;
   const [n, setN] = useState(0);
-  const [precedent, setPrecedent] = useState(null); // l'étape qui nous dépasse pendant le saut
+  const [precedent, setPrecedent] = useState(null); // l'étape qui s'en va pendant le changement
+  const [sens, setSens] = useState(1); // 1 : on avance (la carte arrive de la droite) ; -1 : on recule
   const [lecture, setLecture] = useState(false);
   const [defi, setDefi] = useState(false);
   const [son, setSon] = useState(false);
@@ -382,8 +385,9 @@ export default function VisiteTunnel({ visite }) {
     const b = PAR_ID[visite.etapes[suivant].fiche]?.ans ?? 1;
     elan.current = 4 + Math.min(20, Math.abs(log(a) - log(b)) * 6);
     setTimeout(() => { elan.current = 1; }, DUREE_SAUT * 0.7);
+    setSens(suivant > ancien ? 1 : -1);
     setPrecedent(ancien);
-    setTimeout(() => setPrecedent(null), 900);
+    setTimeout(() => setPrecedent(null), 700);
     setN(suivant);
   }, [total, visite.etapes]);
 
@@ -432,21 +436,20 @@ export default function VisiteTunnel({ visite }) {
     return () => document.removeEventListener('keydown', touche);
   }, [aller, n, defi]);
 
-  // Téléphone et tablette : balayer l'écran pour changer d'étape, comme on tourne les pages d'un livre.
-  // Le doigt va vers la gauche → étape suivante ; vers la droite → étape précédente.
+  // Balayer pour changer d'étape, comme on tourne les pages d'un livre (doigt, souris ou stylet).
+  // Vers la gauche → étape suivante ; vers la droite → étape précédente.
   // Un geste surtout horizontal et assez long (60 px) : le défilement vertical n'est pas gêné.
   const toucherDepart = useRef(null);
   const debutBalayage = (e) => {
-    const t = e.touches[0];
-    toucherDepart.current = t ? { x: t.clientX, y: t.clientY } : null;
+    if (e.button !== undefined && e.button !== 0) return;
+    toucherDepart.current = { x: e.clientX, y: e.clientY };
   };
   const finBalayage = (e) => {
     const d = toucherDepart.current;
     toucherDepart.current = null;
-    const t = e.changedTouches[0];
-    if (!d || !t || defi) return;
-    const dx = t.clientX - d.x;
-    const dy = t.clientY - d.y;
+    if (!d || defi) return;
+    const dx = e.clientX - d.x;
+    const dy = e.clientY - d.y;
     if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
     if (dx < 0 && n === total - 1) { setLecture(false); arreterVoix(); setDefi(true); return; }
     aller(dx < 0 ? n + 1 : n - 1);
@@ -485,15 +488,15 @@ export default function VisiteTunnel({ visite }) {
         <Defi visite={visite} onRejouer={rejouer} />
       ) : (
         <>
-          <div className="tunnel__scene" onTouchStart={debutBalayage} onTouchEnd={finBalayage}>
+          <div className="tunnel__scene" onPointerDown={debutBalayage} onPointerUp={finBalayage} onPointerCancel={() => { toucherDepart.current = null; }}>
             {/* L'étape qui nous dépasse (décor) */}
             {fichePrec && !calme && (
-              <div key={`p-${precedent}`} className="tunnel__panneau tunnel__panneau--part" aria-hidden="true" data-etage={fichePrec.etage}>
+              <div key={`p-${precedent}`} className={`tunnel__panneau tunnel__panneau--part tunnel__panneau--${sens > 0 ? 'vers-gauche' : 'vers-droite'}`} aria-hidden="true" data-etage={fichePrec.etage}>
                 <ImageWiki titre={imageCarte(fichePrec.id)} alt="" taille="carte" />
               </div>
             )}
             {/* L'étape en cours, qui arrive du fond */}
-            <article key={n} className="tunnel__panneau tunnel__panneau--arrive" data-etage={fiche.etage}>
+            <article key={n} className={`tunnel__panneau tunnel__panneau--arrive tunnel__panneau--${sens > 0 ? 'de-droite' : 'de-gauche'}`} data-etage={fiche.etage}>
               <ImageWiki titre={imageCarte(fiche.id)} alt={fiche.image?.description || fiche.titre} taille="carte" />
               <div className="tunnel__panneau-texte">
                 <p className="tunnel__etiquettes">
@@ -520,7 +523,8 @@ export default function VisiteTunnel({ visite }) {
           )}
 
           <div className="tunnel__commandes">
-            <button type="button" className="verre bouton-secondaire" onClick={() => aller(n - 1)} disabled={n === 0}>← Précédent</button>
+            {/* Précédent / Suivant : cachés à l'écran (on balaie), mais présents pour le clavier et les lecteurs d'écran. */}
+            <button type="button" className="verre bouton-secondaire visible-au-focus" onClick={() => aller(n - 1)} disabled={n === 0}>← Précédent</button>
             {voix && (
               <button type="button" className="bouton-principal" onClick={() => setLecture((l) => !l)} aria-pressed={lecture}>
                 {lecture ? 'Pause' : 'Lecture'}
@@ -529,13 +533,13 @@ export default function VisiteTunnel({ visite }) {
             {derniere ? (
               <button type="button" className="verre bouton-secondaire" onClick={() => { setLecture(false); arreterVoix(); setDefi(true); }}>Mini-défi →</button>
             ) : (
-              <button type="button" className="verre bouton-secondaire" onClick={() => aller(n + 1)}>Suivant →</button>
+              <button type="button" className="verre bouton-secondaire visible-au-focus" onClick={() => aller(n + 1)}>Suivant →</button>
             )}
             <a className="verre bouton-secondaire" href={lienExplorer}>
               Quitter et explorer ici<span className="sr-only"> : {fiche.titre}</span>
             </a>
           </div>
-          <p className="tunnel__aide">Sur téléphone, balayez l’écran pour changer d’étape. Au clavier : ← → pour changer d’étape, Échap pour quitter.</p>
+          <p className="tunnel__aide"><span aria-hidden="true">👆 ⟵ </span>Glissez la carte vers la gauche pour passer à l’étape suivante (vers la droite pour revenir). Au clavier : ← →, Échap pour quitter.</p>
         </>
       )}
     </section>

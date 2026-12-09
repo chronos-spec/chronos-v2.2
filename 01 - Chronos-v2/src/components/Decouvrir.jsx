@@ -133,7 +133,7 @@ export default function Decouvrir() {
   // Première visite : la bulle d'invitation (une seule fois, mémorisée dans le navigateur).
   useEffect(() => {
     try {
-      if (!localStorage.getItem(CLE_VU)) setInvitation(true);
+      if (!localStorage.getItem(CLE_VU) && !window.location.pathname.startsWith('/invitation') && !new URLSearchParams(window.location.search).has('invitation')) setInvitation(true);
     } catch { /* stockage indisponible : pas de bulle */ }
   }, []);
   const fermerInvitation = () => {
@@ -148,8 +148,17 @@ export default function Decouvrir() {
   };
   const quitter = () => {
     setEtape(-1);
+    window.dispatchEvent(new CustomEvent('chronos-decouvrir-fini'));
     requestAnimationFrame(() => bouton.current?.focus());
   };
+
+  // Lancement demandé ailleurs (l'invitation à la Chasse du temps commence par cette visite).
+  useEffect(() => {
+    const lancer = () => commencer();
+    window.addEventListener('chronos-decouvrir-lancer', lancer);
+    return () => window.removeEventListener('chronos-decouvrir-lancer', lancer);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   // Chaque étape : on joue son action et on met son élément en lumière.
   useEffect(() => {

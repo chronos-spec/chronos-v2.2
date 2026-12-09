@@ -1,3 +1,4 @@
+import ObjetCache from './ObjetCache.jsx';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { PAR_ID } from '../data/index.js';
 import { dateCosmique, dateLoupe } from '../lib/calendrier.js';
@@ -112,6 +113,7 @@ function Resultat({ naissance, aujourdhui, onPartager, message }) {
   return (
     <section className="ma-vie__resultat" aria-labelledby="ma-vie-titre-resultat" aria-live="polite">
       <h2 id="ma-vie-titre-resultat">Ta vie dans l’année cosmique</h2>
+      <ObjetCache id="bougie" />
       <div className="ma-vie__chiffre verre">
         <p>
           Si toute l’histoire de l’Univers tenait en un an, tu existerais depuis
