@@ -3553,3 +3553,55 @@ html.chemin-arret { overflow: hidden; } /* chemin distendu : on regarde, on ne d
   .aide-etage { animation: fiche-apparait 350ms ease; }
 }
 @media (max-width: 600px) { .aide-etage { margin: 12px; padding: 16px; } }
+
+/* ---------- Fond d'écran choisi par le visiteur (bouton « Fond » de l'en-tête) ---------- */
+/* Nuit étoilée : le ciel de l'Univers, partout. */
+body[data-fond='etoiles'] .ciel { opacity: 1; }
+body[data-fond='etoiles']::before { background: linear-gradient(180deg, #05060F, #141236); }
+body[data-fond='etoiles']::after { opacity: 0; }
+/* Couleur unie : sans décor ni étoiles. */
+body[data-fond='uni'] .ciel { opacity: 0; }
+body[data-fond='uni']::before { background: var(--fond-uni, #0B0B1A); }
+body[data-fond='uni']::after { opacity: 0; }
+/* Image de la période : sous un voile sombre, pour garder le contraste des textes. */
+body[data-fond='periode'] .ciel { opacity: 0; }
+body[data-fond='periode']::after {
+  background:
+    linear-gradient(180deg, rgba(5, 7, 20, 0.72), rgba(5, 7, 20, 0.86)),
+    var(--fond-photo, none) center / cover no-repeat;
+  opacity: 1;
+}
+
+.fond-choix { position: relative; }
+.fond-choix__bouton {
+  display: inline-flex; align-items: center; gap: 8px; min-height: 44px; min-width: 44px; padding: 0 14px;
+  border-radius: 999px; border: 1px solid var(--verre-bord); background: var(--verre); color: inherit;
+  font: 600 16px/1 Inter, system-ui, sans-serif; cursor: pointer;
+}
+.fond-choix__bouton:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+.fond-choix__icone {
+  width: 18px; height: 18px; border-radius: 50%;
+  background: conic-gradient(#8B5CF6, #F97316, #4ADE80, #E0B15A, #EF4444, #3B82F6, #8B5CF6);
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.6);
+}
+.fond-choix__menu {
+  position: absolute; top: calc(100% + 10px); right: 0; z-index: 60; width: min(340px, 92vw);
+  padding: 16px; border-radius: 22px; background: var(--ciel-milieu); border: 1px solid var(--verre-bord);
+  box-shadow: 0 20px 60px var(--ombre-profonde); display: flex; flex-direction: column; gap: 16px;
+}
+.fond-choix__groupe { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; }
+.fond-choix__titre { padding: 0; margin-bottom: 4px; font-family: Fraunces, Georgia, serif; font-weight: 600; font-size: 19px; }
+.fond-choix__option { display: flex; gap: 12px; align-items: flex-start; padding: 8px; border-radius: 14px; cursor: pointer; min-height: 44px; }
+.fond-choix__option:hover { background: var(--verre); }
+.fond-choix__option input { width: 20px; height: 20px; margin: 2px 0 0; accent-color: var(--etage, #8B5CF6); flex: none; }
+.fond-choix__nom { display: block; font-weight: 600; }
+.fond-choix__texte { display: block; font-size: 15px; color: var(--texte-doux); line-height: 1.4; }
+.fond-choix__couleurs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.fond-choix__couleur { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 44px; cursor: pointer; font-size: 14px; }
+.fond-choix__couleur input { position: absolute; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
+.fond-choix__pastille { width: 40px; height: 40px; border-radius: 50%; background: var(--c); border: 2px solid rgba(255, 255, 255, 0.35); }
+.fond-choix__couleur input:checked + .fond-choix__pastille { border-color: #fff; box-shadow: 0 0 0 3px var(--focus); }
+.fond-choix__couleur input:focus-visible + .fond-choix__pastille { outline: 3px solid var(--focus); outline-offset: 3px; }
+/* Téléphone : le choix du fond est dans le menu (l'en-tête est déjà plein). */
+@media (max-width: 699px) { .fond-choix--entete { display: none; } }
+.fond-choix--integre { display: flex; flex-direction: column; gap: 16px; margin: 16px 0; }

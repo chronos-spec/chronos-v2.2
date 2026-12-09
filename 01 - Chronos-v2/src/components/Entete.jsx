@@ -1,5 +1,6 @@
 import Recherche from './Recherche.jsx';
 import ZoomControles from './ZoomControles.jsx';
+import ChoixFond from './ChoixFond.jsx';
 import Jeu from './Jeu.jsx';
 import Decouvrir from './Decouvrir.jsx';
 import MenuExplorer from './MenuExplorer.jsx';
@@ -40,6 +41,7 @@ export default function Entete({ etages, etageActif, index: indexRecherche, onAl
       {/* Visite automatique d'une minute (et sa bulle d'invitation à la première visite) */}
       <Decouvrir />
       <Jeu />
+      <ChoixFond />
 
       <ZoomControles
         classe="entete__zoom"

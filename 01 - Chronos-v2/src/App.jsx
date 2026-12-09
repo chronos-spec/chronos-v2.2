@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } fro
 import { ETAGES, PAR_ID } from './data/index.js';
 import Ciel from './components/Ciel.jsx';
 import { brancherFondMobile } from './lib/fondMobile.js';
+import { brancherFond } from './lib/fond.js';
 import Entete from './components/Entete.jsx';
 import Etage from './components/Etage.jsx';
 import CheminTemps from './components/CheminTemps.jsx';
@@ -70,7 +71,7 @@ export default function App() {
 
   // Badges : pages visitées, fiches ouvertes, une visite par jour.
   useEffect(() => { noterVisite(); }, []);
-  useEffect(() => { brancherFondMobile(); }, []); // téléphone : fond par étage, dézoom en défilant vite
+  useEffect(() => { brancherFondMobile(); brancherFond(); }, []); // téléphone : fond par étage, dézoom en défilant vite
   useEffect(() => {
     if (route.etage === 'ensemble' && route.page === 'periode') signaler('page', 'vue-ensemble');
     else if (route.etage) signaler('page', route.etage);
