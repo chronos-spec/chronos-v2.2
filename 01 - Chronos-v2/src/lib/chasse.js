@@ -51,11 +51,12 @@ export function chiffres(etat) {
 
 // Le lien d'invitation (prénom de l'invité, prénom de celui qui invite).
 export function lienInvitation(pour, de) {
+  // Sur la page d'accueil (« /?invitation… ») : cette adresse marche toujours, quel que soit l'hébergement.
   const p = new URLSearchParams();
   if (pour?.trim()) p.set('pour', pour.trim());
   if (de?.trim()) p.set('de', de.trim());
   const q = p.toString();
-  return `${window.location.origin}/invitation${q ? `?${q}` : ''}`;
+  return `${window.location.origin}/?invitation${q ? `&${q}` : ''}`;
 }
 
 // Le hook React : l'état à jour, et le dernier événement (pour les annonces).

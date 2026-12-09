@@ -15,6 +15,13 @@ export const COULEURS_UNIES = [
   { id: 'foret', nom: 'Forêt', valeur: '#0E2A1E' },
   { id: 'prune', nom: 'Prune', valeur: '#2A1430' },
   { id: 'brique', nom: 'Brique', valeur: '#2E120C' },
+  // Couleurs claires : le site passe alors en « mode clair » (textes foncés, couleurs d'étage foncées).
+  { id: 'ivoire', nom: 'Ivoire', valeur: '#F7F3EA', clair: true },
+  { id: 'sable', nom: 'Sable', valeur: '#EFE4CF', clair: true },
+  { id: 'ciel', nom: 'Ciel', valeur: '#E4EDF8', clair: true },
+  { id: 'menthe', nom: 'Menthe', valeur: '#E1F1E8', clair: true },
+  { id: 'rose', nom: 'Rose poudré', valeur: '#F6E7EA', clair: true },
+  { id: 'lavande', nom: 'Lavande', valeur: '#ECE7F7', clair: true },
 ];
 
 // Image de l'étage, quand on n'est pas sur une page de période.
@@ -64,6 +71,8 @@ export function appliquerFond(fond) {
   corps.dataset.fond = fond.mode;
   const c = COULEURS_UNIES.find((x) => x.id === fond.couleur) || COULEURS_UNIES[0];
   corps.style.setProperty('--fond-uni', c.valeur);
+  if (fond.mode === 'uni' && c.clair) corps.dataset.clair = '';
+  else delete corps.dataset.clair;
   titreMontre = null;
   majImage();
 }

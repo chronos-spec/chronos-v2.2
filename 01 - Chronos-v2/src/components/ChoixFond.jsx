@@ -64,6 +64,7 @@ export default function ChoixFond({ integre = false }) {
           {fond.mode === 'uni' && (
             <fieldset className="fond-choix__groupe">
               <legend className="fond-choix__titre">Couleur</legend>
+              <p className="fond-choix__texte">Sombres, ou claires (le site passe alors en mode clair).</p>
               <div className="fond-choix__couleurs">
                 {COULEURS_UNIES.map((c) => (
                   <label key={c.id} className="fond-choix__couleur" style={{ '--c': c.valeur }}>

@@ -143,3 +143,39 @@ body[data-etage='vie'] { --fond-1: #04140E; --fond-2: #124A33; }
 body[data-etage='humains'] { --fond-1: #140D04; --fond-2: #5A3A0E; }
 body[data-etage='histoire'] { --fond-1: #16060A; --fond-2: #5C1620; }
 body[data-etage='aujourdhui'] { --fond-1: #040D1C; --fond-2: #123A6E; }
+
+/* ---------- Mode clair : quand le visiteur choisit une couleur unie claire (bouton « Fond ») ----------
+   Les textes deviennent foncés, le verre devient blanc, et chaque étage prend sa couleur foncée
+   (lisible sur fond clair, contraste AA). */
+body[data-clair] {
+  --ciel-haut: #FFFFFF;
+  --ciel-milieu: #FBF9F4;
+  --ciel-bas: #F3EFE6;
+  --verre: rgba(255, 255, 255, 0.78);
+  --entete-fond: rgba(255, 255, 255, 0.88);
+  --fond-etiquette: rgba(255, 255, 255, 0.94);
+  --verre-bord: rgba(30, 33, 48, 0.16);
+  --ombre-profonde: rgba(30, 33, 48, 0.18);
+  --etoile: #1E2130;
+  --texte: #1E2130;
+  --texte-doux: #4E5468;
+  --focus: #1E2130;
+  --eteint: #B45309;
+  --invention: #0F766E;
+  --invention-rgb: 15, 118, 110;
+  --jeu-accent: #7A5000;
+  --jeu-accent-encre: #FFFFFF;
+  --jeu-bon: #166534;
+  --jeu-faux: #B91C1C;
+  --jeu-carte-fond: rgba(30, 33, 48, 0.05);
+  --carte-grille: rgba(30, 33, 48, 0.12);
+  color-scheme: light;
+}
+body[data-clair], body[data-clair] [data-etage="univers"] { --etage: #6D28D9; --etage-rgb: 109, 40, 217; }
+body[data-clair][data-etage="terre"], body[data-clair] [data-etage="terre"] { --etage: #9A3412; --etage-rgb: 154, 52, 18; }
+body[data-clair][data-etage="vie"], body[data-clair] [data-etage="vie"] { --etage: #166534; --etage-rgb: 22, 101, 52; }
+body[data-clair][data-etage="humains"], body[data-clair] [data-etage="humains"] { --etage: #7A5000; --etage-rgb: 122, 80, 0; }
+body[data-clair][data-etage="histoire"], body[data-clair] [data-etage="histoire"] { --etage: #B91C1C; --etage-rgb: 185, 28, 28; }
+body[data-clair][data-etage="aujourdhui"], body[data-clair] [data-etage="aujourdhui"] { --etage: #1D4ED8; --etage-rgb: 29, 78, 216; }
+/* Mode clair : les couleurs officielles des ères et des lieux, assombries pour rester lisibles en texte. */
+body[data-clair] { --assombrir: 55%; }

@@ -1003,7 +1003,7 @@ a { color: inherit; }
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ere);
+  color: var(--ere-texte, var(--ere));
   white-space: nowrap;
 }
 .ere__detail { font-weight: 500; letter-spacing: 0.02em; text-transform: none; color: var(--texte-doux); }
@@ -1154,7 +1154,7 @@ a { color: inherit; }
   border-radius: 12px;
   border-left: 4px solid var(--ere);
   background: color-mix(in srgb, var(--ere) 18%, transparent);
-  color: var(--ere);
+  color: var(--ere-texte, var(--ere));
   font-size: 15px;
   font-weight: 700;
   letter-spacing: 0.08em;
@@ -1462,7 +1462,7 @@ a { color: inherit; }
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--lieu) 60%, transparent);
   background: color-mix(in srgb, var(--lieu) 16%, var(--ciel-milieu));
-  color: var(--lieu);
+  color: var(--lieu-texte, var(--lieu));
   font-weight: 700;
   white-space: nowrap;
 }
@@ -1539,7 +1539,7 @@ a { color: inherit; }
   padding: 1px 8px;
   border-radius: 999px;
   border: 1px solid color-mix(in srgb, var(--lieu) 60%, transparent);
-  color: var(--lieu);
+  color: var(--lieu-texte, var(--lieu));
   font-size: 13px;
   font-weight: 600;
 }
@@ -1566,7 +1566,7 @@ a { color: inherit; }
   border-radius: 12px;
   border-left: 4px solid var(--ere);
   background: color-mix(in srgb, var(--ere) 18%, transparent);
-  color: var(--ere);
+  color: var(--ere-texte, var(--ere));
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -3795,3 +3795,7 @@ body[data-fond='espace']::after {
 .fond-apercu--uni { background: var(--fond-uni, #1E2430); }
 .fond-choix__option { align-items: center; }
 .fond-choix__menu { max-height: min(80svh, 640px); overflow-y: auto; }
+
+/* Mode clair : textes aux couleurs des ères et des lieux, assombris (contraste AA sur fond clair). */
+body[data-clair] .page__ere, body[data-clair] .troncon--ere, body[data-clair] [style*='--ere'] { --ere-texte: color-mix(in srgb, var(--ere) var(--assombrir), #000); }
+body[data-clair] [style*='--lieu'] { --lieu-texte: color-mix(in srgb, var(--lieu) var(--assombrir), #000); }
