@@ -111,9 +111,10 @@ export default function ArbreZoom({ cible = null, idFeuille = null, idTitre = 't
     const lireCouleurs = () => {
       const st = getComputedStyle(boite.current);
       couleurs.current = {
-        vie: st.getPropertyValue('--etage-rgb').trim() || couleurs.current.vie,
-        eteint: st.getPropertyValue('--eteint').trim() || couleurs.current.eteint,
-        texte: st.getPropertyValue('--texte').trim() || couleurs.current.texte,
+        // La scène de l'arbre reste toujours sombre (même avec un fond clair) : ses couleurs ne changent pas.
+        vie: st.getPropertyValue('--arbre-feuille-rgb').trim() || couleurs.current.vie,
+        eteint: st.getPropertyValue('--arbre-eteint').trim() || couleurs.current.eteint,
+        texte: st.getPropertyValue('--arbre-texte').trim() || couleurs.current.texte,
       };
     };
     lireCouleurs();

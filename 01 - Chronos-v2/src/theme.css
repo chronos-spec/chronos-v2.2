@@ -39,6 +39,13 @@
   --carte-bouton: #ECE8DE;
   --poignee: #D6D2C8;
 
+  /* L'arbre du vivant (canvas) : sa scène reste sombre, même en mode clair, donc ses couleurs sont fixes. */
+  --arbre-feuille-rgb: 74, 222, 128;
+  --arbre-eteint: #F59E0B;
+  --arbre-texte: #ECEEF5;
+  --arbre-scene-haut: #05060f;
+  --arbre-scene-bas: #0b1030;
+
   /* Extinction : l'ambre est réservé aux espèces et groupes disparus */
   --eteint: #F59E0B;
 

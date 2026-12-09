@@ -2482,8 +2482,18 @@ a { color: inherit; }
 .az__scene {
   position: relative; height: min(calc(calc(100vh / var(--zp, 1)) - 220px), 760px); min-height: 420px;
   border-radius: 24px; overflow: hidden;
-  background: radial-gradient(ellipse at 50% 100%, rgba(var(--etage-rgb), 0.12), transparent 60%), linear-gradient(180deg, #05060f, #0b1030);
-  box-shadow: inset 0 0 0 1px rgba(var(--etage-rgb), 0.3);
+  background: radial-gradient(ellipse at 50% 100%, rgba(var(--arbre-feuille-rgb), 0.12), transparent 60%), linear-gradient(180deg, var(--arbre-scene-haut), var(--arbre-scene-bas));
+  box-shadow: inset 0 0 0 1px rgba(var(--arbre-feuille-rgb), 0.3);
+  color-scheme: dark;
+  /* Toujours les couleurs « nuit » dans la scène (fiche comprise), même si le visiteur a choisi un fond clair. */
+  --texte: var(--arbre-texte);
+  --texte-doux: #B9BED0;
+  --etage: rgb(var(--arbre-feuille-rgb));
+  --etage-rgb: var(--arbre-feuille-rgb);
+  --eteint: var(--arbre-eteint);
+  --focus: #FFFFFF;
+  --verre-bord: rgba(255, 255, 255, 0.10);
+  color: var(--texte);
 }
 .az__toile { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; }
 .az__toile:active { cursor: grabbing; }
