@@ -36,7 +36,9 @@ export function lireFond() {
 }
 
 // Le titre Wikipédia de l'image à montrer, d'après l'adresse (/vie/jurassique) ou l'étage à l'écran.
+const IMAGE_ESPACE = 'Piliers de la Création';
 function titreImage() {
+  if (document.body.dataset.fond === 'espace') return IMAGE_ESPACE;
   const [etage, periode] = window.location.pathname.split('/').filter(Boolean);
   if (periode && imageCarte(`periode-${periode}`)) return imageCarte(`periode-${periode}`);
   const id = IMAGE_ETAGE[etage] ? etage : document.body.dataset.etage;
@@ -46,7 +48,7 @@ function titreImage() {
 let titreMontre = null;
 function majImage() {
   const corps = document.body;
-  if (corps.dataset.fond !== 'periode') return;
+  if (corps.dataset.fond !== 'periode' && corps.dataset.fond !== 'espace') return;
   const titre = titreImage();
   if (titre === titreMontre) return;
   titreMontre = titre;

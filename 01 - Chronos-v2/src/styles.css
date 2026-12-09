@@ -3744,3 +3744,54 @@ body[data-fond='periode']::after {
 .chasse-bouton--leger { background: transparent; color: #5E3D00; }
 .chasse-bouton--leger:hover { background: rgba(122, 80, 0, 0.1); }
 .chasse-bouton:focus-visible { outline: 3px solid #1F1B14; outline-offset: 3px; }
+
+.aide-etage__rappel { position: relative; }
+.aide-etage__bulle { position: absolute; z-index: 30; top: calc(100% + 8px); left: 16px; width: min(360px, calc(100vw - 32px)); padding: 16px; border-radius: 18px; }
+.aide-etage__bulle p { margin: 0 0 8px; }
+
+/* Plus de fonds : nébuleuse, aurore, crépuscule, abysses, photo de l'espace. Tous sombres (textes clairs lisibles). */
+body[data-fond='nebuleuse'] .ciel, body[data-fond='aurore'] .ciel, body[data-fond='crepuscule'] .ciel { opacity: 0.8; }
+body[data-fond='abysses'] .ciel, body[data-fond='espace'] .ciel { opacity: 0; }
+body[data-fond='nebuleuse']::before, .fond-apercu--nebuleuse {
+  background:
+    radial-gradient(40% 35% at 25% 30%, rgba(236, 72, 153, 0.5), transparent 70%),
+    radial-gradient(45% 40% at 75% 60%, rgba(59, 130, 246, 0.45), transparent 70%),
+    radial-gradient(30% 25% at 60% 20%, rgba(168, 85, 247, 0.3), transparent 70%),
+    linear-gradient(180deg, #07061A, #120A2A);
+}
+body[data-fond='aurore']::before, .fond-apercu--aurore {
+  background:
+    radial-gradient(60% 30% at 30% 25%, rgba(52, 211, 153, 0.5), transparent 70%),
+    radial-gradient(50% 25% at 70% 20%, rgba(139, 92, 246, 0.3), transparent 70%),
+    linear-gradient(180deg, #03101A, #06141F 60%, #0A0F1E);
+  background-size: 160% 160%, 160% 160%, 100% 100%;
+}
+body[data-fond='crepuscule']::before, .fond-apercu--crepuscule {
+  background: linear-gradient(180deg, #0B0B24 0%, #2A1A4A 45%, #5A2440 75%, #7A3420 100%);
+}
+body[data-fond='abysses']::before, .fond-apercu--abysses {
+  background:
+    linear-gradient(100deg, transparent 30%, rgba(125, 211, 252, 0.07) 38%, transparent 46%),
+    linear-gradient(80deg, transparent 55%, rgba(125, 211, 252, 0.06) 62%, transparent 70%),
+    linear-gradient(180deg, #0A3350 0%, #061E33 40%, #020A14 100%);
+}
+body[data-fond='nebuleuse']::after, body[data-fond='aurore']::after, body[data-fond='crepuscule']::after, body[data-fond='abysses']::after { opacity: 0; }
+body[data-fond='espace']::after {
+  background:
+    linear-gradient(180deg, rgba(5, 7, 20, 0.7), rgba(5, 7, 20, 0.85)),
+    var(--fond-photo, none) center / cover no-repeat;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  body[data-fond='aurore']::before { animation: aurore 24s ease-in-out infinite alternate; }
+}
+@keyframes aurore { from { background-position: 0% 0%, 100% 0%, 0 0; } to { background-position: 100% 30%, 0% 40%, 0 0; } }
+/* Les petits aperçus dans le menu */
+.fond-choix__apercu { flex: none; width: 40px; height: 40px; border-radius: 10px; border: 1px solid rgba(255, 255, 255, 0.25); background-color: #0B0B1A; }
+.fond-apercu--etage { background: linear-gradient(135deg, #1A1640, #124A33 50%, #6B1A0E); }
+.fond-apercu--etoiles { background: radial-gradient(1.5px 1.5px at 20% 30%, #fff, transparent), radial-gradient(1px 1px at 70% 60%, #fff, transparent), radial-gradient(1.5px 1.5px at 45% 80%, #fff, transparent), linear-gradient(180deg, #05060F, #141236); }
+.fond-apercu--periode { background: linear-gradient(135deg, #3B2A1A, #6B4A2A 50%, #1A2A3A); }
+.fond-apercu--espace { background: radial-gradient(circle at 40% 60%, #C2763A, #5A2A1A 45%, #0A0A1A 80%); }
+.fond-apercu--uni { background: var(--fond-uni, #1E2430); }
+.fond-choix__option { align-items: center; }
+.fond-choix__menu { max-height: min(80svh, 640px); overflow-y: auto; }

@@ -1,3 +1,4 @@
+import VisiteEtage from './components/VisiteEtage.jsx';
 import Invitation from './components/Invitation.jsx';
 import ChasseAnnonce from './components/ChasseAnnonce.jsx';
 import { useCallback, useEffect, useMemo, useRef, useState, lazy, Suspense } from 'react';
@@ -224,6 +225,7 @@ export default function App() {
       <a className="lien-evitement" href={accueil ? '#univers' : '#contenu'}>{accueil ? 'Aller à la frise' : 'Aller au contenu'}</a>
       <Ciel />
       <ChasseAnnonce />
+      <VisiteEtage />
       <VaisseauMobile />
       <Entete etages={ETAGES} etageActif={etageActif} index={index} onAller={aller} accueil={accueil} />
 
