@@ -70,7 +70,7 @@ export default function Chasse() {
   );
 }
 
-// Créer un lien d'invitation personnalisé : « Louna, Pierre t'invite… ».
+// Créer un lien d'invitation personnalisé : « Camille, Pierre t'invite… ».
 function Inviter({ de }) {
   const [pour, setPour] = useState('');
   const [qui, setQui] = useState(de || 'Pierre');
@@ -88,7 +88,7 @@ function Inviter({ de }) {
       <summary>Inviter quelqu’un à jouer</summary>
       <label className="chasse__champ">
         Prénom de l’invité
-        <input type="text" value={pour} onChange={(e) => setPour(e.target.value)} placeholder="Louna" maxLength={30} />
+        <input type="text" value={pour} onChange={(e) => setPour(e.target.value)} placeholder="Camille" maxLength={30} />
       </label>
       <label className="chasse__champ">
         De la part de

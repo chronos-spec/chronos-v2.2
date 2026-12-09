@@ -3,8 +3,8 @@ import { commencerChasse, lireChasse, objetCherche, ouvrirCarnet } from '../lib/
 import { OBJETS } from '../data/chasse.js';
 import { allerVers } from '../lib/route.js';
 
-// La page /invitation?pour=Louna&de=Pierre : une enveloppe qui s'ouvre, une lettre qui monte.
-// « Louna, Pierre t'invite à jouer à la Chasse du temps. » Sans animation si l'appareil le demande.
+// La page /invitation?pour=Camille&de=Pierre : une enveloppe qui s'ouvre, une lettre qui monte.
+// « Camille, Pierre t'invite à jouer à la Chasse du temps. » Sans animation si l'appareil le demande.
 const nettoyer = (t) => (t || '').replace(/[<>]/g, '').trim().slice(0, 30);
 
 export default function Invitation() {
