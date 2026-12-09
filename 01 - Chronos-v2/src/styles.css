@@ -3821,3 +3821,11 @@ body[data-clair] [style*='--lieu'] { --lieu-texte: color-mix(in srgb, var(--lieu
 .lettre .fond-choix--integre > .fond-choix__groupe:first-child > legend {
   position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
 }
+
+/* La feuille vue dans l'enveloppe fermée : vide, avec quelques lignes dessinées. */
+.lettre--fermee {
+  height: 70%;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 22px, rgba(122, 80, 0, 0.12) 22px 24px) 24px 56px / calc(100% - 48px) 60% no-repeat,
+    #FFFDF6;
+}

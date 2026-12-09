@@ -46,7 +46,12 @@ export default function Invitation() {
     <section className="invitation" aria-label="Invitation à la Chasse du temps">
       <div className={ouverte ? 'enveloppe enveloppe--ouverte' : 'enveloppe'}>
         <div className="enveloppe__dos" aria-hidden="true" />
-        <div className="lettre" aria-hidden={!ouverte}>
+        {/* Enveloppe fermée : une feuille blanche, sans texte. Le texte n'apparaît qu'à l'ouverture,
+            dans un élément tout neuf (key) : certains navigateurs (Safari) laissaient sinon une « image
+            fantôme » du titre de la lettre fermée par-dessus la lettre ouverte (prénom en double). */}
+        {!ouverte && <div key="fermee" className="lettre lettre--fermee" aria-hidden="true" />}
+        {ouverte && (
+        <div key="ouverte" className="lettre">
           <p className="lettre__sur">Odyssea Temporis</p>
           {etape === 'fond' ? (
             <>
@@ -79,15 +84,16 @@ export default function Invitation() {
             </p>
             {deja && !deja.fin && <p className="lettre__conseil">Tu as déjà une chasse en cours : accepter la relancera depuis le début.</p>}
             <div className="lettre__boutons">
-              <button type="button" className="chasse-bouton" onClick={accepter} tabIndex={ouverte ? 0 : -1}>
+              <button type="button" className="chasse-bouton" onClick={accepter}>
                 J’accepte l’invitation
               </button>
-              <a className="chasse-bouton chasse-bouton--leger" href="/" tabIndex={ouverte ? 0 : -1}>Plus tard</a>
+              <a className="chasse-bouton chasse-bouton--leger" href="/">Plus tard</a>
             </div>
             </>
           )}
           <p className="lettre__signature" translate="no">{`— ${de}`}</p>
         </div>
+        )}
         <div className="enveloppe__face" aria-hidden="true" />
         <div className="enveloppe__rabat" aria-hidden="true" />
         {!ouverte && (
