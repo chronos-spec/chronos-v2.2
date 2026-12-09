@@ -196,8 +196,9 @@ const Frise = forwardRef(function Frise(
 
 // Les animaux emblématiques de la période, en petites vignettes.
 export function Bestiaire({ categorie, carteOuverte, onBasculer }) {
-  const animaux = BESTIAIRE[categorie.id];
-  if (!animaux) return null;
+  // Sur la frise, seulement les animaux emblématiques ; les « plus d'espèces » sont sur la page de la période.
+  const animaux = BESTIAIRE[categorie.id]?.filter((a) => !a.plus);
+  if (!animaux?.length) return null;
   return (
     <ul className="bestiaire" aria-label={`Animaux du ${categorie.nom}`}>
       {animaux.map((a) => {

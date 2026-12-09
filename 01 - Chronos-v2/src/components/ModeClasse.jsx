@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { PAR_ID } from '../data/index.js';
 import { PARCOURS } from '../data/parcours.js';
 import { lienPeriode } from '../lib/route.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import { ETAGES } from '../data/etages.js';
 import { dateCosmique } from '../lib/calendrier.js';
 import ImageWiki from './ImageWiki.jsx';
@@ -25,7 +25,7 @@ const texteDe = (e) => e.texte || e.resume || null;
 // Le nom de l'étage, écrit en toutes lettres (l'information ne passe jamais par la seule couleur).
 const NOM_ETAGE = Object.fromEntries(ETAGES.map((e) => [e.id, e.nom]));
 // Les étapes d'un parcours qui ont une image (pour la mosaïque de la liste).
-const imagesDe = (p) => p.etapes.filter((id) => WIKI_EVENEMENTS[id]).slice(0, 3);
+const imagesDe = (p) => p.etapes.filter((id) => imageCarte(id)).slice(0, 3);
 
 function lireTableau() {
   try { return localStorage.getItem(CLE_TABLEAU) === 'oui'; } catch { return false; }
@@ -131,7 +131,7 @@ function Liste({ outils }) {
             {imagesDe(p).length > 0 && (
               <div className="classe__mosaique" aria-hidden="true">
                 {imagesDe(p).map((id) => (
-                  <ImageWiki key={id} titre={WIKI_EVENEMENTS[id]} alt="" taille="mini" />
+                  <ImageWiki key={id} titre={imageCarte(id)} alt="" taille="mini" />
                 ))}
               </div>
             )}
@@ -242,7 +242,7 @@ function Parcours({ parcours, tableau, outils }) {
 
 // ---------- Le contenu d'une étape : image, étage, dates, texte, lien ----------
 function ContenuEtape({ etape, titreId, Titre, classeTitre }) {
-  const image = WIKI_EVENEMENTS[etape.id];
+  const image = imageCarte(etape.id);
   const cosmique = typeof etape.ans === 'number' ? dateCosmique(etape.ans) : null;
   return (
     <div className={`classe__contenu${image ? ' classe__contenu--image' : ''}`}>

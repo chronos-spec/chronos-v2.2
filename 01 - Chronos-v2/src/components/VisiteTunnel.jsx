@@ -3,7 +3,7 @@ import { geoEqualEarth, geoPath, geoInterpolate } from 'd3-geo';
 import { feature } from 'topojson-client';
 import terresActuelles from 'world-atlas/land-110m.json';
 import { PAR_ID, ETAGES } from '../data/index.js';
-import { WIKI_EVENEMENTS } from '../data/wiki.js';
+import { imageCarte } from '../data/wiki.js';
 import { BESTIAIRE } from '../data/bestiaire.js';
 import { ESPECES } from '../data/especes.js';
 import { LIEUX } from '../data/histoireMonde.js';
@@ -293,7 +293,7 @@ function Defi({ visite, onRejouer }) {
           const place = bon.indexOf(id);
           return (
             <li key={id} className="tunnel__defi-carte" data-etage={f.etage}>
-              <ImageWiki titre={WIKI_EVENEMENTS[id]} alt="" taille="mini" />
+              <ImageWiki titre={imageCarte(id)} alt="" taille="mini" />
               <span className="tunnel__defi-nom">
                 {f.titre}
                 {corrige && (
@@ -432,6 +432,26 @@ export default function VisiteTunnel({ visite }) {
     return () => document.removeEventListener('keydown', touche);
   }, [aller, n, defi]);
 
+  // Téléphone et tablette : balayer l'écran pour changer d'étape, comme on tourne les pages d'un livre.
+  // Le doigt va vers la gauche → étape suivante ; vers la droite → étape précédente.
+  // Un geste surtout horizontal et assez long (60 px) : le défilement vertical n'est pas gêné.
+  const toucherDepart = useRef(null);
+  const debutBalayage = (e) => {
+    const t = e.touches[0];
+    toucherDepart.current = t ? { x: t.clientX, y: t.clientY } : null;
+  };
+  const finBalayage = (e) => {
+    const d = toucherDepart.current;
+    toucherDepart.current = null;
+    const t = e.changedTouches[0];
+    if (!d || !t || defi) return;
+    const dx = t.clientX - d.x;
+    const dy = t.clientY - d.y;
+    if (Math.abs(dx) < 60 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+    if (dx < 0 && n === total - 1) { setLecture(false); arreterVoix(); setDefi(true); return; }
+    aller(dx < 0 ? n + 1 : n - 1);
+  };
+
   const rejouer = () => { setDefi(false); setPrecedent(null); setN(0); setLecture(!!voix); };
   const lienExplorer = fiche.etage && fiche.categorie ? lienPeriode(fiche.etage, fiche.categorie) : '/visites';
   const fichePrec = precedent !== null ? PAR_ID[visite.etapes[precedent].fiche] : null;
@@ -465,16 +485,16 @@ export default function VisiteTunnel({ visite }) {
         <Defi visite={visite} onRejouer={rejouer} />
       ) : (
         <>
-          <div className="tunnel__scene">
+          <div className="tunnel__scene" onTouchStart={debutBalayage} onTouchEnd={finBalayage}>
             {/* L'étape qui nous dépasse (décor) */}
             {fichePrec && !calme && (
               <div key={`p-${precedent}`} className="tunnel__panneau tunnel__panneau--part" aria-hidden="true" data-etage={fichePrec.etage}>
-                <ImageWiki titre={WIKI_EVENEMENTS[fichePrec.id]} alt="" taille="carte" />
+                <ImageWiki titre={imageCarte(fichePrec.id)} alt="" taille="carte" />
               </div>
             )}
             {/* L'étape en cours, qui arrive du fond */}
             <article key={n} className="tunnel__panneau tunnel__panneau--arrive" data-etage={fiche.etage}>
-              <ImageWiki titre={WIKI_EVENEMENTS[fiche.id]} alt={fiche.image?.description || fiche.titre} taille="carte" />
+              <ImageWiki titre={imageCarte(fiche.id)} alt={fiche.image?.description || fiche.titre} taille="carte" />
               <div className="tunnel__panneau-texte">
                 <p className="tunnel__etiquettes">
                   <span className="tunnel__etage">{NOMS_ETAGES[fiche.etage]}</span>
@@ -515,7 +535,7 @@ export default function VisiteTunnel({ visite }) {
               Quitter et explorer ici<span className="sr-only"> : {fiche.titre}</span>
             </a>
           </div>
-          <p className="tunnel__aide">Clavier : ← → pour changer d’étape, Échap pour quitter.</p>
+          <p className="tunnel__aide">Sur téléphone, balayez l’écran pour changer d’étape. Au clavier : ← → pour changer d’étape, Échap pour quitter.</p>
         </>
       )}
     </section>

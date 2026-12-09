@@ -26,6 +26,19 @@ export const WIKI_ANIMAUX = {
   phorusrhacos: 'Phorusrhacos', hipparion: 'Hipparion',
   mammouth: 'Mammouth laineux', smilodon: 'Smilodon', megatherium: 'Megatherium', 'rhinoceros-laineux': 'Rhinocéros laineux',
   'ours-cavernes': 'Ours des cavernes', megaloceros: 'Megaloceros giganteus', dodo: 'Dronte de Maurice',
+  // « Plus d'espèces » (déc. 2026) : articles en anglais pour les genres peu connus.
+  mesosaurus: 'Mesosaurus', eryops: 'en:Eryops', diplocaulus: 'en:Diplocaulus', moschops: 'en:Moschops',
+  coelurosauravus: 'en:Coelurosauravus',
+  cynognathus: 'Cynognathus', nothosaurus: 'Nothosaurus', tanystropheus: 'Tanystropheus', herrerasaurus: 'Herrerasaurus',
+  postosuchus: 'en:Postosuchus', placerias: 'en:Placerias',
+  ichthyosaurus: 'Ichthyosaurus', plesiosaurus: 'Plesiosaurus', dilophosaurus: 'Dilophosaurus', megalosaurus: 'Megalosaurus',
+  archaeopteryx: 'Archaeopteryx', rhamphorhynchus: 'Rhamphorhynchus', compsognathus: 'Compsognathus',
+  sarcosuchus: 'Sarcosuchus', microraptor: 'Microraptor', deinonychus: 'Deinonychus', pteranodon: 'Pteranodon',
+  elasmosaurus: 'Elasmosaurus', parasaurolophus: 'Parasaurolophus', pachycephalosaurus: 'Pachycephalosaurus', ankylosaurus: 'Ankylosaurus',
+  icaronycteris: 'en:Icaronycteris', ambulocetus: 'Ambulocetus', darwinius: 'en:Darwinius', uintatherium: 'en:Uintatherium',
+  purussaurus: 'en:Purussaurus', thylacosmilus: 'en:Thylacosmilus', argentavis: 'Argentavis',
+  glyptodon: 'Glyptodon', gigantopithecus: 'Gigantopithecus', diprotodon: 'Diprotodon', 'lion-cavernes': 'Lion des cavernes',
+  moa: 'en:Dinornis',
 };
 
 export const WIKI_ESPECES = {
@@ -50,6 +63,9 @@ export const WIKI_EVENEMENTS = {
   'inv-colle': 'en:Birch bark tar', 'inv-bruniquel': 'en:Bruniquel Cave',
   // Univers
   'big-bang': 'Big Bang', noyaux: 'Nucléosynthèse primordiale', lumiere: 'Fond diffus cosmologique',
+  // Dynasties des rois de France (onglet « Rois de France »)
+  'periode-merovingiens': 'Mérovingiens', 'periode-carolingiens': 'Carolingiens', 'periode-capetiens': 'Capétiens directs',
+  'periode-valois': 'Valois', 'periode-bourbons': 'Maison de Bourbon', 'periode-restauration': 'Restauration (histoire de France)',
   'periode-premiers-instants': 'Chronologie du Big Bang', etoiles: 'Étoile de population III', 'a-supernovae': 'Supernova',
   galaxies: 'Champ ultra-profond de Hubble', 'a-voie-lactee': 'Voie lactée', 'a-reionisation': 'Réionisation',
   acceleration: 'Énergie noire', 'periode-etoiles-galaxies': 'Galaxie',
@@ -145,3 +161,12 @@ export const WIKI_EVENEMENTS = {
   mur: 'Chute du mur de Berlin', 'a-11-septembre': 'Attentats du 11 septembre 2001', 'a-covid': 'Pandémie de Covid-19',
   'periode-monde': 'Organisation des Nations unies',
 };
+
+// L'image d'une carte, quelle qu'elle soit : événement, période, ou animal du bestiaire (« animal-… »).
+// À utiliser partout où l'on montre l'image d'une fiche (visites, mode classe, jeu, chemin…).
+export function imageCarte(id) {
+  if (!id) return undefined;
+  if (WIKI_EVENEMENTS[id] !== undefined) return WIKI_EVENEMENTS[id];
+  if (id.startsWith('animal-')) return WIKI_ANIMAUX[id.slice('animal-'.length)];
+  return undefined;
+}

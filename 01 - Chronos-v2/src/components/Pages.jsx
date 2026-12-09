@@ -20,6 +20,8 @@ import { LIEUX, BORNES_HISTOIRE } from '../data/histoireMonde.js';
 import { PERIODES } from '../data/periodes.js';
 import { ERES } from '../data/eres.js';
 import { BESTIAIRE, GROUPES_ANIMAUX } from '../data/bestiaire.js';
+import FicheAnimal from './FicheAnimal.jsx';
+import AideVie from './AideVie.jsx';
 import { GROUPES_VIVANT } from '../data/vivant.js';
 import { ESPECES, GROUPES_HUMAINS } from '../data/especes.js';
 import { WIKI_ANIMAUX, WIKI_ESPECES } from '../data/wiki.js';
@@ -220,6 +222,7 @@ export function PageEtage({ idEtage, communs }) {
   return (
     <div className={humains && inventionsVisibles ? 'page page--inventions' : 'page'} data-etage={etage.id}>
       <Fil elements={[{ nom: 'Odyssea Temporis', lien: `/#${etage.id}` }, { nom: etage.nom }]} />
+      {etage.id === 'vie' && <AideVie />}
       {etage.id === 'vie' && (
         <RechercheEspece
           onChoisir={(d) => {
@@ -419,19 +422,16 @@ export function PagePeriode({ idEtage, idPeriode, communs }) {
           <section aria-labelledby="titre-bestiaire">
             <h2 id="titre-bestiaire" className="page__titre2">Les animaux du {cat.nom}</h2>
             <ul className="bestiaire-grille">
-              {animaux.map((a) => {
-                const id = idAnimal(a.id);
-                return (
-                  <li key={a.id} className="espece-carte">
-                    <ImageWiki titre={WIKI_ANIMAUX[a.id]} alt={a.nom} />
-                    <p className="espece-carte__nom">{a.nom}</p>
-                    <p className="espece-carte__dates">{communs.parId[id]?.dateCourte} · {a.taille}</p>
-                    <p className="espece-carte__groupe">{GROUPES_ANIMAUX[a.groupe]}</p>
-                    <p className="espece-carte__texte">{a.texte}</p>
-                  </li>
-                );
-              })}
+              {animaux.filter((a) => !a.plus).map((a) => <EspeceCarte key={a.id} animal={a} parId={communs.parId} />)}
             </ul>
+            {animaux.some((a) => a.plus) && (
+              <>
+                <h3 className="page__titre3">Encore plus d’espèces</h3>
+                <ul className="bestiaire-grille">
+                  {animaux.filter((a) => a.plus).map((a) => <EspeceCarte key={a.id} animal={a} parId={communs.parId} />)}
+                </ul>
+              </>
+            )}
           </section>
         )}
 
@@ -457,6 +457,23 @@ export function PagePeriode({ idEtage, idPeriode, communs }) {
         </nav>
       </div>
     </div>
+  );
+}
+
+// Une fiche d'animal de la page de période. « Infos complémentaires » la déplie sur toute la largeur.
+function EspeceCarte({ animal: a, parId }) {
+  const [large, setLarge] = useState(false);
+  return (
+    <li className={large ? 'espece-carte espece-carte--large' : 'espece-carte'}>
+      <ImageWiki titre={WIKI_ANIMAUX[a.id]} alt={a.nom} />
+      <div className="espece-carte__corps">
+        <p className="espece-carte__nom">{a.nom}</p>
+        <p className="espece-carte__dates">{parId[idAnimal(a.id)]?.dateCourte} · {a.taille}</p>
+        <p className="espece-carte__groupe">{GROUPES_ANIMAUX[a.groupe]}</p>
+        <p className="espece-carte__texte">{a.texte}</p>
+        <FicheAnimal id={a.id} onBasculer={setLarge} />
+      </div>
+    </li>
   );
 }
 
