@@ -97,7 +97,7 @@ function Diplome({ etat, titreRef, onFermer }) {
   const duree = etat?.debut && etat?.fin ? Math.max(1, Math.round((etat.fin - etat.debut) / 60000)) : null;
   const partager = async () => {
     const texte = `J’ai terminé la Chasse du temps sur Odyssea Temporis${duree ? ` en ${duree} minutes` : ''} ! À ton tour :`;
-    const lien = lienInvitation('', etat?.pour || '');
+    const lien = lienInvitation();
     try {
       if (navigator.share) await navigator.share({ title: 'La Chasse du temps', text: texte, url: lien });
       else { await navigator.clipboard.writeText(`${texte} ${lien}`); setCopie('Lien copié !'); }

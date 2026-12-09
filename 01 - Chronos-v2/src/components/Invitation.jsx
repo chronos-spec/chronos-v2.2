@@ -4,16 +4,18 @@ import { OBJETS } from '../data/chasse.js';
 import { allerVers } from '../lib/route.js';
 import ChoixFond from './ChoixFond.jsx';
 
-// La page /invitation?pour=Camille&de=Pierre : une enveloppe qui s'ouvre, une lettre qui monte.
-// « Camille, Pierre t'invite à jouer à la Chasse du temps. » Sans animation si l'appareil le demande.
+// L'invitation à la Chasse du temps : un seul lien pour tout le monde (/?invitation).
+// Une enveloppe qui s'ouvre, la lettre de Pierre ; le joueur entre son prénom, choisit son fond, puis joue.
+// Sans animation si l'appareil le demande.
+const DE = 'Pierre';
 const nettoyer = (t) => (t || '').replace(/[<>]/g, '').trim().slice(0, 30);
 
 export default function Invitation() {
-  const params = new URLSearchParams(window.location.search);
-  const pour = nettoyer(params.get('pour'));
-  const de = nettoyer(params.get('de')) || 'Pierre';
+  const de = DE;
   const [ouverte, setOuverte] = useState(false);
-  const [etape, setEtape] = useState('lettre'); // « lettre », puis « fond » (choisir son fond d'écran)
+  const [etape, setEtape] = useState('lettre'); // « lettre », puis « prenom », puis « fond »
+  const [prenom, setPrenom] = useState('');
+  const pour = nettoyer(prenom);
   const titre = useRef(null);
   const deja = lireChasse();
 
@@ -25,11 +27,12 @@ export default function Invitation() {
     if (ouverte) setTimeout(() => titre.current?.focus({ preventScroll: true }), 50);
   }, [ouverte]);
 
-  // Après « J'accepte » : d'abord le fond d'écran, puis la visite du site (2 min), puis la chasse.
-  const accepter = () => {
-    setEtape('fond');
+  // Après « J'accepte » : le prénom, puis le fond d'écran, puis la visite du site (2 min), puis la chasse.
+  const allerA = (e) => {
+    setEtape(e);
     setTimeout(() => titre.current?.focus({ preventScroll: true }), 50);
   };
+  const accepter = () => allerA('prenom');
   const lancerTutoriel = () => {
     commencerChasse(pour, de, true);
     allerVers('/');
@@ -53,12 +56,27 @@ export default function Invitation() {
         {ouverte && (
         <div key="ouverte" className="lettre">
           <p className="lettre__sur">Odyssea Temporis</p>
-          {etape === 'fond' ? (
+          {etape === 'prenom' ? (
+            <form onSubmit={(e) => { e.preventDefault(); if (pour) allerA('fond'); }}>
+              <h1 ref={titre} tabIndex={-1} className="lettre__titre">Comment t’appelles-tu ?</h1>
+              <p>Ton prénom sera inscrit sur ton diplôme d’explorateur, à la fin de la chasse.</p>
+              <label className="lettre__champ">
+                Ton prénom
+                <input
+                  type="text" value={prenom} onChange={(e) => setPrenom(e.target.value)}
+                  maxLength={30} autoComplete="given-name" autoCapitalize="words" required
+                />
+              </label>
+              <div className="lettre__boutons">
+                <button type="submit" className="chasse-bouton" disabled={!pour}>Continuer</button>
+              </div>
+            </form>
+          ) : etape === 'fond' ? (
             <>
-              <h1 ref={titre} tabIndex={-1} className="lettre__titre">Étape 1 : choisis ton fond d’écran</h1>
+              <h1 ref={titre} tabIndex={-1} className="lettre__titre">{`${pour}, choisis ton fond d’écran`}</h1>
               <p>Le site sera à tes couleurs pendant toute l’aventure. Tu pourras en changer à tout moment avec le bouton « Fond ».</p>
               <ChoixFond integre />
-              <p className="lettre__conseil">Étape 2 : une visite du site en 2 minutes, pour apprendre à t’y repérer. Ensuite, la chasse commence !</p>
+              <p className="lettre__conseil">Ensuite : une visite du site en 2 minutes, pour apprendre à t’y repérer. Puis la chasse commence !</p>
               <div className="lettre__boutons">
                 <button type="button" className="chasse-bouton" onClick={lancerTutoriel}>Lancer la visite du site</button>
                 <button type="button" className="chasse-bouton chasse-bouton--leger" onClick={sansTutoriel}>Passer, je connais le site</button>
@@ -69,7 +87,7 @@ export default function Invitation() {
             <h1 ref={titre} tabIndex={-1} className="lettre__titre">
               {/* Une seule chaîne de texte (et non trois morceaux) : les outils de traduction ou de
                   correction du navigateur ne peuvent plus mélanger les morceaux (prénom en double). */}
-              {`${pour ? `${pour}, ` : ''}${de} t’invite à jouer !`}
+              {`${de} t’invite à jouer !`}
             </h1>
             <p>
               Bienvenue dans <strong>la Chasse du temps</strong>. {OBJETS.length} objets sont cachés dans le site,
@@ -99,7 +117,7 @@ export default function Invitation() {
         {!ouverte && (
           <button type="button" className="enveloppe__cachet" onClick={() => setOuverte(true)}>
             <span aria-hidden="true">⌛</span>
-            <span className="enveloppe__ouvrir">{pour ? `${pour}, ouvre ta lettre` : 'Ouvrir la lettre'}</span>
+            <span className="enveloppe__ouvrir">Ouvrir la lettre</span>
           </button>
         )}
       </div>
