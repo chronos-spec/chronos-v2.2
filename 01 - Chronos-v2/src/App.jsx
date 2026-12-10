@@ -1,3 +1,4 @@
+import TableauJoueurs from './components/TableauJoueurs.jsx';
 import VisiteEtage from './components/VisiteEtage.jsx';
 import Invitation from './components/Invitation.jsx';
 import ChasseAnnonce from './components/ChasseAnnonce.jsx';
@@ -308,6 +309,8 @@ export default function App() {
             <Suspense fallback={null}>
               <MaVie naissance={route.periode || ''} />
             </Suspense>
+          ) : route.etage === 'tableau' ? (
+            <TableauJoueurs />
           ) : route.etage === 'invitation' ? (
             <Invitation />
           ) : route.etage === 'recit' ? (

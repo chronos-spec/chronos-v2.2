@@ -186,3 +186,26 @@ body[data-clair][data-etage="histoire"], body[data-clair] [data-etage="histoire"
 body[data-clair][data-etage="aujourdhui"], body[data-clair] [data-etage="aujourdhui"] { --etage: #1D4ED8; --etage-rgb: 29, 78, 216; }
 /* Mode clair : les couleurs officielles des ères et des lieux, assombries pour rester lisibles en texte. */
 body[data-clair] { --assombrir: 55%; }
+
+/* Mode clair : les panneaux à fond sombre (panneau Jeu, récit des civilisations, annonce de badge)
+   gardent leurs couleurs « nuit », pour rester lisibles (texte clair sur fond sombre). */
+body[data-clair] .jeu,
+body[data-clair] .recit-civ,
+body[data-clair] .annonce-badge {
+  --texte: #ECEEF5;
+  --texte-doux: #B9BED0;
+  --verre: rgba(21, 26, 43, 0.78);
+  --verre-bord: rgba(255, 255, 255, 0.10);
+  --fond-etiquette: rgba(11, 14, 26, 0.88);
+  --carte-grille: rgba(255, 255, 255, 0.12);
+  --focus: #FFFFFF;
+  --eteint: #F59E0B;
+  --invention: #5EEAD4;
+  --jeu-accent: #FFE3A8;
+  --jeu-accent-encre: #241A05;
+  --jeu-bon: #6FD3A6;
+  --jeu-faux: #E9876B;
+  --jeu-carte-fond: rgba(255, 255, 255, 0.05);
+  color-scheme: dark;
+  color: var(--texte);
+}

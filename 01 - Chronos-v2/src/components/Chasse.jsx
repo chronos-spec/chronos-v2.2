@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useChasse, objetCherche, chiffres, abandonnerChasse, lienInvitation } from '../lib/chasse.js';
+import { useChasse, objetCherche, chiffres, abandonnerChasse, lienInvitation, signalerIndice } from '../lib/chasse.js';
 import { OBJETS, FINALE } from '../data/chasse.js';
 import { Code } from './ChasseAnnonce.jsx';
 import { IconeObjet } from './ObjetCache.jsx';
@@ -53,7 +53,7 @@ export default function Chasse() {
               <a href={cherche.indice.lien}>Y aller</a>
             </p>
           ) : (
-            <button type="button" className="jeu__secondaire" onClick={() => setIndice(true)}>Je bloque : un indice</button>
+            <button type="button" className="jeu__secondaire" onClick={() => { setIndice(true); signalerIndice(); }}>Je bloque : un indice</button>
           )}
         </div>
       )}

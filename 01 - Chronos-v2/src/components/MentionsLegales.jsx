@@ -21,7 +21,7 @@ const EDITEUR = {
   // Particulier non professionnel : la loi permet de ne pas publier son adresse ni son téléphone,
   // à condition que l'hébergeur (Vercel) dispose de ces informations (LCEN, art. 6, III, 2).
 };
-const MISE_A_JOUR = '30 novembre 2026';
+const MISE_A_JOUR = '10 décembre 2026';
 
 export default function MentionsLegales() {
   const titre = useRef(null);
@@ -67,8 +67,9 @@ export default function MentionsLegales() {
       <section aria-labelledby="legal-donnees">
         <h2 id="legal-donnees">Données personnelles</h2>
         <p>
-          Odyssea Temporis ne demande aucun compte, aucun formulaire, aucune adresse e-mail. Il n’y a ni publicité, ni outil
-          de mesure d’audience, ni bouton de réseau social.
+          Odyssea Temporis ne demande aucun compte ni aucune adresse e-mail. Il n’y a ni publicité, ni outil
+          de mesure d’audience, ni bouton de réseau social. Seul le jeu « La Chasse du temps » envoie quelques
+          informations, décrites ci-dessous.
         </p>
         <p>Deux services reçoivent toutefois, comme pour tout site web, des données techniques de connexion :</p>
         <ul>
@@ -91,6 +92,24 @@ export default function MentionsLegales() {
           données (Data Privacy Framework UE–États-Unis et clauses contractuelles types). Base légale : l’intérêt
           légitime à faire fonctionner et illustrer le site (article 6.1.f du RGPD).
         </p>
+        <h3 id="legal-chasse">La Chasse du temps</h3>
+        <p>
+          Quand vous jouez à la Chasse du temps, le site envoie à l’éditeur, pour suivre les parties :
+        </p>
+        <ul>
+          <li>le <strong>prénom ou surnom</strong> que vous avez choisi (un surnom suffit) ;</li>
+          <li>un <strong>identifiant tiré au hasard</strong>, qui ne permet pas de vous reconnaître ;</li>
+          <li>les <strong>dates et heures</strong> de début et de fin de partie, les <strong>objets trouvés</strong> et le
+            nombre d’<strong>indices</strong> utilisés.</li>
+        </ul>
+        <p>
+          Rien d’autre n’est enregistré : ni adresse e-mail, ni adresse IP, ni appareil. Seul l’éditeur peut consulter
+          ces informations, sur une page protégée par un mot de passe. Elles sont conservées <strong>12 mois</strong>
+          après votre dernière action, puis effacées automatiquement. Elles sont stockées en Europe (Francfort, Allemagne)
+          chez Upstash, la base de données fournie avec Vercel. Base légale : votre consentement (article 6.1.a du RGPD), donné en entrant votre prénom
+          ou surnom pour jouer ; vous pouvez demander à tout moment l’effacement de votre partie en écrivant à{' '}
+          {EDITEUR.contact}.
+        </p>
         <p>
           Vous pouvez exercer vos droits (accès, effacement, opposition…) en écrivant à {EDITEUR.contact}, et
           déposer une réclamation auprès de la CNIL (<a href="https://www.cnil.fr" target="_blank" rel="noreferrer">cnil.fr</a>).
@@ -101,8 +120,8 @@ export default function MentionsLegales() {
         <h2 id="legal-cookies">Cookies et stockage</h2>
         <p>
           Odyssea Temporis ne dépose aucun cookie. Il garde seulement, dans votre navigateur, quelques réglages que vous avez choisis
-          (le zoom de la page, l’affichage ou non de « l’année cosmique », le fait d’avoir déjà vu l’invitation « Découvrir le site ») et vos réponses au jeu. Ces réglages ne quittent jamais votre
-          appareil et ne servent pas à vous suivre : ils ne demandent donc pas de consentement. Vous pouvez les effacer
+          (le zoom de la page, le fond d’écran, l’affichage ou non de « l’année cosmique », le fait d’avoir déjà vu l’invitation « Découvrir le site ») et vos réponses au jeu. Ces réglages ne quittent pas votre
+          appareil (sauf la progression de la Chasse du temps, voir plus haut) et ne servent pas à vous suivre : ils ne demandent donc pas de consentement. Vous pouvez les effacer
           en vidant les données du site dans votre navigateur.
         </p>
         <p>Les polices de caractères sont hébergées avec le site : elles ne sont pas chargées depuis un service tiers.</p>

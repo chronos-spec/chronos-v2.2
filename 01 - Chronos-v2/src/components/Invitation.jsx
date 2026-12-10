@@ -59,14 +59,19 @@ export default function Invitation() {
           {etape === 'prenom' ? (
             <form onSubmit={(e) => { e.preventDefault(); if (pour) allerA('fond'); }}>
               <h1 ref={titre} tabIndex={-1} className="lettre__titre">Comment t’appelles-tu ?</h1>
-              <p>Ton prénom sera inscrit sur ton diplôme d’explorateur, à la fin de la chasse.</p>
+              <p>Ton prénom ou ton surnom sera inscrit sur ton diplôme d’explorateur, à la fin de la chasse.</p>
               <label className="lettre__champ">
-                Ton prénom
+                Prénom ou surnom
                 <input
                   type="text" value={prenom} onChange={(e) => setPrenom(e.target.value)}
                   maxLength={30} autoComplete="given-name" autoCapitalize="words" required
                 />
               </label>
+              <p className="lettre__conseil">
+                Pour suivre les parties, ce prénom ou surnom et ta progression (objets trouvés, indices, temps) sont
+                envoyés à Pierre, et à personne d’autre. Rien d’autre n’est enregistré.{' '}
+                <a href="/mentions-legales#legal-chasse">En savoir plus</a>
+              </p>
               <div className="lettre__boutons">
                 <button type="submit" className="chasse-bouton" disabled={!pour}>Continuer</button>
               </div>

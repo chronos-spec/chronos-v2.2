@@ -3,6 +3,6 @@
   "cleanUrls": true,
   "trailingSlash": false,
   "rewrites": [
-    { "source": "/((?!assets/|video/|voix/|modeles/).*)", "destination": "/app.html" }
+    { "source": "/((?!api/|assets/|video/|voix/|modeles/).*)", "destination": "/app.html" }
   ]
 }
