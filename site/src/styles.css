@@ -3865,3 +3865,20 @@ body[data-clair] [style*='--lieu'] { --lieu-texte: color-mix(in srgb, var(--lieu
 .tableau__objet--ok { background: rgba(224, 177, 90, 0.18); }
 .tableau__effacer { min-height: 44px; padding: 0 12px; border: 0; background: none; color: var(--texte-doux); text-decoration: underline; cursor: pointer; font: inherit; }
 .tableau__note { margin-top: 24px; font-size: 15px; color: var(--texte-doux); }
+
+/* La légende des visites passe en haut quand l'élément montré est en bas (voir lib/placerLegende.js). */
+.decouvrir__legende[data-place='haut'] { bottom: auto; top: 80px; }
+@media (prefers-reduced-motion: no-preference) {
+  .decouvrir__legende { transition: top 250ms ease, bottom 250ms ease; }
+}
+/* Téléphone : une légende compacte, pour voir l'écran. */
+@media (max-width: 699px) {
+  .decouvrir__legende { width: calc(100vw - 16px); bottom: 8px; padding: 10px 12px; border-radius: 16px; }
+  .decouvrir__legende[data-place='haut'] { top: 64px; }
+  .decouvrir__etape { font-size: 12px; }
+  .decouvrir__texte { margin: 4px 0 8px; font-size: 16px; line-height: 1.4; }
+  .decouvrir__progres { margin-bottom: 8px; height: 3px; }
+  .decouvrir__legende .decouvrir__actions { flex-wrap: nowrap; justify-content: space-between; gap: 6px; }
+  .decouvrir__legende .decouvrir__petit { flex: 1; min-width: 44px; padding: 0 8px; }
+  .decouvrir__legende .decouvrir__libelle { display: none; }
+}
