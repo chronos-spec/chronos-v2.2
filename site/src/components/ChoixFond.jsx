@@ -6,9 +6,6 @@ import { COULEURS_UNIES, lireFond, enregistrerFond } from '../lib/fond.js';
 const MODES = [
   { id: 'etage', nom: 'Ambiance de l’étage', texte: 'Une couleur par étage (par défaut).' },
   { id: 'etoiles', nom: 'Nuit étoilée', texte: 'Le ciel étoilé, partout.' },
-  { id: 'nebuleuse', nom: 'Nébuleuse', texte: 'Des nuages de gaz roses et bleus, comme vus par un télescope.' },
-  { id: 'aurore', nom: 'Aurore boréale', texte: 'Des voiles verts et violets qui ondulent lentement.' },
-  { id: 'crepuscule', nom: 'Crépuscule', texte: 'Le ciel juste après le coucher du soleil.' },
   { id: 'abysses', nom: 'Abysses', texte: 'Le bleu profond de l’océan, traversé de rayons de lumière.' },
   { id: 'periode', nom: 'Image de la période', texte: 'Une image de l’époque que vous regardez, assombrie pour rester lisible.' },
   { id: 'espace', nom: 'Photo de l’espace', texte: 'Les « Piliers de la création », photographiés par le télescope James Webb.' },

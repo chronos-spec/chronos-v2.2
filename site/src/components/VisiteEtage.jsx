@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { allerVers } from '../lib/route.js';
+import { usePlacementLegende } from '../lib/placerLegende.js';
 import { ETAGES, PAR_ID } from '../data/index.js';
 import { preuveDe } from '../data/preuves.js';
 import { BESTIAIRE } from '../data/bestiaire.js';
@@ -135,6 +136,7 @@ export default function VisiteEtage() {
   const [etape, setEtape] = useState(0);
   const [pause, setPause] = useState(false);
   const legende = useRef(null);
+  usePlacementLegende(!!visite, legende);
   const liste = visite?.liste || [];
 
   useEffect(() => {
@@ -195,12 +197,18 @@ export default function VisiteEtage() {
         <span key={`${etape}-${pause}`} className={pause ? 'decouvrir__barre decouvrir__barre--pause' : 'decouvrir__barre'} style={{ animationDuration: `${DUREE}ms` }} />
       </div>
       <div className="decouvrir__actions">
-        <button type="button" className="decouvrir__petit" onClick={() => setEtape(Math.max(0, etape - 1))} disabled={etape === 0}>← Précédent</button>
-        <button type="button" className="decouvrir__petit" onClick={() => setPause(!pause)} aria-pressed={pause}>{pause ? 'Reprendre' : 'Pause'}</button>
-        <button type="button" className="decouvrir__petit" onClick={() => (etape < liste.length - 1 ? setEtape(etape + 1) : quitter())}>
-          {etape < liste.length - 1 ? 'Suivant →' : 'Terminer'}
+        <button type="button" className="decouvrir__petit" onClick={() => setEtape(Math.max(0, etape - 1))} disabled={etape === 0} aria-label="Précédent">
+          <span aria-hidden="true">←</span><span className="decouvrir__libelle" aria-hidden="true"> Précédent</span>
         </button>
-        <button type="button" className="decouvrir__petit decouvrir__petit--discret" onClick={quitter}>Quitter (Échap)</button>
+        <button type="button" className="decouvrir__petit" onClick={() => setPause(!pause)} aria-pressed={pause} aria-label={pause ? 'Reprendre' : 'Pause'}>
+          <span aria-hidden="true">{pause ? '▶' : '❚❚'}</span><span className="decouvrir__libelle" aria-hidden="true">{pause ? ' Reprendre' : ' Pause'}</span>
+        </button>
+        <button type="button" className="decouvrir__petit" onClick={() => (etape < liste.length - 1 ? setEtape(etape + 1) : quitter())} aria-label={etape < liste.length - 1 ? 'Suivant' : 'Terminer'}>
+          <span className="decouvrir__libelle" aria-hidden="true">{etape < liste.length - 1 ? 'Suivant ' : 'Terminer '}</span><span aria-hidden="true">{etape < liste.length - 1 ? '→' : '✓'}</span>
+        </button>
+        <button type="button" className="decouvrir__petit decouvrir__petit--discret" onClick={quitter} aria-label="Quitter la visite">
+          <span aria-hidden="true">✕</span><span className="decouvrir__libelle" aria-hidden="true"> Quitter (Échap)</span>
+        </button>
       </div>
     </section>,
     document.body
