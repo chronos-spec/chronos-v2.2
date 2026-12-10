@@ -8,6 +8,7 @@ import { imageCarte } from '../data/wiki.js';
 import { surChangementDePage } from './route.js';
 
 const CLE = 'chronos-fond';
+const MODES_RETIRES = ['nebuleuse', 'aurore', 'crepuscule'];
 export const COULEURS_UNIES = [
   { id: 'nuit', nom: 'Nuit', valeur: '#0B0B1A' },
   { id: 'ardoise', nom: 'Ardoise', valeur: '#1E2430' },
@@ -37,6 +38,8 @@ const IMAGE_ETAGE = {
 export function lireFond() {
   try {
     const v = JSON.parse(localStorage.getItem(CLE) || 'null');
+    // Fonds retirés (nébuleuse, aurore, crépuscule) : on revient à l'ambiance de l'étage.
+    if (v && MODES_RETIRES.includes(v.mode)) return { ...v, mode: 'etage' };
     if (v && v.mode) return v;
   } catch { /* rien */ }
   return { mode: 'etage', couleur: 'nuit' };
