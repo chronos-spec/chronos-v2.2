@@ -21,8 +21,28 @@ function ecrire(etat, detail) {
   window.dispatchEvent(new CustomEvent(EVENEMENT, { detail }));
 }
 
+// Le suivi des parties : chaque étape est envoyée à Pierre (/api/chasse, voir les mentions légales).
+// Envoi « au passage » : si le réseau ou la base manquent, le jeu continue normalement.
+function envoyer(evenement, extra = {}) {
+  const etat = lireChasse();
+  if (!etat?.id) return;
+  try {
+    fetch('/api/chasse', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ id: etat.id, prenom: etat.pour, evenement, ...extra }),
+      keepalive: true,
+    }).catch(() => {});
+  } catch { /* hors ligne */ }
+}
+const nouvelId = () => (crypto.randomUUID ? crypto.randomUUID() : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`);
+
 export function commencerChasse(pour = '', de = 'Pierre', apresVisite = false) {
-  ecrire({ pour: pour.trim(), de: de.trim() || 'Pierre', debut: Date.now(), trouves: [], fin: null, apresVisite }, { type: 'debut' });
+  ecrire({ id: nouvelId(), pour: pour.trim(), de: de.trim() || 'Pierre', debut: Date.now(), trouves: [], fin: null, apresVisite }, { type: 'debut' });
+  envoyer('debut');
+}
+export function signalerIndice() {
+  envoyer('indice');
 }
 
 // Fin de la visite du site (tutoriel) : si la chasse l'attendait, le carnet s'ouvre sur la première devinette.
@@ -54,6 +74,7 @@ export function trouver(id) {
     ? { ...etat, fin: Date.now() }
     : { ...etat, trouves: [...etat.trouves, id] };
   ecrire(suivant, { type: 'trouve', id });
+  envoyer('objet', { objet: id });
 }
 
 // Les chiffres trouvés, à leur place dans le code (« _ » pour ceux qui manquent).

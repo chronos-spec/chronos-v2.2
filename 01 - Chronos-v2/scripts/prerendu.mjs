@@ -74,7 +74,7 @@ const fil = (elements) =>
 // ---------- Fabrication d'une page ----------
 const pages = []; // { chemin, titre, description, corps }
 
-function ecrire({ chemin, titre, description, corps, image: imagePage, imageAlt }) {
+function ecrire({ chemin, titre, description, corps, image: imagePage, imageAlt, noindex }) {
   const url = SITE.url + (chemin === '/' ? '/' : chemin);
   const image = SITE.url + (imagePage || SITE.image);
   const tete = `<title>${esc(titre)}</title>
@@ -83,7 +83,7 @@ function ecrire({ chemin, titre, description, corps, image: imagePage, imageAlt 
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="${esc(SITE.nom)}" />
     <meta property="og:locale" content="fr_FR" />
-    <meta property="og:title" content="${esc(titre)}" />
+    ${noindex ? '<meta name="robots" content="noindex, nofollow" />\n    ' : ''}<meta property="og:title" content="${esc(titre)}" />
     <meta property="og:description" content="${esc(description)}" />
     <meta property="og:url" content="${esc(url)}" />
     <meta property="og:image" content="${esc(image)}" />
@@ -230,6 +230,16 @@ special('ensemble', 'Tout voir', SEO_PAGES.ensemble.description);
 special('carte', 'Le planisphère qui remonte le temps',
   'Les continents bougent de quelques centimètres par an. En des millions d’années, cela redessine toute la Terre. Choisis une époque pour voir où étaient les terres et les océans.');
 special('spirale', 'La spirale du temps', SEO_PAGES.spirale.description);
+// Le tableau des joueurs de la Chasse du temps (réservé à Pierre) : page pré-rendue, jamais indexée.
+ajouter({
+  chemin: '/tableau',
+  horsPlan: true,
+  noindex: true,
+  titre: avecNom('Tableau des joueurs'),
+  description: 'Page réservée.',
+  corps: '<h1>Tableau des joueurs</h1><p>Page réservée.</p>',
+});
+
 // L'invitation à la Chasse du temps : une vraie page (sans elle, Vercel répond « 404 »),
 // mais hors du plan du site (elle n'a pas à apparaître dans Google).
 ajouter({
