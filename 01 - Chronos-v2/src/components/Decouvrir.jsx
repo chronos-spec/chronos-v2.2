@@ -9,7 +9,7 @@ import { allerVers } from '../lib/route.js';
 // - Si l'appareil demande moins d'animations, on passe d'une étape à l'autre sans défilement animé.
 
 const CLE_VU = 'odyssea-decouvrir-vu'; // la bulle d'invitation ne s'affiche qu'une fois
-const DUREE = 6500; // durée d'une étape (ms) : 18 étapes ≈ 2 minutes
+const DUREE = 6500; // durée d'une étape (ms) : 22 étapes ≈ 2 min 30
 
 const doux = () => !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const defiler = (el, bloc = 'start') => el?.scrollIntoView({ behavior: doux() ? 'smooth' : 'auto', block: bloc });
@@ -30,19 +30,50 @@ const appuyer = (selecteur) => quand(selecteur, (el) => { if (el.getAttribute('a
 
 // Les étapes : un texte, une action, et l'élément à mettre en lumière.
 const ETAPES = [
+  // 1. L'arrivée : le récit qui défile (scrollytelling), puis le choix Explorer / Apprendre.
   {
-    texte: 'Bienvenue ! Odyssea Temporis est une frise du temps géante : six étages, du Big Bang à aujourd’hui.',
-    action: () => { allerVers('/'); window.scrollTo({ top: 0, behavior: doux() ? 'smooth' : 'auto' }); },
-    cible: '#titre-accueil',
+    texte: 'Bienvenue ! Le voyage commence par un récit : faites défiler la page, au doigt ou à la molette, et l’histoire avance avec vous, du Big Bang à aujourd’hui.',
+    action: () => {
+      allerVers('/');
+      setTimeout(() => quand('.recit-defil__phrase', (el) => defiler(el, 'center')), 400);
+    },
+    cible: '.recit-defil__phrase',
   },
   {
-    texte: 'Faites défiler la page : chaque étage est une grande époque. Ici, l’Univers. Faites glisser la ligne de côté pour avancer dans le temps.',
-    action: () => quand('#univers', (el) => defiler(el)),
-    cible: '#univers',
+    texte: 'Pressé ? « Passer l’intro » vous emmène directement au choix du voyage.',
+    action: () => {},
+    cible: '.intro-acc__passer',
   },
   {
-    texte: 'Touchez un point de la frise : sa carte s’ouvre, avec une image, une date, une explication et « Comment on le sait ? ».',
-    action: () => quand('#univers .point, #univers .pointv', (el) => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }),
+    texte: 'Puis deux chemins : « Explorer » pour voyager librement dans toute l’histoire, ou « Apprendre » pour les visites guidées, le mode Classe et le récit en vidéo.',
+    action: () => quand('.intro-acc__choix', (el) => defiler(el, 'start')),
+    cible: '.intro-acc__cartes',
+  },
+  // 2. « Explorer » : le chemin du temps, avec Louis et Jeanne.
+  {
+    texte: 'Choisissons « Explorer ». Voici Louis et sa petite sœur Jeanne : ils partent voyager dans le temps. Touchez « Commencer le voyage » pour les suivre.',
+    action: () => { allerVers('/explorer'); window.scrollTo({ top: 0, behavior: 'auto' }); },
+    cible: '.chemin-t__go, .chemin-m__scene',
+  },
+  {
+    texte: 'Faites défiler : leur chemin traverse les six étages, du Big Bang à aujourd’hui. Le compteur indique l’étage, la date, et le jour correspondant si l’univers tenait en un an.',
+    action: () => {
+      quand('.chemin-t__go', (el) => el.click(), 3);
+      setTimeout(() => window.scrollBy({ top: window.innerHeight * 1.5, behavior: doux() ? 'smooth' : 'auto' }), 500);
+    },
+    cible: '.chemin-t__compteur, .chemin-m__compteur',
+  },
+  {
+    texte: 'Arrêtez-vous pour voir tout un étage, ou touchez une étape du chemin : sa carte postale s’ouvre. Ces boutons sautent directement à un étage.',
+    action: () => {},
+    cible: '.chemin-t__etages, .chemin-m__acces',
+  },
+  {
+    texte: 'Sous le chemin, les six étages en détail. Faites glisser la ligne de côté, et touchez un point : sa carte s’ouvre, avec une image, une date et « Comment on le sait ? ».',
+    action: () => quand('#univers .point, #univers .pointv', (el) => {
+      defiler(document.getElementById('univers'));
+      setTimeout(() => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }, 600);
+    }),
     cible: '#univers .point, #univers .pointv',
   },
   {
@@ -107,7 +138,7 @@ const ETAPES = [
   },
   {
     texte: 'Toutes ces pages sont dans le menu « Explorer », en haut. Le planisphère montre aussi les continents à travers le temps.',
-    action: () => { allerVers('/'); window.scrollTo({ top: 0, behavior: 'auto' }); },
+    action: () => { allerVers('/explorer'); window.scrollTo({ top: 0, behavior: 'auto' }); },
     cible: '.explorer__bouton, .menu-mobile__bouton',
   },
   {
