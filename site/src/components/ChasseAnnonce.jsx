@@ -96,11 +96,11 @@ function Diplome({ etat, titreRef, onFermer }) {
   const date = new Date(etat?.fin || Date.now()).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
   const duree = etat?.debut && etat?.fin ? Math.max(1, Math.round((etat.fin - etat.debut) / 60000)) : null;
   const partager = async () => {
-    const texte = `J’ai terminé la Chasse du temps sur Odyssea Temporis${duree ? ` en ${duree} minutes` : ''} ! À ton tour :`;
     const lien = lienInvitation();
+    // Seulement le lien : l'aperçu (enveloppe « Invitation spéciale ») dit déjà tout.
     try {
-      if (navigator.share) await navigator.share({ title: 'La Chasse du temps', text: texte, url: lien });
-      else { await navigator.clipboard.writeText(`${texte} ${lien}`); setCopie('Lien copié !'); }
+      if (navigator.share) await navigator.share({ url: lien });
+      else { await navigator.clipboard.writeText(lien); setCopie('Lien copié !'); }
     } catch { /* partage annulé */ }
   };
   return (

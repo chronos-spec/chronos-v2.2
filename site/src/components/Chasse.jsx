@@ -75,10 +75,10 @@ function Inviter() {
   const [message, setMessage] = useState('');
   const lien = lienInvitation();
   const envoyer = async () => {
-    const texte = 'Pierre t’invite à la Chasse du temps sur Odyssea Temporis !';
+    // Seulement le lien : l'aperçu (enveloppe « Invitation spéciale ») dit déjà tout.
     try {
-      if (navigator.share) await navigator.share({ title: 'La Chasse du temps', text: texte, url: lien });
-      else { await navigator.clipboard.writeText(`${texte} ${lien}`); setMessage('Lien copié : colle-le dans un message.'); }
+      if (navigator.share) await navigator.share({ url: lien });
+      else { await navigator.clipboard.writeText(lien); setMessage('Lien copié : colle-le dans un message.'); }
     } catch { /* partage annulé */ }
   };
   return (
