@@ -74,9 +74,9 @@ const fil = (elements) =>
 // ---------- Fabrication d'une page ----------
 const pages = []; // { chemin, titre, description, corps }
 
-function ecrire({ chemin, titre, description, corps }) {
+function ecrire({ chemin, titre, description, corps, image: imagePage, imageAlt }) {
   const url = SITE.url + (chemin === '/' ? '/' : chemin);
-  const image = SITE.url + SITE.image;
+  const image = SITE.url + (imagePage || SITE.image);
   const tete = `<title>${esc(titre)}</title>
     <meta name="description" content="${esc(description)}" />
     <link rel="canonical" href="${esc(url)}" />
@@ -89,7 +89,7 @@ function ecrire({ chemin, titre, description, corps }) {
     <meta property="og:image" content="${esc(image)}" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
-    <meta property="og:image:alt" content="${esc(`${SITE.nom} — ${SITE.signature}`)}" />
+    <meta property="og:image:alt" content="${esc(imageAlt || `${SITE.nom} — ${SITE.signature}`)}" />
     <meta name="twitter:card" content="summary_large_image" />`;
   let html = MODELE
     // Le titre et la description par défaut du modèle sont remplacés par ceux de la page.
@@ -235,8 +235,11 @@ special('spirale', 'La spirale du temps', SEO_PAGES.spirale.description);
 ajouter({
   chemin: '/invitation',
   horsPlan: true,
-  titre: avecNom('Invitation · La Chasse du temps'),
-  description: 'Tu es invité à la Chasse du temps : 8 objets cachés dans toute l’histoire de l’univers, un code à percer, un diplôme d’explorateur à gagner.',
+  // Son image d'aperçu (messages, réseaux) : une enveloppe « Invitation spéciale ».
+  image: '/og-invitation.jpg',
+  imageAlt: 'Invitation spéciale : la Chasse du temps, une lettre de Pierre dans une enveloppe scellée',
+  titre: '✉️ Pierre t’invite à la Chasse du temps',
+  description: 'Une invitation spéciale : 8 objets cachés dans toute l’histoire de l’univers, un code secret à percer et un diplôme d’explorateur à gagner.',
   corps: '<h1>Tu es invité à la Chasse du temps !</h1><p>8 objets sont cachés dans le site. Chaque objet trouvé donne un chiffre : à la fin, ils forment une date. Retrouve l’événement pour gagner ton diplôme d’explorateur.</p>',
 });
 

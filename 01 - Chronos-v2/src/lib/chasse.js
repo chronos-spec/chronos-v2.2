@@ -63,7 +63,8 @@ export function chiffres(etat) {
 
 // Le lien d'invitation : le même pour tout le monde (chacun entre son prénom en arrivant).
 export function lienInvitation() {
-  return `${window.location.origin}/?invitation`;
+  // /invitation a sa propre page pré-rendue : l'aperçu du lien (messages, réseaux) montre l'enveloppe.
+  return `${window.location.origin}/invitation`;
 }
 
 // Le hook React : l'état à jour, et le dernier événement (pour les annonces).
