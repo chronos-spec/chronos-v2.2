@@ -2,6 +2,7 @@
 // { pour, de, debut, trouves: ['silex', …], fin }
 import { useEffect, useState } from 'react';
 import { OBJETS, FINALE } from '../data/chasse.js';
+import { SITE } from '../data/seo.js';
 
 const CLE = 'chronos-chasse';
 const EVENEMENT = 'chronos-chasse';
@@ -85,7 +86,8 @@ export function chiffres(etat) {
 // Le lien d'invitation : le même pour tout le monde (chacun entre son prénom en arrivant).
 export function lienInvitation() {
   // /invitation a sa propre page pré-rendue : l'aperçu du lien (messages, réseaux) montre l'enveloppe.
-  return `${window.location.origin}/invitation`;
+  // Toujours l'adresse officielle du site, même depuis une version de test ou une autre adresse.
+  return `${SITE.url}/invitation`;
 }
 
 // Le hook React : l'état à jour, et le dernier événement (pour les annonces).
