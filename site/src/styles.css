@@ -3579,7 +3579,7 @@ body[data-fond='periode'] .ciel { opacity: 0; }
 body[data-fond='periode']::before, body[data-fond='espace']::before { background: #05060F; }
 body[data-fond='periode']::after {
   background:
-    linear-gradient(180deg, rgba(5, 7, 20, 0.5), rgba(5, 7, 20, 0.72)),
+    linear-gradient(180deg, rgba(5, 7, 20, 0.6), rgba(5, 7, 20, 0.8)),
     var(--fond-photo, none) center / cover no-repeat;
   opacity: 1;
 }
@@ -3790,7 +3790,7 @@ body[data-fond='abysses']::before, .fond-apercu--abysses {
 body[data-fond='nebuleuse']::after, body[data-fond='aurore']::after, body[data-fond='crepuscule']::after, body[data-fond='abysses']::after { opacity: 0; }
 body[data-fond='espace']::after {
   background:
-    linear-gradient(180deg, rgba(5, 7, 20, 0.45), rgba(5, 7, 20, 0.7)),
+    linear-gradient(180deg, rgba(5, 7, 20, 0.55), rgba(5, 7, 20, 0.78)),
     var(--fond-photo, none) center / cover no-repeat;
   opacity: 1;
 }
