@@ -43,7 +43,7 @@ export function lireFond() {
 }
 
 // Le titre Wikipédia de l'image à montrer, d'après l'adresse (/vie/jurassique) ou l'étage à l'écran.
-const IMAGE_ESPACE = 'Piliers de la Création';
+const IMAGE_ESPACE = 'Piliers de la création (astronomie)'; // titre exact de l'article (vérifié)
 function titreImage() {
   if (document.body.dataset.fond === 'espace') return IMAGE_ESPACE;
   const [etage, periode] = window.location.pathname.split('/').filter(Boolean);

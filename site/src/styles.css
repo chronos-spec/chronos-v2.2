@@ -3575,9 +3575,11 @@ body[data-fond='uni']::before { background: var(--fond-uni, #0B0B1A); }
 body[data-fond='uni']::after { opacity: 0; }
 /* Image de la période : sous un voile sombre, pour garder le contraste des textes. */
 body[data-fond='periode'] .ciel { opacity: 0; }
+/* Fond sombre neutre sous la photo (au lieu de l'ambiance de l'étage) : le changement se voit tout de suite. */
+body[data-fond='periode']::before, body[data-fond='espace']::before { background: #05060F; }
 body[data-fond='periode']::after {
   background:
-    linear-gradient(180deg, rgba(5, 7, 20, 0.72), rgba(5, 7, 20, 0.86)),
+    linear-gradient(180deg, rgba(5, 7, 20, 0.5), rgba(5, 7, 20, 0.72)),
     var(--fond-photo, none) center / cover no-repeat;
   opacity: 1;
 }
@@ -3788,7 +3790,7 @@ body[data-fond='abysses']::before, .fond-apercu--abysses {
 body[data-fond='nebuleuse']::after, body[data-fond='aurore']::after, body[data-fond='crepuscule']::after, body[data-fond='abysses']::after { opacity: 0; }
 body[data-fond='espace']::after {
   background:
-    linear-gradient(180deg, rgba(5, 7, 20, 0.7), rgba(5, 7, 20, 0.85)),
+    linear-gradient(180deg, rgba(5, 7, 20, 0.45), rgba(5, 7, 20, 0.7)),
     var(--fond-photo, none) center / cover no-repeat;
   opacity: 1;
 }
