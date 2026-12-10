@@ -105,8 +105,8 @@ export default function MentionsLegales() {
         <p>
           Rien d’autre n’est enregistré : ni adresse e-mail, ni adresse IP, ni appareil. Seul l’éditeur peut consulter
           ces informations, sur une page protégée par un mot de passe. Elles sont conservées <strong>12 mois</strong>
-          après votre dernière action, puis effacées automatiquement. Elles sont stockées chez Upstash (base de données
-          fournie avec Vercel). Base légale : votre consentement (article 6.1.a du RGPD), donné en entrant votre prénom
+          après votre dernière action, puis effacées automatiquement. Elles sont stockées en Europe (Francfort, Allemagne)
+          chez Upstash, la base de données fournie avec Vercel. Base légale : votre consentement (article 6.1.a du RGPD), donné en entrant votre prénom
           ou surnom pour jouer ; vous pouvez demander à tout moment l’effacement de votre partie en écrivant à{' '}
           {EDITEUR.contact}.
         </p>

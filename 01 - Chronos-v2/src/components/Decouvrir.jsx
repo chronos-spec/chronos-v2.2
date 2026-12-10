@@ -74,7 +74,9 @@ const ETAPES = [
       defiler(document.getElementById('univers'));
       setTimeout(() => { if (el.getAttribute('aria-expanded') !== 'true') el.click(); defiler(el, 'center'); }, 600);
     }),
-    cible: '#univers .point, #univers .pointv',
+    // On met en lumière la carte ouverte (le point, lui, change de classe en s'ouvrant).
+    cible: '.carte',
+    delai: 1400,
   },
   {
     texte: 'À droite, l’année cosmique : si toute l’histoire de l’univers tenait en un an, où en serions-nous ? Faites glisser son point pour voyager.',
@@ -198,9 +200,9 @@ export default function Decouvrir() {
     e.action();
     let el = null;
     const t = setTimeout(() => {
-      el = document.querySelector(e.cible);
-      el?.classList.add('decouvrir-cible');
-    }, 500);
+      // L'élément peut arriver un peu après (changement de page) : on le guette.
+      quand(e.cible, (x) => { el = x; x.classList.add('decouvrir-cible'); }, 15);
+    }, e.delai || 500);
     return () => {
       clearTimeout(t);
       document.querySelectorAll('.decouvrir-cible').forEach((x) => x.classList.remove('decouvrir-cible'));
