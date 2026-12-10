@@ -19,6 +19,9 @@ export function convertirAncienneAdresse() {
   if (hash.startsWith('#/')) {
     window.history.replaceState(null, '', hash.slice(1) || '/');
   }
+  // La page « vue d'ensemble » d'un étage (/ensemble/vie) a été supprimée : on va à la page de l'étage.
+  const ancienne = window.location.pathname.match(/^\/ensemble\/([^/]+)\/?$/);
+  if (ancienne) window.history.replaceState(null, '', `/${ancienne[1]}`);
 }
 
 export function lireRoute(loc = window.location) {
@@ -29,6 +32,8 @@ export function lireRoute(loc = window.location) {
   if (!etage) return loc.hash.length > 1 ? { page: 'accueil', ancre: loc.hash.slice(1) } : { page: 'intro' };
   // « /explorer » : le chemin du temps et les six étages à la suite.
   if (etage === 'explorer' && !periode) return { page: 'accueil', ancre: loc.hash.slice(1) || null };
+  // Ancienne page « vue d'ensemble » d'un étage (supprimée) : la page de l'étage.
+  if (etage === 'ensemble' && periode) return { page: 'etage', etage: periode };
   if (periode) return { page: 'periode', etage, periode };
   return { page: 'etage', etage };
 }

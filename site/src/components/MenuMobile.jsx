@@ -6,12 +6,11 @@ import { lienEtage, surChangementDePage } from '../lib/route.js';
 // ---------------------------------------------------------------------------
 // MENU TÉLÉPHONE (écrans de moins de 960 px, où la barre des étages n'a pas la place).
 // Un bouton « Menu » ouvre un panneau plein écran : les 6 étages, puis les outils
-// (Tout voir, Vue d'ensemble, Récit, Planisphère, Spirale).
+// (Tout voir, Récit, Planisphère, Spirale).
 // Clavier : Échap ferme et rend le focus au bouton. Un lien choisi ferme le menu.
 // ---------------------------------------------------------------------------
 const OUTILS = [
   { lien: '/ensemble', nom: 'Tout voir', detail: 'Toute l’histoire sur une seule ligne' },
-  { lien: '/ensemble/vie', nom: 'Vue d’ensemble', detail: 'Un étage d’un coup d’œil' },
   { lien: '/recit', nom: 'Récit', detail: 'L’histoire du monde en une minute' },
   { lien: '/carte', nom: 'Planisphère', detail: 'Les continents à travers le temps (bêta)' },
   { lien: '/ma-vie', nom: 'Ta vie sur la frise', detail: 'Ta vie dans l’année cosmique' },

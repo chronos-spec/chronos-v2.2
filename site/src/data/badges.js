@@ -190,9 +190,9 @@ export const BADGES = [
   },
   {
     id: 'fri-tableau', nom: 'Vue d’aigle', icone: '🦅', famille: 'frise',
-    indice: 'Une page montre tout un étage d’un seul coup d’œil, comme un tableau.',
-    consigne: 'Ouvre la page « Vue d’ensemble ».',
-    test: (e) => vu(e, 'page', 'vue-ensemble'),
+    indice: 'Une page montre toute l’histoire sur une seule ligne.',
+    consigne: 'Ouvre la page « Tout voir ».',
+    test: (e) => vu(e, 'page', 'vue-ensemble') || vu(e, 'page', 'ensemble'),
   },
   {
     id: 'fri-tour', nom: 'Grand tour', icone: '🎡', famille: 'frise',

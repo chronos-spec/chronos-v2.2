@@ -443,7 +443,6 @@ export default function LigneInfinie({ parId, carteOuverte, onBasculer, onFermer
           <h1 className="infinie__titre">Tout voir</h1>
           <p className="infinie__resume" aria-live="polite">{resume}</p>
         </div>
-        <a className="verre bouton-secondaire infinie__lien" href="/ensemble/vie">La vie en tableau</a>
       </div>
 
       <div className="infinie__recherche" role="search">

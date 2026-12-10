@@ -7,6 +7,7 @@ import Carte from './Carte.jsx';
 import ArbreParente from './ArbreParente.jsx';
 import ChoixCategorie from './ChoixCategorie.jsx';
 import ZoomControles from './ZoomControles.jsx';
+import ChoixRepli from './ChoixRepli.jsx';
 import { lienEtage } from '../lib/route.js';
 import { GROUPES_VIVANT, RANGS_VIVANT } from '../data/vivant.js';
 import { construireLigne, lirePosition, themesDe, xPourAns, TOUT } from '../lib/echelle.js';
@@ -23,17 +24,28 @@ const mouvementReduit = () =>
 export default function Etage({
   etage, numero, total, suivant, parId, carteOuverte, onBasculer, onFermer, onRefermer, onRepere, cible,
   mode = 'accueil', outils = null, voies = null, filtre = null, lienPeriode = null, sansMenu = false, titre = null, zoomInitial = 1, arbreSousFrise = true,
+  repliable = false,
 }) {
   const page = mode === 'page';
   const [zoom, setZoom] = useState(zoomInitial);
+  const mobile = useEstMobile();
+  // ---- Périodes repliables (page de l'étage Vie, sur ordinateur) ----
+  // Au départ, toutes les périodes sont repliées : on arrive sur la vue d'ensemble.
+  // Une ère repliée devient un seul bloc ; « Tout le détail » déplie tout.
+  const [replis, setReplis] = useState(() => ({
+    periodes: new Set(etage.categories.filter((c) => !c.virtuelle).map((c) => c.id)),
+    eres: new Set(),
+  }));
+  const replisActifs = repliable && !mobile ? replis : null;
+  const apresLigne = useRef(null); // ce qu'on fait une fois la ligne recalculée (après un repli)
   // Un étage peut avoir plusieurs thèmes (Histoire, Aujourd'hui) : une seule ligne affichée à la fois.
   const themes = useMemo(() => themesDe(etage), [etage]);
   const [theme, setTheme] = useState(themes[0]);
   const [sortie, setSortie] = useState(false); // la ligne actuelle s'efface
   const themeDe = (idCategorie) => etage.categories.find((c) => c.id === idCategorie)?.theme || 'principal';
   const ligne = useMemo(
-    () => construireLigne(etage, parId, theme, { zoom: page ? zoom : 1, filtre }),
-    [etage, parId, theme, zoom, page, filtre]
+    () => construireLigne(etage, parId, theme, { zoom: page ? zoom : 1, filtre, replis: replisActifs }),
+    [etage, parId, theme, zoom, page, filtre, replisActifs]
   );
   const conteneur = useRef(null);
   const apresChangement = useRef(null); // ce qu'on fait une fois la nouvelle ligne affichée
@@ -42,7 +54,6 @@ export default function Etage({
 
   const ouverte = carteOuverte && parId[carteOuverte]?.etage === etage.id ? parId[carteOuverte] : null;
 
-  const mobile = useEstMobile();
   const section = useRef(null);
 
   // Téléphone : la page défile verticalement ; on lit la période et la date à hauteur d'œil.
@@ -120,6 +131,8 @@ export default function Etage({
     if (cible.type === 'espece') return; // géré par la page de l'étage (arbre humain)
     if (cible.type === 'carte') {
       const fiche = parId[cible.id];
+      // La carte visée est dans une période repliée : on la déplie, puis on y va.
+      if (fiche && deplierPour(fiche.categorie, () => viser(cible))) return;
       if (fiche && theme !== TOUT && themeDe(fiche.categorie) !== theme) {
         changerTheme(themeDe(fiche.categorie), () => viser(cible));
         return;
@@ -205,6 +218,9 @@ export default function Etage({
   // Le menu déroulant emmène directement à la période ou au thème choisi.
   const allerA = (idCategorie) => {
     onRefermer();
+    // Période repliée : on la déplie, puis la ligne y glisse.
+    // (on rappelle la version à jour de allerA, qui voit la période dépliée)
+    if (deplierPour(idCategorie, () => allerARef.current(idCategorie))) return;
     const glisserVers = (instantane) => {
       if (mobileRef.current) {
         defilerVers(document.getElementById(`troncon-${etage.id}-${idCategorie}`), 'start');
@@ -225,6 +241,83 @@ export default function Etage({
     if (nouveau !== theme) changerTheme(nouveau, () => glisserVers(true));
     else glisserVers(false);
   };
+
+  // ---- Replier et déplier ----
+  // Faire glisser la ligne jusqu'au début d'un tronçon (après un repli, pour ne pas se perdre).
+  const glisserAuTroncon = (idCategorie, ere) => {
+    const el = conteneur.current;
+    const t = ligneRef.current.troncons.find((x) => x.categorie.id === idCategorie || (ere && x.categorie.ere === ere));
+    if (!el || !t) return;
+    // Si le tronçon est déjà entièrement visible, on ne bouge pas.
+    if (t.x >= el.scrollLeft && t.x + Math.min(t.largeur, el.clientWidth) <= el.scrollLeft + el.clientWidth) return;
+    el.scrollTo({ left: Math.max(0, t.x - 24), behavior: mouvementReduit() ? 'auto' : 'smooth' });
+  };
+  const changerReplis = (calcul, ensuite) => {
+    setReplis((avant) => calcul({ periodes: new Set(avant.periodes), eres: new Set(avant.eres) }));
+    apresLigne.current = ensuite || null;
+  };
+  const basculerPeriode = (idCategorie) =>
+    changerReplis((r) => {
+      if (r.periodes.has(idCategorie)) r.periodes.delete(idCategorie);
+      else r.periodes.add(idCategorie);
+      return r;
+    }, () => glisserAuTroncon(idCategorie));
+  const basculerEre = (ere) =>
+    changerReplis((r) => {
+      if (r.eres.has(ere)) r.eres.delete(ere);
+      else r.eres.add(ere);
+      return r;
+    }, () => glisserAuTroncon(null, ere));
+  // Les trois niveaux de détail : « eres » (4 blocs), « periodes » (toutes repliées), « detail » (tout déplié).
+  const toutes = () => etage.categories.filter((c) => !c.virtuelle);
+  const choisirNiveau = (niveau) => {
+    changerReplis(() => ({
+      periodes: niveau === 'detail' ? new Set() : new Set(toutes().map((c) => c.id)),
+      eres: niveau === 'eres' ? new Set(toutes().map((c) => c.ere).filter(Boolean)) : new Set(),
+    }), () => conteneur.current?.scrollTo({ left: 0, behavior: 'auto' }));
+  };
+  const niveau = (() => {
+    const lesEres = [...new Set(toutes().map((c) => c.ere).filter(Boolean))];
+    if (lesEres.length && lesEres.every((e) => replis.eres.has(e))) return 'eres';
+    if (replis.eres.size === 0 && toutes().every((c) => replis.periodes.has(c.id))) return 'periodes';
+    if (replis.eres.size === 0 && replis.periodes.size === 0) return 'detail';
+    return null; // un mélange : aucun bouton n'est allumé
+  })();
+  // Déplie la période (et son ère) si elle est repliée. Renvoie true si on a dû déplier :
+  // « ensuite » sera appelé une fois la nouvelle ligne affichée.
+  function deplierPour(idCategorie, ensuite) {
+    if (!replisActifs) return false;
+    const cat = etage.categories.find((c) => c.id === idCategorie);
+    if (!cat) return false;
+    const ereRepliee = cat.ere && replis.eres.has(cat.ere);
+    if (!ereRepliee && !replis.periodes.has(cat.id)) return false;
+    changerReplis((r) => {
+      r.periodes.delete(cat.id);
+      if (cat.ere) r.eres.delete(cat.ere);
+      return r;
+    }, ensuite);
+    return true;
+  }
+  // La visite guidée de l'étage montre des noms de périodes et des points : on déplie tout.
+  useEffect(() => {
+    if (!repliable) return undefined;
+    const visite = (e) => { if (e.detail?.etage === etage.id) choisirNiveau('detail'); };
+    window.addEventListener('chronos-visite-etage', visite);
+    return () => window.removeEventListener('chronos-visite-etage', visite);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [repliable, etage.id]);
+
+  // Une fois la ligne recalculée (repli ou dépli), on fait ce qui était prévu.
+  useEffect(() => {
+    const suite = apresLigne.current;
+    apresLigne.current = null;
+    if (suite) requestAnimationFrame(() => suite());
+    mesurer();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [ligne]);
+
+  const allerARef = useRef(allerA);
+  allerARef.current = allerA;
 
   // Zoomer la frise en gardant au centre l'époque regardée.
   const changerZoom = (nouveau) => {
@@ -291,7 +384,8 @@ export default function Etage({
           </div>
           <div className="etage__outils">
             {outils}
-            {!sansMenu && <ChoixCategorie etage={etage} valeur={etat.position.troncon.categorie.id} onChanger={allerA} />}
+            {!sansMenu && <ChoixCategorie etage={etage} valeur={etat.position.troncon.categorie.periodes?.[0].id || etat.position.troncon.categorie.id} onChanger={allerA} />}
+            {replisActifs && <ChoixRepli valeur={niveau} onChanger={choisirNiveau} />}
             {page && (
               <ZoomControles
                 libelle="Zoom de la frise"
@@ -336,6 +430,7 @@ export default function Etage({
               onDefiler={mesurer}
               groupes={etage.id === 'vie' ? GROUPES_VIVANT : null}
               rangsGroupes={RANGS_VIVANT}
+              replis={replisActifs ? { onPeriode: basculerPeriode, onEre: basculerEre, eres: replis.eres } : null}
             />
 
             <Repere etage={etage} position={etat.position} fraction={etat.fraction} onGlisser={glisser} />
@@ -350,6 +445,8 @@ export default function Etage({
         <p className="etage__aide">
           {mobile
             ? 'Touchez un événement pour ouvrir sa carte, ou le nom d’une période pour la découvrir.'
+            : replisActifs
+              ? 'Touchez une période repliée pour la déplier, ou le bouton − pour la replier. Faites glisser la ligne ou le curseur ; zoomez avec − et + (ou Ctrl + molette).'
             : page
               ? 'Faites glisser la ligne ou le curseur ; zoomez avec − et + (ou Ctrl + molette). Touchez un point pour ouvrir sa carte, ou le nom d’une période pour ouvrir sa page.'
               : 'Faites glisser la ligne ou le curseur. Touchez un point pour ouvrir sa carte, ou le nom d’une période pour la découvrir.'}

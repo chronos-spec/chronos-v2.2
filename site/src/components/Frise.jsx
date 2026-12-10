@@ -4,6 +4,7 @@ import { idPeriode, idAnimal } from '../data/index.js';
 import { BESTIAIRE } from '../data/bestiaire.js';
 import { ERES, COULEUR_PERIODE } from '../data/eres.js';
 import { LIEUX } from '../data/histoireMonde.js';
+import { texteAge, plageAges } from '../lib/ages.js';
 
 // Histoire sur une seule ligne : chaque point prend la couleur de son lieu (le premier cité).
 const COULEUR_LIEU = Object.fromEntries(LIEUX.map((l) => [l.id, l.couleur]));
@@ -19,18 +20,21 @@ const BESTIAIRE_H = 80; // place en plus pour les vignettes du bestiaire
 const RANG_VIVANT = 15; // hauteur d'une ligne du bandeau du vivant
 const TETE_VIVANT = 28; // titre du bandeau
 const HAUT_ERES = 44; // bande des grandes ères (Paléozoïque, Mésozoïque…)
+const HAUT_REPLIE = 208; // place au-dessus de l'axe pour le texte d'une période repliée
 
 const ETIQ_VOIE = 38; // place du nom d'un lieu au-dessus de sa ligne
 
 // voies : plusieurs lignes parallèles à la même échelle (Histoire : une par lieu).
 // lienPeriode : si présent, le nom d'une période est un lien vers sa page.
 const Frise = forwardRef(function Frise(
-  { etage, ligne, carteOuverte, onBasculer, onDefiler, groupes, rangsGroupes, classe, voies, lienPeriode },
+  { etage, ligne, carteOuverte, onBasculer, onDefiler, groupes, rangsGroupes, classe, voies, lienPeriode, replis = null },
   ref
 ) {
   const hautBandeau = groupes ? TETE_VIVANT + rangsGroupes * RANG_VIVANT + 16 : 0;
   const eres = blocsEres(ligne);
-  const HAUT_TITRES = TITRES + (ligne.troncons.some((t) => BESTIAIRE[t.categorie.id]) ? BESTIAIRE_H : 0);
+  const avecBestiaire = ligne.troncons.some((t) => BESTIAIRE[t.categorie.id]);
+  // Une période repliée écrit son nom, ses dates et ce qu'elle contient au-dessus de l'axe.
+  const HAUT_TITRES = Math.max(TITRES + (avecBestiaire ? BESTIAIRE_H : 0), ligne.troncons.some((t) => t.replie) ? HAUT_REPLIE : 0);
   const hautEres = eres.length ? HAUT_ERES : 0;
   const haut = hautBandeau + hautEres; // où commencent les tronçons
   const tousLesPoints = ligne.troncons.flatMap((t) => t.points);
@@ -56,18 +60,33 @@ const Frise = forwardRef(function Frise(
           <Bandeau groupes={groupes} ligne={ligne} hauteur={hautBandeau} />
         )}
 
-        {eres.map((b) => (
-          <div
-            key={`${b.ere}-${b.x}`}
-            className="ere"
-            style={{ left: b.x, width: b.largeur, top: hautBandeau, '--ere': ERES[b.ere].couleur }}
-          >
-            <span className="ere__nom">
-              {ERES[b.ere].nom}
-              <span className="ere__detail"> · {ERES[b.ere].detail}</span>
-            </span>
-          </div>
-        ))}
+        {eres.map((b) => {
+          const repliee = replis?.eres.has(b.ere);
+          return (
+            <div
+              key={`${b.ere}-${b.x}`}
+              className={repliee ? 'ere ere--repliee' : 'ere'}
+              style={{ left: b.x, width: b.largeur, top: hautBandeau, '--ere': ERES[b.ere].couleur }}
+            >
+              <span className="ere__nom">
+                {replis && (
+                  <button
+                    type="button"
+                    className="ere__replier"
+                    aria-expanded={!repliee}
+                    aria-label={`${repliee ? 'Déplier' : 'Replier'} l’ère ${ERES[b.ere].nom}`}
+                    onClick={() => replis.onEre(b.ere)}
+                  >
+                    <span aria-hidden="true">{repliee ? '+' : '−'}</span>
+                  </button>
+                )}
+                {ERES[b.ere].nom}
+                {/* Le détail seulement si le bandeau est assez large (sinon il déborderait sur l'ère suivante). */}
+                {!repliee && b.largeur > 640 && <span className="ere__detail"> · {ERES[b.ere].detail}</span>}
+              </span>
+            </div>
+          );
+        })}
 
         {lignes.map(({ voie, axe }) =>
           voie ? (
@@ -78,6 +97,7 @@ const Frise = forwardRef(function Frise(
         )}
 
         {ligne.troncons.map((t, i) => {
+          if (t.replie) return <TronconReplie key={t.categorie.id} t={t} haut={haut} axe={lignes[0].axe} replis={replis} />;
           const idFiche = idPeriode(t.categorie.id);
           const ouverte = carteOuverte === idFiche;
           const lien = lienPeriode ? lienPeriode(t.categorie.id) : null;
@@ -114,7 +134,7 @@ const Frise = forwardRef(function Frise(
                   style={{ top: axe, '--lieu': voie ? voie.couleur : undefined }}
                 />
               ))}
-              {i > 0 && (
+              {i > 0 && !t.replie && !ligne.troncons[i - 1].replie && (
                 <svg className="troncon__saut" aria-hidden="true" width="40" height="32" viewBox="0 0 40 32" style={{ top: lignes[0].axe - 16 }}>
                   <path d="M10 28 L18 4 M22 28 L30 4" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
                 </svg>
@@ -136,6 +156,18 @@ const Frise = forwardRef(function Frise(
                   onClick={() => onBasculer(idFiche)}
                 >
                   {contenuTitre}
+                </button>
+              )}
+              {replis && !t.categorie.virtuelle && (
+                <button
+                  type="button"
+                  className="troncon__replier"
+                  aria-expanded="true"
+                  aria-label={`Replier la période ${t.categorie.nom}`}
+                  title="Replier la période"
+                  onClick={() => replis.onPeriode(t.categorie.id)}
+                >
+                  <span aria-hidden="true">−</span>
                 </button>
               )}
               <Bestiaire categorie={t.categorie} carteOuverte={carteOuverte} onBasculer={onBasculer} />
@@ -221,6 +253,60 @@ export function Bestiaire({ categorie, carteOuverte, onBasculer }) {
         );
       })}
     </ul>
+  );
+}
+
+// Une période (ou une ère entière) repliée : une colonne étroite, toute entière un bouton qui la déplie.
+// Les petits points sur l'axe donnent une idée de ses événements (décor, cachés aux lecteurs d'écran).
+function TronconReplie({ t, haut, axe, replis }) {
+  const cat = t.categorie;
+  const ere = t.replie === 'ere';
+  const dates = ere
+    ? (cat.fin ? plageAges(cat.debut, cat.fin) : `depuis ${texteAge(cat.debut)}`)
+    : cat.periode || (cat.fin ? plageAges(cat.debut, cat.fin) : '');
+  const n = t.nbEvenements;
+  const animaux = ere
+    ? cat.periodes.reduce((s, p) => s + (BESTIAIRE[p.id]?.filter((a) => !a.plus).length || 0), 0)
+    : BESTIAIRE[cat.id]?.filter((a) => !a.plus).length || 0;
+  const compte = [
+    ere ? `${cat.periodes.length} périodes` : null,
+    `${n} événement${n > 1 ? 's' : ''}`,
+    animaux ? `${animaux} ${animaux > 1 ? 'animaux' : 'animal'}` : null,
+  ].filter(Boolean);
+  const deplier = () => (ere ? replis.onEre(cat.ere) : replis.onPeriode(cat.id));
+  return (
+    <div
+      className={ere ? 'troncon troncon--replie troncon--ere-repliee' : 'troncon troncon--replie'}
+      style={{
+        left: t.x,
+        width: t.largeur,
+        top: haut,
+        '--ere': cat.ere ? ERES[cat.ere].couleur : undefined,
+        '--periode': ere ? ERES[cat.ere].couleur : COULEUR_PERIODE[cat.id],
+      }}
+    >
+      <div className="troncon__axe" aria-hidden="true" style={{ top: axe }} />
+      {t.apercu.map((x, k) => (
+        <span key={k} className="replie__point" aria-hidden="true" style={{ left: x - t.x, top: axe }} />
+      ))}
+      <button
+        type="button"
+        id={`replie-${cat.id}`}
+        className="replie"
+        aria-expanded="false"
+        onClick={deplier}
+        style={{ '--axe': `${axe}px` }}
+      >
+        <span className="replie__nom">
+          <span className="troncon__pastille" aria-hidden="true" />
+          {cat.nom}
+        </span>
+        {dates && <span className="replie__dates">{dates}</span>}
+        <span className="replie__compte">{compte.join(' · ')}</span>
+        <span className="replie__plus" aria-hidden="true">+</span>
+        <span className="sr-only">{ere ? ' : déplier l’ère' : ' : déplier la période'}</span>
+      </button>
+    </div>
   );
 }
 

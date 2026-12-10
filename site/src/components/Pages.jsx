@@ -236,6 +236,7 @@ export function PageEtage({ idEtage, communs }) {
       <Etage
         mode="page"
         arbreSousFrise={etage.id !== 'vie'}
+        repliable={etage.id === 'vie'}
         outils={histoire ? (
           <div className="histoire__outils">
             {!civ && lieux.length === 1 && lieux[0] === 'europe' && <ObjetCache id="amphore" />}

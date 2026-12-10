@@ -1,3 +1,4 @@
+import { useRef, useState } from 'react';
 import { dateLoupe } from '../lib/calendrier.js';
 import { texteIlYA } from '../lib/echelle.js';
 
@@ -43,12 +44,39 @@ export default function Repere({ etage, position, fraction, onGlisser }) {
 }
 
 // Téléphone : un petit bandeau collé en haut de l'étage, qui suit le défilement de la page.
+// La petite croix le décroche : il reprend sa place en haut de l'étage et ne suit plus la page
+// (jusqu'à la prochaine visite de l'étage).
 export function RepereVertical({ etage, position }) {
+  const [decroche, setDecroche] = useState(false);
+  const boite = useRef(null);
+  // La croix disparaît : le focus passe à l'encart, sans faire bouger la page.
+  const decrocher = () => {
+    const y = window.scrollY;
+    const x = window.scrollX;
+    setDecroche(true);
+    requestAnimationFrame(() => {
+      boite.current?.focus({ preventScroll: true });
+      window.scrollTo(x, y);
+    });
+  };
   const loupe = etage.loupe;
   const ilYA = texteIlYA(position.ans);
   const dateDansLoupe = loupe && position.ans !== null ? dateLoupe(position.ans, loupe.depuisAns) : null;
   return (
-    <div className="reperev" aria-live="off">
+    <div ref={boite} tabIndex={-1} className={decroche ? 'reperev reperev--decroche' : 'reperev'} aria-live="off">
+      {!decroche && (
+        <button
+          type="button"
+          className="reperev__fermer"
+          aria-label="Ne plus faire suivre cet encart : le remettre en haut de l’étage"
+          title="Remettre l’encart à sa place"
+          onClick={decrocher}
+        >
+          <svg width="14" height="14" viewBox="0 0 14 14" aria-hidden="true" focusable="false">
+            <path d="M3 3l8 8M11 3l-8 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+          </svg>
+        </button>
+      )}
       <p className="reperev__ligne">
         <span className="loupe__periode">{position.troncon.categorie.nom}</span>
         <span aria-hidden="true"> · </span>

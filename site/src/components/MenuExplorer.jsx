@@ -8,7 +8,6 @@ const LIENS = [
   { lien: '/explorer', nom: 'Le chemin du temps', actif: (c) => c === '/explorer' },
   { lien: '/apprendre', nom: 'Apprendre', actif: (c) => c === '/apprendre' },
   { lien: '/ensemble', nom: 'Tout voir', actif: (c) => c === '/ensemble' },
-  { lien: '/ensemble/vie', nom: 'Vue d’ensemble', actif: (c) => c.startsWith('/ensemble/') },
   { lien: '/recit', nom: 'Récit', actif: (c) => c === '/recit' },
   { lien: '/carte', nom: 'Planisphère', essai: 'bêta', actif: (c) => c === '/carte' },
   { lien: '/ma-vie', nom: 'Ma vie', actif: (c) => c.startsWith('/ma-vie') },

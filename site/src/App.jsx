@@ -19,7 +19,6 @@ import { useRoute, lienEtage, allerVers } from './lib/route.js';
 import { xPourAns } from './lib/echelle.js';
 import { PageEtage, PagePeriode } from './components/Pages.jsx';
 import Spirale from './components/Spirale.jsx';
-import VueEnsemble from './components/VueEnsemble.jsx';
 // Le planisphère (et sa carte du monde) n'est chargé que si on ouvre sa page.
 const Planisphere = lazy(() => import('./components/Planisphere.jsx'));
 // Le Mode Classe (enseignants) n'est chargé que si on ouvre sa page.
@@ -59,7 +58,7 @@ export default function App() {
   const spirale = route.page === 'etage' && route.etage === 'spirale';
   const [etageSpirale, setEtageSpirale] = useState('univers');
   const pageSpeciale = !accueil && ['ensemble', 'recit', 'mentions-legales', 'carte', 'visites', 'classe', 'ma-vie', 'methodes', 'historivision', 'apprendre'].includes(route.etage);
-  const etageActif = accueil ? etageVu : spirale ? etageSpirale : pageSpeciale ? (route.etage === 'ensemble' ? route.periode || null : null) : route.etage;
+  const etageActif = accueil ? etageVu : spirale ? etageSpirale : pageSpeciale ? null : route.etage;
   const [carteOuverte, setCarteOuverte] = useState(null); // id de la seule carte ouverte
   // Accueil : tout replier pour ne voir que les titres des six étages.
   const [replie, setReplie] = useState(false);
@@ -79,8 +78,7 @@ export default function App() {
   useEffect(() => { noterVisite(); }, []);
   useEffect(() => { brancherFondMobile(); brancherFond(); }, []); // téléphone : fond par étage, dézoom en défilant vite
   useEffect(() => {
-    if (route.etage === 'ensemble' && route.page === 'periode') signaler('page', 'vue-ensemble');
-    else if (route.etage) signaler('page', route.etage);
+    if (route.etage) signaler('page', route.etage);
   }, [route.etage, route.page]);
   useEffect(() => {
     if (!carteOuverte || !PAR_ID[carteOuverte]) return;
@@ -293,10 +291,8 @@ export default function App() {
         </main>
       ) : (
         <main id="contenu">
-          {route.etage === 'ensemble' && route.page !== 'periode' ? (
+          {route.etage === 'ensemble' ? (
             <LigneInfinie parId={PAR_ID} carteOuverte={carteOuverte} onBasculer={basculer} onFermer={fermer} />
-          ) : route.etage === 'ensemble' ? (
-            <VueEnsemble focus={route.periode} />
           ) : route.etage === 'carte' ? (
             <Suspense fallback={<p className="planisphere__etat">Chargement du planisphère…</p>}>
               <Planisphere />
