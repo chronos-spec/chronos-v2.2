@@ -5,15 +5,21 @@ import { TEXTES } from '../data/textes.js';
 import { imageDe } from '../lib/images.js';
 import { ERES, COULEUR_PERIODE } from '../data/eres.js';
 import { Bestiaire } from './Frise.jsx';
+import { BESTIAIRE } from '../data/bestiaire.js';
+import { texteAge, plageAges } from '../lib/ages.js';
 
 // La ligne du temps du téléphone : le temps descend de haut en bas, on avance avec le pouce.
 // Mêmes périodes, mêmes événements que la ligne horizontale ; un événement par ligne.
 // Dans chaque période, les événements forment une rangée de cartes (avec image) qu'on fait glisser.
+// Étage Vie (replis) : chaque période se replie en une ligne compacte (accordéon), et chaque ère
+// peut se replier en un seul bloc. L'état replié vient de l'étage (le même que sur ordinateur).
 
 
-export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer, groupes, classe, voies = null, lienPeriode = null }) {
+export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer, groupes, classe, voies = null, lienPeriode = null, replis = null }) {
   const couleurLieu = voies ? Object.fromEntries(voies.map((v) => [v.id, v])) : null;
   let ereAvant = null;
+  let replieAvant = false;
+  const estReplie = (cat) => !!replis && !cat.virtuelle && (replis.periodes.has(cat.id) || (cat.ere && replis.eres.has(cat.ere)));
 
   return (
     <div className={`lignev ${classe || ''}`}>
@@ -23,24 +29,89 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
         ereAvant = cat.ere || null;
         const idFiche = idPeriode(cat.id);
         const ouverte = carteOuverte === idFiche;
+        const ereRepliee = !!replis && cat.ere && replis.eres.has(cat.ere);
+        const replie = estReplie(cat);
+        // Le zigzag « l'échelle change » seulement entre deux périodes dépliées.
+        const saut = i > 0 && !replie && !replieAvant;
+        replieAvant = replie;
+
+        // Une ère repliée : un seul bloc, au niveau de sa première période ; on saute les suivantes.
+        if (ereRepliee && !nouvelleEre) return null;
 
         // Les événements de la période, du plus ancien au plus récent.
         const points = t.points.filter((p) => !voies || voies.some((v) => v.filtre(p.carte))).sort((a, b) => (t.sansEchelle ? a.x - b.x : b.carte.ans - a.carte.ans));
 
+        const enteteEre = nouvelleEre && (
+          <p className="lignev__ere" style={{ '--ere': nouvelleEre.couleur }}>
+            {replis && (
+              <button
+                type="button"
+                className="ere__replier"
+                aria-expanded={!ereRepliee}
+                aria-label={`${ereRepliee ? 'Déplier' : 'Replier'} l’ère ${nouvelleEre.nom}`}
+                onClick={() => replis.onEre(cat.ere)}
+              >
+                <span aria-hidden="true">{ereRepliee ? '+' : '−'}</span>
+              </button>
+            )}
+            {nouvelleEre.nom} <span className="ere__detail">· {nouvelleEre.detail}</span>
+          </p>
+        );
+
+        if (ereRepliee) {
+          const periodes = ligne.troncons.filter((x) => x.categorie.ere === cat.ere);
+          const derniere = periodes[periodes.length - 1].categorie;
+          return (
+            <div key={`ere-${cat.ere}`} className="lignev__bloc">
+              {enteteEre}
+              <div className="lignev__troncon lignev__troncon--replie" data-troncon={i} data-ere-bloc={cat.ere} style={{ '--ere': nouvelleEre.couleur, '--periode': nouvelleEre.couleur }}>
+                <LigneRepliee
+                  nom={nouvelleEre.nom}
+                  dates={derniere.fin ? plageAges(cat.debut, derniere.fin) : `depuis ${texteAge(cat.debut)}`}
+                  categories={periodes.map((x) => x.categorie)}
+                  nbEvenements={periodes.reduce((s, x) => s + x.points.length, 0)}
+                  libelle="déplier l’ère"
+                  onDeplier={() => replis.onEre(cat.ere)}
+                />
+              </div>
+            </div>
+          );
+        }
+
+        if (replie) {
+          return (
+            <div key={cat.id} className="lignev__bloc">
+              {enteteEre}
+              <div
+                className="lignev__troncon lignev__troncon--replie"
+                data-troncon={i}
+                id={`troncon-${etage.id}-${cat.id}`}
+                style={{ '--ere': cat.ere ? ERES[cat.ere].couleur : undefined, '--periode': COULEUR_PERIODE[cat.id] }}
+              >
+                <LigneRepliee
+                  nom={cat.nom}
+                  pastille={!!COULEUR_PERIODE[cat.id]}
+                  dates={cat.periode || (cat.fin ? plageAges(cat.debut, cat.fin) : '')}
+                  categories={[cat]}
+                  nbEvenements={points.length}
+                  libelle="déplier la période"
+                  onDeplier={() => replis.onPeriode(cat.id)}
+                />
+              </div>
+            </div>
+          );
+        }
+
         return (
           <div key={cat.id} className="lignev__bloc">
-            {i > 0 && (
+            {saut && (
               <div className="lignev__saut" aria-hidden="true">
                 <svg width="28" height="22" viewBox="0 0 40 32"><path d="M10 28 L18 4 M22 28 L30 4" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" /></svg>
                 <span>l’échelle change</span>
               </div>
             )}
 
-            {nouvelleEre && (
-              <p className="lignev__ere" style={{ '--ere': nouvelleEre.couleur }}>
-                {nouvelleEre.nom} <span className="ere__detail">· {nouvelleEre.detail}</span>
-              </p>
-            )}
+            {enteteEre}
 
             <div
               className={cat.ere ? 'lignev__troncon lignev__troncon--ere' : 'lignev__troncon'}
@@ -85,6 +156,18 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
                 </button>
               )}
 
+              {replis && !cat.virtuelle && (
+                <button
+                  type="button"
+                  className="troncon__replier lignev__replier"
+                  aria-expanded="true"
+                  aria-label={`Replier la période ${cat.nom}`}
+                  onClick={() => replis.onPeriode(cat.id)}
+                >
+                  <span aria-hidden="true">−</span>
+                </button>
+              )}
+
               {groupes && <Vivants groupes={groupes} debut={t.debutAns} fin={t.finAns} />}
               <Bestiaire categorie={cat} carteOuverte={carteOuverte} onBasculer={onBasculer} />
 
@@ -95,6 +178,30 @@ export default function FriseVerticale({ etage, ligne, carteOuverte, onBasculer,
         );
       })}
     </div>
+  );
+}
+
+// Une période (ou une ère) repliée : une seule ligne, tout entière un bouton qui la déplie.
+function LigneRepliee({ nom, pastille = false, dates, categories, nbEvenements, libelle, onDeplier }) {
+  const animaux = categories.reduce((s, c) => s + (BESTIAIRE[c.id]?.filter((a) => !a.plus).length || 0), 0);
+  const compte = [
+    categories.length > 1 ? `${categories.length} périodes` : null,
+    `${nbEvenements} événement${nbEvenements > 1 ? 's' : ''}`,
+    animaux ? `${animaux} ${animaux > 1 ? 'animaux' : 'animal'}` : null,
+  ].filter(Boolean);
+  return (
+    <button type="button" className="lignev__replie" aria-expanded="false" onClick={onDeplier}>
+      <span className="lignev__replie-texte">
+        <span className="troncon__nom">
+          {pastille && <span className="troncon__pastille" aria-hidden="true" />}
+          {nom}
+        </span>
+        {dates && <span className="troncon__echelle">{dates}</span>}
+        <span className="lignev__replie-compte">{compte.join(' · ')}</span>
+      </span>
+      <span className="replie__plus lignev__replie-plus" aria-hidden="true">+</span>
+      <span className="sr-only"> : {libelle}</span>
+    </button>
   );
 }
 

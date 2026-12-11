@@ -29,13 +29,15 @@ export default function Etage({
   const page = mode === 'page';
   const [zoom, setZoom] = useState(zoomInitial);
   const mobile = useEstMobile();
-  // ---- Périodes repliables (page de l'étage Vie, sur ordinateur) ----
+  // ---- Périodes repliables (page de l'étage Vie, sur ordinateur et sur téléphone) ----
   // Au départ, toutes les périodes sont repliées : on arrive sur la vue d'ensemble.
   // Une ère repliée devient un seul bloc ; « Tout le détail » déplie tout.
   const [replis, setReplis] = useState(() => ({
     periodes: new Set(etage.categories.filter((c) => !c.virtuelle).map((c) => c.id)),
     eres: new Set(),
   }));
+  // Ordinateur : les replis changent le calcul de la ligne. Téléphone : la frise verticale
+  // garde toute la ligne et replie elle-même ses blocs (accordéon).
   const replisActifs = repliable && !mobile ? replis : null;
   const apresLigne = useRef(null); // ce qu'on fait une fois la ligne recalculée (après un repli)
   // Un étage peut avoir plusieurs thèmes (Histoire, Aujourd'hui) : une seule ligne affichée à la fois.
@@ -245,6 +247,14 @@ export default function Etage({
   // ---- Replier et déplier ----
   // Faire glisser la ligne jusqu'au début d'un tronçon (après un repli, pour ne pas se perdre).
   const glisserAuTroncon = (idCategorie, ere) => {
+    if (mobileRef.current) {
+      // Téléphone : on remet le bloc en haut de l'écran s'il en est sorti.
+      const bloc = document.getElementById(`troncon-${etage.id}-${idCategorie}`)
+        || section.current?.querySelector(`[data-ere-bloc="${ere}"]`);
+      const r = bloc?.getBoundingClientRect();
+      if (r && (r.top < 80 || r.top > window.innerHeight * 0.8)) defilerVers(bloc, 'start');
+      return;
+    }
     const el = conteneur.current;
     const t = ligneRef.current.troncons.find((x) => x.categorie.id === idCategorie || (ere && x.categorie.ere === ere));
     if (!el || !t) return;
@@ -274,7 +284,12 @@ export default function Etage({
     changerReplis(() => ({
       periodes: niveau === 'detail' ? new Set() : new Set(toutes().map((c) => c.id)),
       eres: niveau === 'eres' ? new Set(toutes().map((c) => c.ere).filter(Boolean)) : new Set(),
-    }), () => conteneur.current?.scrollTo({ left: 0, behavior: 'auto' }));
+    }), () => {
+      if (mobileRef.current) {
+        const debut = section.current?.querySelector('.lignev');
+        if (debut && debut.getBoundingClientRect().top < 0) defilerVers(debut, 'start', true);
+      } else conteneur.current?.scrollTo({ left: 0, behavior: 'auto' });
+    });
   };
   const niveau = (() => {
     const lesEres = [...new Set(toutes().map((c) => c.ere).filter(Boolean))];
@@ -286,7 +301,7 @@ export default function Etage({
   // Déplie la période (et son ère) si elle est repliée. Renvoie true si on a dû déplier :
   // « ensuite » sera appelé une fois la nouvelle ligne affichée.
   function deplierPour(idCategorie, ensuite) {
-    if (!replisActifs) return false;
+    if (!repliable) return false;
     const cat = etage.categories.find((c) => c.id === idCategorie);
     if (!cat) return false;
     const ereRepliee = cat.ere && replis.eres.has(cat.ere);
@@ -314,7 +329,7 @@ export default function Etage({
     if (suite) requestAnimationFrame(() => suite());
     mesurer();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [ligne]);
+  }, [ligne, replis]); // replis : sur téléphone, la ligne ne change pas mais les blocs si
 
   const allerARef = useRef(allerA);
   allerARef.current = allerA;
@@ -385,7 +400,7 @@ export default function Etage({
           <div className="etage__outils">
             {outils}
             {!sansMenu && <ChoixCategorie etage={etage} valeur={etat.position.troncon.categorie.periodes?.[0].id || etat.position.troncon.categorie.id} onChanger={allerA} />}
-            {replisActifs && <ChoixRepli valeur={niveau} onChanger={choisirNiveau} />}
+            {repliable && <ChoixRepli valeur={niveau} onChanger={choisirNiveau} />}
             {page && (
               <ZoomControles
                 libelle="Zoom de la frise"
@@ -413,6 +428,7 @@ export default function Etage({
               carteOuverte={carteOuverte}
               onBasculer={onBasculer}
               groupes={etage.id === 'vie' ? GROUPES_VIVANT : null}
+              replis={repliable ? { periodes: replis.periodes, eres: replis.eres, onPeriode: basculerPeriode, onEre: basculerEre } : null}
             />
           </>
         ) : (
@@ -443,7 +459,9 @@ export default function Etage({
         )}
 
         <p className="etage__aide">
-          {mobile
+          {mobile && repliable
+            ? 'Touchez une période repliée pour la déplier, ou le bouton − pour la replier. Touchez un événement pour ouvrir sa carte.'
+            : mobile
             ? 'Touchez un événement pour ouvrir sa carte, ou le nom d’une période pour la découvrir.'
             : replisActifs
               ? 'Touchez une période repliée pour la déplier, ou le bouton − pour la replier. Faites glisser la ligne ou le curseur ; zoomez avec − et + (ou Ctrl + molette).'

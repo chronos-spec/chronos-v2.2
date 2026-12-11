@@ -1417,6 +1417,46 @@ a { color: inherit; }
 }
 .lignev__saut { padding-left: 48px; }
 
+/* Téléphone, étage Vie : périodes repliées en accordéon. */
+.lignev__troncon--replie { padding: 4px 0 4px; scroll-margin-top: 150px; }
+.lignev__bloc:has(.lignev__troncon--replie) + .lignev__bloc:has(.lignev__troncon--replie) { margin-top: 8px; }
+.lignev__replie {
+  position: relative;
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px 10px 48px;
+  border: 1px solid color-mix(in srgb, var(--periode, var(--etage)) 45%, transparent);
+  border-radius: 18px;
+  background: color-mix(in srgb, var(--periode, var(--etage)) 12%, transparent);
+  color: var(--texte);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+/* Le point sur l'axe vertical, comme pour une période dépliée. */
+.lignev__replie::before {
+  content: '';
+  position: absolute;
+  left: 15px;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  margin-top: -7px;
+  border-radius: 50%;
+  border: 2px solid var(--periode, var(--etage));
+  background: var(--ciel-milieu);
+}
+.lignev__replie-texte { display: flex; flex-direction: column; gap: 2px; flex: 1; min-width: 0; }
+.lignev__replie .troncon__nom { font-size: 20px; }
+.lignev__replie-compte { font-size: 15px; color: var(--texte-doux); }
+.lignev__replie-plus { position: static; margin: 0; flex: none; }
+.lignev__replier { top: 2px; right: 0; }
+.lignev__ere .ere__replier { display: inline-grid; vertical-align: middle; margin: -4px 8px 0 0; }
+.lignev__replie .troncon__echelle { white-space: normal; font-size: 15px; line-height: 1.4; }
+
 .rangee { margin-top: 12px; }
 /* La rangée va d'un bord à l'autre de l'écran (on sort de la marge de l'étage). */
 @media (max-width: 699px) { .rangee { width: 100vw; margin-left: -14px; } .rangee__liste { padding-left: 62px; scroll-padding-left: 62px; } .rangee__compte { padding-left: 62px; } }
@@ -3962,3 +4002,6 @@ body[data-clair] [style*='--lieu'] { --lieu-texte: color-mix(in srgb, var(--lieu
   .decouvrir__legende .decouvrir__petit { flex: 1; min-width: 44px; padding: 0 8px; }
   .decouvrir__legende .decouvrir__libelle { display: none; }
 }
+
+/* Téléphone, étage Vie : le titre d'une période dépliée laisse la place au bouton −. */
+.lignev__troncon:has(.lignev__replier) .lignev__titre { padding-right: 56px; }
